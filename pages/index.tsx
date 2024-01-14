@@ -1,21 +1,16 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-
-const queryClient = new QueryClient();
 
 export default function Home() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <main
-        className={`flex min-h-screen flex-col items-center justify-between p-24`}
-      >
-        <h1 className="text-4xl font-bold text-center">Hello</h1>
+    <main
+      className={`flex min-h-screen flex-col items-center justify-between p-24`}
+    >
+      <Link href="/dash/appointments">
         <Button variant="outline" size="sm">
-          Button
+          Sign in
         </Button>
-      </main>
-      <ReactQueryDevtools initialIsOpen={false} />
-    </QueryClientProvider>
+      </Link>
+    </main>
   );
 }
