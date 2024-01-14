@@ -2,10 +2,10 @@
 module.exports = {
   darkMode: ["class"],
   content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
+    "./pages/**/*.{ts,tsx}",
+    "./components/**/*.{ts,tsx}",
+    "./app/**/*.{ts,tsx}",
+    "./src/**/*.{ts,tsx}",
   ],
   prefix: "",
   theme: {
@@ -21,6 +21,24 @@ module.exports = {
     },
     extend: {
       colors: {
+        "brand-forrest": "#076448",
+        "brand-deepocean": "#086268",
+        "brand-seafoam": "#13CA93",
+        "brand-medicalblue": "#17CAD6",
+        "seafoam-50": "#E8FAF4",
+        "neutrals-1": "#ffffff",
+        "neutrals-2": "#FAFAFA",
+        "neutrals-3": "#f6f6f6",
+        "neutrals-4": "#f2f1f2",
+        "neutrals-5": "#dddddd",
+        "neutrals-6": "#c7c7c7",
+        "neutrals-7": "#9a999a",
+        "neutrals-8": "#6d6c6d",
+        "neutrals-9": "#5b5a5b",
+        "neutrals-10": "#413f40",
+        "neutrals-11": "#3a3839",
+        "neutrals-12": "#312f30",
+        "neutrals-13": "#1f1d1e",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -77,4 +95,4 @@ module.exports = {
     },
   },
   plugins: [require("tailwindcss-animate")],
-}
+};

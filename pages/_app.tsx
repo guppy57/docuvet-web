@@ -1,6 +1,10 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import localFont from "next/font/local";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+
+const queryClient = new QueryClient();
 
 const satoshi = localFont({
   src: [
@@ -131,12 +135,15 @@ const satoshi = localFont({
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <div>
-      <style jsx global>{`
-        html {
-          font-family: ${satoshi.style.fontFamily};
-        }
-      `}</style>
-      <Component {...pageProps} />
+      <QueryClientProvider client={queryClient}>
+        <style jsx global>{`
+          html {
+            font-family: ${satoshi.style.fontFamily};
+          }
+        `}</style>
+        <Component {...pageProps} />
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
     </div>
   );
 }
