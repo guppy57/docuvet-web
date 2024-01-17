@@ -9,7 +9,7 @@ export default function Customers() {
 
   return (
     <Authenticate permissions={["DOCUVET_USER"]}>
-      <Navbar activeLink="customers" />
+      <Navbar activeLink="customers" gradientType="regular" />
       <Container>
         <main>
           <h1>Customers</h1>

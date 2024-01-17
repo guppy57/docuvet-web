@@ -9,7 +9,7 @@ export default function Settings() {
 
   return (
     <Authenticate permissions={["DOCUVET_USER"]}>
-      <Navbar activeLink="settings" />
+      <Navbar activeLink="settings" gradientType="regular" />
       <Container>
         <main>
           <h1>Settings</h1>

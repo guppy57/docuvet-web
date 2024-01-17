@@ -9,7 +9,7 @@ export default function Appointments() {
 
   return (
     <Authenticate permissions={["DOCUVET_USER"]}>
-      <Navbar activeLink="appointments" />
+      <Navbar activeLink="appointments" gradientType="regular" />
       <Container>
         <main>
           <h1>Appointments</h1>

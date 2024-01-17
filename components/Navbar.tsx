@@ -3,6 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { useRouter } from "next/router";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Bell,
   MagnifyingGlass,
@@ -10,92 +16,263 @@ import {
   Stethoscope,
   AddressBook,
   GearSix,
+  ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 
 interface NavbarProps {
   activeLink: string;
+  gradientType: string;
 }
 
 export default function Navbar(props: NavbarProps): JSX.Element {
+  const [open, setOpen] = React.useState(false);
   const [account] = useAtom(accountStore);
+  const router = useRouter();
 
   return (
-    <div className="sticky backdrop-blur-lg z-10 animated">
-      <div className="background-gradient animated" />
-      <nav className="flex justify-between items-center p-4 z-50 relative w-[100%]">
-        <Link href="/dash/appointments">
-          <div className="flex items-center">
-            <Image
-              src="https://res.cloudinary.com/dlazo25rt/image/upload/v1705251800/kreativedocuvet.com/kdv-black_tn73oi.png"
-              alt="Kreative DocuVet Black Logo"
-              width={955}
-              height={128}
-              className="w-32 h-auto"
-            />
-          </div>
-        </Link>
-        <div className="nav-width">
-          <div>
-            <div className="flex justify-start items-baseline space-x-4">
-              <Link
-                href="/dash/appointments"
-                className={
-                  "flex space-x-1 items-center " +
-                  (props.activeLink === "appointments" ? "" : "opacity-[50%]")
-                }
-              >
-                <House weight="bold" size={18} />
-                <p className="text-sm font-medium">Appointments</p>
+    <div>
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandGroup heading="Quick links">
+            <CommandItem
+              className={
+                props.activeLink === "appointments" ? "hidden" : "block"
+              }
+            >
+              <Link href="/dash/appointments">
+                <div className="flex items-center space-x-2">
+                  <House
+                    weight="bold"
+                    size={18}
+                    className="text-brand-forrest"
+                  />
+                  <p className="text-sm font-medium">Appointments</p>
+                </div>
               </Link>
-              <Link
-                href="/dash/customers"
-                className={
-                  "flex space-x-1 items-center " +
-                  (props.activeLink === "customers" ? "" : "opacity-[50%]")
-                }
-              >
-                <AddressBook weight="bold" size={18} />
-                <p className="text-sm font-medium">Customers</p>
+            </CommandItem>
+            <CommandItem
+              className={
+                props.activeLink === "customers" ? "hidden" : "block"
+              }
+            >
+              <Link href="/dash/customers">
+                <div className="flex items-center space-x-2">
+                  <AddressBook
+                    weight="bold"
+                    size={18}
+                    className="text-brand-forrest"
+                  />
+                  <p className="text-sm font-medium">Customers</p>
+                </div>
               </Link>
-              <Link
-                href="/dash/patients"
-                className={
-                  "flex space-x-1 items-center " +
-                  (props.activeLink === "patients" ? "" : "opacity-[50%]")
-                }
-              >
-                <Stethoscope weight="bold" size={18} />
-                <p className="text-sm font-medium">Patients</p>
+            </CommandItem>
+            <CommandItem
+              className={
+                props.activeLink === "patients" ? "hidden" : "block"
+              }
+            >
+              <Link href="/dash/patients">
+                <div className="flex items-center space-x-2">
+                  <Stethoscope
+                    weight="bold"
+                    size={18}
+                    className="text-brand-forrest"
+                  />
+                  <p className="text-sm font-medium">Patients</p>
+                </div>
               </Link>
-              <Link
-                href="/dash/settings"
-                className={
-                  "flex space-x-1 items-center " +
-                  (props.activeLink === "settings" ? "" : "opacity-[50%]")
-                }
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+      <div className="sticky backdrop-blur-lg z-10 animated">
+        {props.gradientType === "fullPageGreen" && (
+          <div className="background-gradient-green animated" />
+        )}
+        {props.gradientType === "regular" && (
+          <div className="background-gradient animated" />
+        )}
+        <nav className="flex justify-between items-center p-4 z-50 relative w-[100%]">
+          <Link href="/dash/appointments">
+            <div className="flex items-center">
+              <Image
+                src="https://res.cloudinary.com/dlazo25rt/image/upload/v1705251800/kreativedocuvet.com/kdv-black_tn73oi.png"
+                alt="Kreative DocuVet Black Logo"
+                width={955}
+                height={128}
+                className="w-32 h-auto"
+              />
+            </div>
+          </Link>
+          <div className="nav-width">
+            <div>
+              <div className="flex justify-start items-baseline space-x-4">
+                <Link
+                  href="/dash/appointments"
+                  className={
+                    "flex space-x-1 items-center " +
+                    (props.activeLink === "appointments" ? "" : "opacity-[50%]")
+                  }
+                >
+                  <House weight="bold" size={18} />
+                  <p className="text-sm font-medium">Appointments</p>
+                </Link>
+                <Link
+                  href="/dash/customers"
+                  className={
+                    "flex space-x-1 items-center " +
+                    (props.activeLink === "customers" ? "" : "opacity-[50%]")
+                  }
+                >
+                  <AddressBook weight="bold" size={18} />
+                  <p className="text-sm font-medium">Customers</p>
+                </Link>
+                <Link
+                  href="/dash/patients"
+                  className={
+                    "flex space-x-1 items-center " +
+                    (props.activeLink === "patients" ? "" : "opacity-[50%]")
+                  }
+                >
+                  <Stethoscope weight="bold" size={18} />
+                  <p className="text-sm font-medium">Patients</p>
+                </Link>
+                <Link
+                  href="/dash/settings"
+                  className={
+                    "flex space-x-1 items-center " +
+                    (props.activeLink === "settings" ? "" : "opacity-[50%]")
+                  }
+                >
+                  <GearSix weight="bold" size={18} />
+                  <p className="text-sm font-medium">Settings</p>
+                </Link>
+              </div>
+            </div>
+            <div className="flex justify-end items-center space-x-2">
+              <div
+                onClick={() => setOpen(true)}
+                className="hover:cursor-pointer"
               >
-                <GearSix weight="bold" size={18} />
-                <p className="text-sm font-medium">Settings</p>
-              </Link>
+                <MagnifyingGlass
+                  weight="bold"
+                  size={21}
+                  className="text-neutrals-9"
+                />
+              </div>
+              <Popover>
+                <PopoverTrigger>
+                  <Bell weight="bold" size={21} className="text-neutrals-9" />
+                </PopoverTrigger>
+                <PopoverContent className="min-w-72 mt-1">
+                  <p className="text-sm text-neutrals-9 font-medium">
+                    Notifications
+                  </p>
+                </PopoverContent>
+              </Popover>
+              <Popover>
+                <PopoverTrigger>
+                  <Image
+                    src={account?.profilePicture}
+                    alt="Profile Picture"
+                    width={64}
+                    height={64}
+                    className="rounded-full w-6 h-auto"
+                  />
+                </PopoverTrigger>
+                <PopoverContent className="max-w-60 mt-1">
+                  <div>
+                    <div className="flex space-x-2 align-top justify-between border-b-2 border-neutrals-4 pb-4">
+                      <Image
+                        src={account?.profilePicture}
+                        alt="Profile Picture"
+                        width={64}
+                        height={64}
+                        className="rounded-full w-10 h-10 mt-1"
+                      />
+                      <div>
+                        <p className="text-md text-neutrals-13 font-medium">
+                          {account.firstName + " " + account.lastName}
+                        </p>
+                        <p className="text-sm text-neutrals-9">
+                          Dream Veterinary Clinic
+                        </p>
+                      </div>
+                    </div>
+                    <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
+                      <Link
+                        href="#"
+                        className="text-sm font-medium hover:underline"
+                      >
+                        View your profile
+                      </Link>
+                      <Link
+                        href="#"
+                        className="text-sm font-medium hover:underline"
+                      >
+                        Logout
+                      </Link>
+                    </div>
+                    <div className="pt-2 flex flex-col space-y-2">
+                      <p className="text-xs text-neutrals-8">Resources</p>
+                      <Link
+                        href="https://support.kreativeusa.com/docuvet"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-medium hover:underline flex items-end"
+                      >
+                        Get support
+                        <ArrowUpRight
+                          size={17}
+                          weight="bold"
+                          className="ml-1"
+                        />
+                      </Link>
+                      <Link
+                        href="#"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-medium hover:underline flex items-end"
+                      >
+                        Guides
+                        <ArrowUpRight
+                          size={17}
+                          weight="bold"
+                          className="ml-1"
+                        />
+                      </Link>
+                      <Link
+                        href="#"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-medium hover:underline flex items-end"
+                      >
+                        DocuVet homepage
+                        <ArrowUpRight
+                          size={17}
+                          weight="bold"
+                          className="ml-1"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
-          <div className="flex justify-end items-center space-x-2">
-            <MagnifyingGlass
-              weight="bold"
-              size={21}
-              className="text-neutrals-9"
-            />
-            <Bell weight="bold" size={21} className="text-neutrals-9" />
-            <Image
-              src={account?.profilePicture}
-              alt="Profile Picture"
-              width={64}
-              height={64}
-              className="rounded-full w-6 h-auto"
-            />
-          </div>
-        </div>
-      </nav>
+        </nav>
+      </div>
     </div>
   );
 }
