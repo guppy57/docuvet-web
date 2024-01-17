@@ -103,7 +103,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
         {props.gradientType === "regular" && (
           <div className="background-gradient animated" />
         )}
-        <nav className="flex justify-between items-center p-4 z-50 relative w-[100%]">
+        <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <Link href="/dash/appointments">
             <div className="flex items-center">
               <Image
