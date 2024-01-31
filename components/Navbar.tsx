@@ -27,6 +27,9 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import useLogout from "@/hooks/useLogout";
+import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
+import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 
 interface NavbarProps {
   activeLink: string;
@@ -37,6 +40,15 @@ export default function Navbar(props: NavbarProps): JSX.Element {
   const [open, setOpen] = React.useState(false);
   const [account] = useAtom(accountStore);
   const router = useRouter();
+  const { performLogout } = useLogout();
+
+  const handleLogout = (e: any) => {
+    // prevents default button click behavior
+    if (e) e.preventDefault();
+
+    // closes the keychain using id-api
+    performLogout();
+  };
 
   return (
     <div>
@@ -62,9 +74,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               </Link>
             </CommandItem>
             <CommandItem
-              className={
-                props.activeLink === "customers" ? "hidden" : "block"
-              }
+              className={props.activeLink === "customers" ? "hidden" : "block"}
             >
               <Link href="/dash/customers">
                 <div className="flex items-center space-x-2">
@@ -78,9 +88,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               </Link>
             </CommandItem>
             <CommandItem
-              className={
-                props.activeLink === "patients" ? "hidden" : "block"
-              }
+              className={props.activeLink === "patients" ? "hidden" : "block"}
             >
               <Link href="/dash/patients">
                 <div className="flex items-center space-x-2">
@@ -106,13 +114,10 @@ export default function Navbar(props: NavbarProps): JSX.Element {
         <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <Link href="/dash/appointments">
             <div className="flex items-center">
-              <Image
-                src="https://res.cloudinary.com/dlazo25rt/image/upload/v1705251800/kreativedocuvet.com/kdv-black_tn73oi.png"
-                alt="Kreative DocuVet Black Logo"
-                width={955}
-                height={128}
-                className="w-32 h-auto"
-              />
+              <Link href="/dash/appointments">
+                <DocuVetBlackTypograhicLogo className="w-32 h-auto hidden lg:block" />
+                <DocuVetBlackIconologo className="w-4 mr-8 h-auto block lg:hidden" />
+              </Link>
             </div>
           </Link>
           <div className="nav-width">
@@ -125,8 +130,10 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     (props.activeLink === "appointments" ? "" : "opacity-[50%]")
                   }
                 >
-                  <House weight="bold" size={18} />
-                  <p className="text-sm font-medium">Appointments</p>
+                  <House weight="bold" className="w-6 sm:w-5 h-auto" />
+                  <p className="text-sm font-medium hidden sm:block">
+                    Appointments
+                  </p>
                 </Link>
                 <Link
                   href="/dash/customers"
@@ -135,8 +142,10 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     (props.activeLink === "customers" ? "" : "opacity-[50%]")
                   }
                 >
-                  <AddressBook weight="bold" size={18} />
-                  <p className="text-sm font-medium">Customers</p>
+                  <AddressBook weight="bold" className="w-6 sm:w-5 h-auto" />
+                  <p className="text-sm font-medium hidden sm:block">
+                    Customers
+                  </p>
                 </Link>
                 <Link
                   href="/dash/patients"
@@ -145,8 +154,10 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     (props.activeLink === "patients" ? "" : "opacity-[50%]")
                   }
                 >
-                  <Stethoscope weight="bold" size={18} />
-                  <p className="text-sm font-medium">Patients</p>
+                  <Stethoscope weight="bold" className="w-6 sm:w-5 h-auto" />
+                  <p className="text-sm font-medium hidden sm:block">
+                    Patients
+                  </p>
                 </Link>
                 <Link
                   href="/dash/settings"
@@ -155,8 +166,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     (props.activeLink === "settings" ? "" : "opacity-[50%]")
                   }
                 >
-                  <GearSix weight="bold" size={18} />
-                  <p className="text-sm font-medium">Settings</p>
+                  <GearSix weight="bold" className="w-6 sm:w-5 h-auto" />
+                  <p className="text-sm font-medium hidden sm:block">Settings</p>
                 </Link>
               </div>
             </div>
@@ -213,16 +224,20 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
                       <Link
                         href="#"
-                        className="text-sm font-medium hover:underline"
+                        className="text-sm font-medium cursor-default"
                       >
-                        View your profile
+                        <span className="hover:underline cursor-pointer">
+                          View your profile
+                        </span>
                       </Link>
-                      <Link
-                        href="#"
-                        className="text-sm font-medium hover:underline"
+                      <div
+                        onClick={(e) => handleLogout(e)}
+                        className="text-sm font-medium cursor-default"
                       >
-                        Logout
-                      </Link>
+                        <span className="hover:underline cursor-pointer">
+                          Logout
+                        </span>
+                      </div>
                     </div>
                     <div className="pt-2 flex flex-col space-y-2">
                       <p className="text-xs text-neutrals-8">Resources</p>
