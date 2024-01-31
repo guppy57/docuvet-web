@@ -101,7 +101,7 @@
 
     --radius: 0.5rem;
 
-    --max-width: 40rem;
+    --max-width: 42rem;
     --side-width: calc((100% - var(--max-width)) / 2);
 
     --transition: all var(0.3s) var(cubic-bezier(0.4,0,0.2,1))
@@ -117,7 +117,6 @@
     width: 100%;
     height: 318px;
     z-index: -10;
-    opacity: 0.8;
     background: linear-gradient(
       rgba(19, 202, 147, 0.57) 0%,
       rgba(23, 202, 214, 0.34) 20%,

@@ -3,6 +3,7 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
+import PageHeader from "@/components/PageHeader";
 
 export default function Patients() {
   const [account] = useAtom(accountStore);
@@ -11,9 +12,9 @@ export default function Patients() {
     <Authenticate permissions={["DOCUVET_USER"]}>
       <Navbar activeLink="patients" gradientType="regular" />
       <Container>
-        <main>
-          <h1>Patients</h1>
-        </main>
+        <PageHeader>
+          <h1 className="text-3xl font-bold pt-3">Patients</h1>
+        </PageHeader>
       </Container>
     </Authenticate>
   );

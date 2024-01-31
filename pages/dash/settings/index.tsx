@@ -3,6 +3,7 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
+import PageHeader from "@/components/PageHeader";
 
 export default function Settings() {
   const [account] = useAtom(accountStore);
@@ -11,9 +12,11 @@ export default function Settings() {
     <Authenticate permissions={["DOCUVET_USER"]}>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
-        <main>
-          <h1>Settings</h1>
-        </main>
+        <PageHeader>
+          <h1 className="text-3xl font-bold pt-3">
+            Settings
+          </h1>
+        </PageHeader>
       </Container>
     </Authenticate>
   );
