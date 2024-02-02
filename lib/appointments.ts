@@ -1,19 +1,31 @@
-import axios from 'axios';
-
 interface GetAppointmentsProps {
-  start_date: Date,
-  end_date: Date,
-  vet_ksn: number,
-  clinic_wide: boolean,
-  status?: string, 
+  start_time: Date,
+  end_time: Date,
+  key: string,
+
 }
 
-export function getAppointments({
-  start_date,
-  end_date,
-  vet_ksn,
-  clinic_wide,
-  status = 'all',
-}: GetAppointmentsProps) {
-  
-});
+// eventually we will allow filtering by status
+export async function getAppointments({
+  start_time,
+  end_time,
+  key,
+}: GetAppointmentsProps): Promise<any> {
+  const start = start_time.toISOString();
+  const end = end_time.toISOString();
+
+  let requestUrl = 
+    `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/appointments?start_time=${start}&end_time=${end}`;
+
+  const response = await fetch(requestUrl, {
+    method: 'GET',
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+  });
+
+  const data = await response.json();
+  return data.appointments;
+}
