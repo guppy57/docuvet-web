@@ -101,7 +101,7 @@
 
     --radius: 0.5rem;
 
-    --max-width: 42rem;
+    --max-width: 46rem;
     --side-width: calc((100% - var(--max-width)) / 2);
 
     --transition: all var(0.3s) var(cubic-bezier(0.4,0,0.2,1))

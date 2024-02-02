@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -12,11 +13,20 @@ export default function Settings() {
     <Authenticate permissions={["DOCUVET_USER"]}>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
-        <PageHeader>
-          <h1 className="text-3xl font-bold pt-3">
-            Settings
-          </h1>
-        </PageHeader>
+        <h1 className="text-3xl font-bold pt-10">Settings</h1>
+      </Container>
+      <Container>
+        <div className="pt-4 pb-3">
+          <div className="flex justify-start items-baseline space-x-4">
+            <p>Profile</p>
+            <p>Clinic</p>
+            <p>Billing</p>
+          </div>
+        </div>
+      </Container>
+      <div className="border-b-2 border-b-black/10 w-full pt-0" />
+      <Container>
+        <div>Hello</div>
       </Container>
     </Authenticate>
   );
