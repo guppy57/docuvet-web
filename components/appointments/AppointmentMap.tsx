@@ -4,6 +4,7 @@ import getMonth from "@/lib/getMonth";
 import getDay from "@/lib/getDay";
 
 export default function AppointmentMap({ page }: { page: any }): JSX.Element {
+  console.log(page);
   const today = new Date();
   const todayMonthDate = `${getMonth(today.getMonth()).substring(
     0,
@@ -15,10 +16,8 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
     0,
     3
   )} ${tomorrow.getDate()}`;
-  console.log(todayMonthDate);
-  console.log(tomorrowMonthDate);
 
-  page.appointments.forEach((appointment: any) => {
+  page.appointments?.forEach((appointment: any) => {
     const start_time = new Date(appointment.start_time);
     const month = start_time.getMonth();
     const monthDate = `${getMonth(month).substring(
@@ -51,14 +50,14 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
               <span className="space-x-2">
                 <span className="text-neutrals-13 font-medium">Today</span>
                 <span className="text-neutrals-8 font-regular">
-                  {getDay(today.getDay() - 1)}
+                  {getDay(today.getDay())}
                 </span>
               </span>
             ) : tomorrowMonthDate == key ? (
               <span className="space-x-2">
                 <span className="text-neutrals-13 font-medium">Tomorrow</span>
                 <span className="text-neutrals-8 font-regular">
-                  {getDay(tomorrow.getDay() - 1)}
+                  {getDay(tomorrow.getDay())}
                 </span>
               </span>
             ) : (
@@ -73,9 +72,11 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
               <ApptCard
                 key={appointment.id}
                 appt={{
+                  id: appointment.id,
                   title:
                     appointment.appointment_patients[0].appointment_type.title,
                   isoStartTime: appointment.start_time,
+                  isoEndTime: appointment.end_time,
                   status: appointment.status,
                 }}
                 appointmentPatients={appointment.appointment_patients}

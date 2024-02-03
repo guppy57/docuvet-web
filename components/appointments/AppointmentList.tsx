@@ -16,20 +16,20 @@ export default function AppointmentList({
 
   // this acts as the limit for the number of days forward we go to fetch records
   // for pagination / infinite query
-  const daysLimit = 4;
+  const daysIncrement = 4;
 
   const fetchPage = async (pageParam: number) => {
     // get the current date without the time
     let start_time = new Date();
+    start_time.setDate(start_time.getDate() + daysIncrement * pageParam);
     start_time.setHours(0, 0, 0, 0);
-    let end_time = new Date();
-    end_time.setHours(0, 0, 0, 0);
+    let end_time = new Date(start_time);
 
     if (direction === "upcoming") {
-      end_time.setDate(end_time.getDate() + daysLimit);
+      end_time.setDate(end_time.getDate() + daysIncrement);
     } else if (direction === "past") {
       start_time.setDate(start_time.getDate() - 1);
-      end_time.setDate(end_time.getDate() - daysLimit);
+      end_time.setDate(end_time.getDate() - daysIncrement);
     }
 
     const appointments = await getAppointments({
@@ -38,9 +38,9 @@ export default function AppointmentList({
       key: cookies.kreative_id_key,
     });
 
-    console.log(appointments);
+    const data = { appointments, cursor: pageParam + 1 };
 
-    return { appointments };
+    return data;
   };
 
   const {
@@ -52,11 +52,13 @@ export default function AppointmentList({
     isLoading,
   } = useInfiniteQuery({
     queryKey: ["appointments"],
-    queryFn: async ({ pageParam }) => fetchPage(pageParam),
-    getNextPageParam: (lastPage, pages) => {
-      return 3;
+    queryFn: async ({ pageParam }) => {
+      return fetchPage(pageParam);
     },
-    initialPageParam: 1,
+    getNextPageParam: (lastPage: any, pages: any) => {
+      return lastPage?.cursor;
+    },
+    initialPageParam: 0,
   });
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function AppointmentList({
         event.target.scrollingElement;
 
       // if the user is at the bottom of the page and react-query is not fetching
-      if (!fetching && scrollHeight - scrollTop <= clientHeight) {
+      if (!fetching && scrollHeight - scrollTop <= clientHeight + 100) {
         fetching = true;
         console.log("fetching next page");
         if (hasNextPage || true) await fetchNextPage();
@@ -92,9 +94,7 @@ export default function AppointmentList({
           ))}
         {isSuccess && data?.pages.length <= 0 && (
           <div className="flex justify-center items-center h-96">
-            <p className="text-2xl font-bold text-gray-500">
-              No past appointments
-            </p>
+            <p className="text-2xl font-bold text-gray-500">No appointments</p>
           </div>
         )}
       </ul>
