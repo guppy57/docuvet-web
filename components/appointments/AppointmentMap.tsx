@@ -5,7 +5,18 @@ import getDay from "@/lib/getDay";
 
 export default function AppointmentMap({ page }: { page: any }): JSX.Element {
   const today = new Date();
-  const todayMonthDate = `${getMonth(today.getMonth()).substring(0, 3)} ${today.getDate()}`;
+  const todayMonthDate = `${getMonth(today.getMonth()).substring(
+    0,
+    3
+  )} ${today.getDate()}`;
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowMonthDate = `${getMonth(tomorrow.getMonth()).substring(
+    0,
+    3
+  )} ${tomorrow.getDate()}`;
+  console.log(todayMonthDate);
+  console.log(tomorrowMonthDate);
 
   page.appointments.forEach((appointment: any) => {
     const start_time = new Date(appointment.start_time);
@@ -39,10 +50,22 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
             {todayMonthDate == key ? (
               <span className="space-x-2">
                 <span className="text-neutrals-13 font-medium">Today</span>
-                <span className="text-neutrals-8 font-regular">{getDay(today.getDay() - 1)}</span>
+                <span className="text-neutrals-8 font-regular">
+                  {getDay(today.getDay() - 1)}
+                </span>
+              </span>
+            ) : tomorrowMonthDate == key ? (
+              <span className="space-x-2">
+                <span className="text-neutrals-13 font-medium">Tomorrow</span>
+                <span className="text-neutrals-8 font-regular">
+                  {getDay(tomorrow.getDay() - 1)}
+                </span>
               </span>
             ) : (
-              key
+              <span className="space-x-2">
+                <span className="text-neutrals-13 font-medium">{`${key}`}</span>
+                {/* <span className="text-neutrals-8 font-regular">{`${groupedAppointments[key].date_info.day}`}</span> */}
+              </span>
             )}
           </h2>
           <div className="space-y-10">
