@@ -8,7 +8,7 @@ interface ApptCardProps {
     isoStartTime: string;
     status: string;
   };
-  patients: any[];
+  appointmentPatients: any[];
   customer: {
     firstName: string;
     lastName: string;
@@ -51,15 +51,17 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
             </p>
           </div>
           <p className="text-neutrals-7">for</p>
-          {props.patients.length > 1 ? (
+          {props.appointmentPatients.length > 1 ? (
             <div className="flex -space-x-2 items-center">
-              {props.patients.map((patient, index) => (
+              {props.appointmentPatients.map((appointmentPatient, index) => (
                 <Avatar key={index} className="w-6 h-6 text-sm">
                   <AvatarImage
-                    src={`/patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int.toString()}.svg`}
-                    alt={`${patient.name} avatar photo`}
+                    src={`/patients/${appointmentPatient.patient.species.name.toLowerCase()}/${appointmentPatient.patient.species.name.toLowerCase()}_${appointmentPatient.patient.icon_int.toString()}.svg`}
+                    alt={`${appointmentPatient.patient.name} avatar photo`}
                   />
-                  <AvatarFallback>{patient.name}</AvatarFallback>
+                  <AvatarFallback>
+                    {appointmentPatient.patient.name}
+                  </AvatarFallback>
                 </Avatar>
               ))}
             </div>
@@ -67,13 +69,13 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
             <div className="flex space-x-2 items-center">
               <Avatar className="w-6 h-6 text-sm">
                 <AvatarImage
-                  src={`/patients/${props.patients[0].species.name.toLowerCase()}/${props.patients[0].species.name.toLowerCase()}_${props.patients[0].icon_int.toString()}.svg`}
-                  alt={`${props.patients[0].name} avatar photo`}
+                  src={`/patients/${props.appointmentPatients[0].patient.species.name.toLowerCase()}/${props.appointmentPatients[0].patient.species.name.toLowerCase()}_${props.appointmentPatients[0].patient.icon_int.toString()}.svg`}
+                  alt={`${props.appointmentPatients[0].patient.name} avatar photo`}
                 />
                 <AvatarFallback>{customerInitials}</AvatarFallback>
               </Avatar>
               <p className="text-neutrals-13 font-medium tracking-tight">
-                {props.patients[0].name}
+                {props.appointmentPatients[0].patient.name}
               </p>
             </div>
           )}

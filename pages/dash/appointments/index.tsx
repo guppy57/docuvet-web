@@ -41,22 +41,23 @@ export default function Appointments() {
   return (
     <Authenticate permissions={["DOCUVET_USER"]}>
       <Navbar activeLink="appointments" gradientType="regular" />
-      <Container>
-        <PageHeader>
-          <WelcomeMessage firstName={account.firstName} />
-          <h1 className="text-3xl font-bold pt-3">
-            You have XYZ appointments today
-          </h1>
-        </PageHeader>
-        <Tabs defaultValue="upcoming" className="w-full">
-          <div className="flex justify-between pb-8">
-            <TabsList className="grid grid-cols-2">
-              <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-              <TabsTrigger value="past">Past</TabsTrigger>
-            </TabsList>
-            <div className="flex justify-end items-center space-x-2">
-              {/* NEED to FIGURE OUT HOW TO CHANGE STATE AND QUERYING BASED ON THIS */}
-              {/* <Select defaultValue={"personal"}>
+      <div className="pb-24">
+        <Container>
+          <PageHeader>
+            <WelcomeMessage firstName={account.firstName} />
+            <h1 className="text-3xl font-bold pt-3">
+              You have XYZ appointments today
+            </h1>
+          </PageHeader>
+          <Tabs defaultValue="upcoming" className="w-full">
+            <div className="flex justify-between pb-8">
+              <TabsList className="grid grid-cols-2">
+                <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+                <TabsTrigger value="past">Past</TabsTrigger>
+              </TabsList>
+              <div className="flex justify-end items-center space-x-2">
+                {/* NEED to FIGURE OUT HOW TO CHANGE STATE AND QUERYING BASED ON THIS */}
+                {/* <Select defaultValue={"personal"}>
                 <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="View appointments for..." />
                 </SelectTrigger>
@@ -65,22 +66,23 @@ export default function Appointments() {
                   <SelectItem value="clinic">All appointments</SelectItem>
                 </SelectContent>
               </Select> */}
-              <Button>
-                <div className="flex items-center space-x-2">
-                  <Plus weight="bold" className="text-white h-auto w-4" />
-                  <p>New appointment</p>
-                </div>
-              </Button>
+                <Button>
+                  <div className="flex items-center space-x-2">
+                    <Plus weight="bold" className="text-white h-auto w-4" />
+                    <p>New appointment</p>
+                  </div>
+                </Button>
+              </div>
             </div>
-          </div>
-          <TabsContent value="upcoming">
-            <AppointmentList direction="upcoming" />
-          </TabsContent>
-          <TabsContent value="past">
-            <AppointmentList direction="past" />
-          </TabsContent>
-        </Tabs>
-      </Container>
+            <TabsContent value="upcoming">
+              <AppointmentList direction="upcoming" />
+            </TabsContent>
+            <TabsContent value="past">
+              <AppointmentList direction="past" />
+            </TabsContent>
+          </Tabs>
+        </Container>
+      </div>
     </Authenticate>
   );
 }

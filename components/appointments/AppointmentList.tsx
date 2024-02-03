@@ -16,7 +16,7 @@ export default function AppointmentList({
 
   // this acts as the limit for the number of days forward we go to fetch records
   // for pagination / infinite query
-  const daysLimit = 3;
+  const daysLimit = 4;
 
   const fetchPage = async (pageParam: number) => {
     // get the current date without the time
@@ -26,10 +26,10 @@ export default function AppointmentList({
     end_time.setHours(0, 0, 0, 0);
 
     if (direction === "upcoming") {
-      end_time.setDate(end_time.getDate() + daysLimit); // set to 7 days after tomorrow
+      end_time.setDate(end_time.getDate() + daysLimit);
     } else if (direction === "past") {
-      start_time.setDate(start_time.getDate() - 1); // set to yesterday
-      end_time.setDate(end_time.getDate() - daysLimit); // set to 7 days before yesterday
+      start_time.setDate(start_time.getDate() - 1);
+      end_time.setDate(end_time.getDate() - daysLimit);
     }
 
     const appointments = await getAppointments({
@@ -40,7 +40,7 @@ export default function AppointmentList({
 
     console.log(appointments);
 
-    return {appointments};
+    return { appointments };
   };
 
   const {
@@ -60,6 +60,7 @@ export default function AppointmentList({
   });
 
   useEffect(() => {
+    console.log("useEffect");
     let fetching = false;
     const onScroll = async (event: any) => {
       // gets different variable to measure and track scrolling on the DOM
@@ -81,19 +82,14 @@ export default function AppointmentList({
     return () => window.removeEventListener("scroll", onScroll);
   }, [fetchNextPage, hasNextPage]);
 
-  console.log(data);
-
   return (
     <div>
-      <ul
-        role="list"
-        className="space-y-10"
-      >
+      <ul role="list" className="space-y-10">
         {isSuccess &&
           data?.pages.length > 0 &&
-          data?.pages.map((page: any, index: number) =>
+          data?.pages.map((page: any, index: number) => (
             <AppointmentMap key={index} page={page} />
-          )}
+          ))}
         {isSuccess && data?.pages.length <= 0 && (
           <div className="flex justify-center items-center h-96">
             <p className="text-2xl font-bold text-gray-500">
@@ -103,7 +99,12 @@ export default function AppointmentList({
         )}
       </ul>
       <div className="pt-6">
-        {(isFetchingNextPage || isLoading) &&
+        {isFetchingNextPage && (
+          <p className="py-12 text-lg font-medium text-center">
+            Loading more appointmentss..
+          </p>
+        )}
+        {isLoading &&
           [...Array(5)].map((_, i) => (
             <div key={i} className="pb-12">
               <ApptTimelineItem />

@@ -73,11 +73,12 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
               <ApptCard
                 key={appointment.id}
                 appt={{
-                  title: appointment.appointment_type.title,
+                  title:
+                    appointment.appointment_patients[0].appointment_type.title,
                   isoStartTime: appointment.start_time,
                   status: appointment.status,
                 }}
-                patients={appointment.patients}
+                appointmentPatients={appointment.appointment_patients}
                 customer={{
                   firstName: appointment.customer.first_name,
                   lastName: appointment.customer.last_name,
