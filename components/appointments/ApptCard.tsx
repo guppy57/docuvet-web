@@ -194,7 +194,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           <div className="border-t border-neutrals-5 pb-3" />
           <Link href={`/dash/appointments/${props.appt.id}`}>
             <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
-              <div className="flex justify-start items-center space-x-2.5">
+            <div className="flex justify-start items-center space-x-2.5">
                 <div className="p-2 rounded-lg bg-seafoam-50">
                   <PencilSimpleLine
                     weight="bold"
