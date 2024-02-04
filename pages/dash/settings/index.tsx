@@ -4,7 +4,12 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
-import PageHeader from "@/components/PageHeader";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs2";
 
 export default function Settings() {
   const [account] = useAtom(accountStore);
@@ -15,19 +20,28 @@ export default function Settings() {
       <Container>
         <h1 className="text-3xl font-bold pt-10">Settings</h1>
       </Container>
-      <Container>
-        <div className="pt-4 pb-3">
-          <div className="flex justify-start items-baseline space-x-4">
-            <p>Profile</p>
-            <p>Clinic</p>
-            <p>Billing</p>
-          </div>
+      <Tabs defaultValue="profile" className="w-full block">
+        <div className="border-b-2 border-b-black/10 w-full pt-0">
+          <Container>
+            <TabsList className="space-x-4 pt-6">
+              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="clinic">Clinic</TabsTrigger>
+              <TabsTrigger value="billing">Billing</TabsTrigger>
+            </TabsList>
+          </Container>
         </div>
-      </Container>
-      <div className="border-b-2 border-b-black/10 w-full pt-0" />
-      <Container>
-        <div>Hello</div>
-      </Container>
+        <Container>
+          <TabsContent value="profile">
+            <div>Overview</div>
+          </TabsContent>
+          <TabsContent value="clinic">
+            <div>Transcript</div>
+          </TabsContent>
+          <TabsContent value="billing">
+            <div>Medical record</div>
+          </TabsContent>
+        </Container>
+      </Tabs>
     </Authenticate>
   );
 }
