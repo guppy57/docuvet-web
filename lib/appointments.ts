@@ -25,7 +25,7 @@ export async function getAppointments({
     method: 'GET',
     headers: {
       "Content-Type": "application/json",
-      Accept: "application/json",
+      "Accept": "application/json",
       "Kreative-Id-Key": key,
     },
   });
@@ -44,7 +44,7 @@ export async function getAppointmentById({
     method: 'GET',
     headers: {
       "Content-Type": "application/json",
-      Accept: "application/json",
+      "Accept": "application/json",
       "Kreative-Id-Key": key,
     },
   });
