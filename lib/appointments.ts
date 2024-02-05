@@ -5,7 +5,7 @@ interface GetAppointmentsProps {
 }
 
 interface getAppointmentByIdProps {
-  id: number | undefined | void,
+  id: string | undefined | void,
   key: string,
 }
 
