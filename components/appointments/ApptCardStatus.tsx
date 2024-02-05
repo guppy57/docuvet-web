@@ -10,7 +10,7 @@ export default function ApptCardStatus({
       <div>
         <div className="px-3 py-1 rounded-md border border-neutrals-8 flex justify-center items-center">
           <Record className="w-4 h-4" />
-          <p className="ml-2 text-sm">Not Started</p>
+          <p className="ml-2 text-sm">Not started</p>
         </div>
       </div>
     );

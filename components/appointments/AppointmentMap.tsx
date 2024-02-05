@@ -3,19 +3,40 @@ import ApptCard from "./ApptCard";
 import getMonth from "@/lib/getMonth";
 import getDay from "@/lib/getDay";
 
-export default function AppointmentMap({ page }: { page: any }): JSX.Element {
-  console.log(page);
+function TransformedDateString({
+  dateString,
+}: {
+  dateString: string;
+}): JSX.Element {
+  const date = new Date(dateString);
+  const day = date.getDay();
+  const _date = date.getDate();
+  const month = date.getMonth();
+
+  const actualDay = getDay(day);
+  const actualMonth = getMonth(month);
+
+  return (
+    <span className="space-x-2">
+      <span className="text-neutrals-13 font-medium">{`${actualMonth.substring(
+        0,
+        3
+      )} ${_date}`}</span>
+      <span className="text-neutrals-8 font-regular">{actualDay}</span>
+    </span>
+  );
+}
+
+export default function AppointmentMap({
+  page,
+  direction,
+}: {
+  page: any;
+  direction: string;
+}): JSX.Element {
   const today = new Date();
-  const todayMonthDate = `${getMonth(today.getMonth()).substring(
-    0,
-    3
-  )} ${today.getDate()}`;
-  const tomorrow = new Date(today);
+  const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowMonthDate = `${getMonth(tomorrow.getMonth()).substring(
-    0,
-    3
-  )} ${tomorrow.getDate()}`;
 
   page.appointments?.forEach((appointment: any) => {
     const start_time = new Date(appointment.start_time);
@@ -31,29 +52,27 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
       year: start_time.getFullYear(),
       date: start_time.getDate(),
       day: start_time.getDay(),
+      dateString: new Date(start_time.toDateString()),
     };
   });
 
-  const groupedAppointments = _.groupBy(
-    page.appointments,
-    "date_info.monthDate"
-  );
-
-  console.log(groupedAppointments);
+  const groupedAppointments = _.groupBy(page.appointments, "date_info.dateString");
+  let groupKeys = Object.keys(groupedAppointments);
+  if (direction === "past") groupKeys = _.reverse(groupKeys);
 
   return (
     <div className="space-y-12">
-      {Object.keys(groupedAppointments).map((key) => (
+      {groupKeys.map((key) => (
         <div key={key}>
           <h2 className="text-xl mt-8 mb-6">
-            {todayMonthDate == key ? (
+            {new Date(today.toDateString()).toString() == key ? (
               <span className="space-x-2">
                 <span className="text-neutrals-13 font-medium">Today</span>
                 <span className="text-neutrals-8 font-regular">
                   {getDay(today.getDay())}
                 </span>
               </span>
-            ) : tomorrowMonthDate == key ? (
+            ) : new Date(tomorrow.toDateString()).toString() == key ? (
               <span className="space-x-2">
                 <span className="text-neutrals-13 font-medium">Tomorrow</span>
                 <span className="text-neutrals-8 font-regular">
@@ -61,10 +80,7 @@ export default function AppointmentMap({ page }: { page: any }): JSX.Element {
                 </span>
               </span>
             ) : (
-              <span className="space-x-2">
-                <span className="text-neutrals-13 font-medium">{`${key}`}</span>
-                {/* <span className="text-neutrals-8 font-regular">{`${groupedAppointments[key].date_info.day}`}</span> */}
-              </span>
+              <TransformedDateString dateString={key} />
             )}
           </h2>
           <div className="space-y-10">

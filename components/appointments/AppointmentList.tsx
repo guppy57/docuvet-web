@@ -19,26 +19,35 @@ export default function AppointmentList({
   const daysIncrement = 4;
 
   const fetchPage = async (pageParam: number) => {
-    // get the current date without the time
-    let start_time = new Date();
-    start_time.setDate(start_time.getDate() + daysIncrement * pageParam);
+    let start_time = new Date(); // today
+    let end_time = new Date();
     start_time.setHours(0, 0, 0, 0);
-    let end_time = new Date(start_time);
+    end_time.setHours(23, 59, 59, 999);
 
     if (direction === "upcoming") {
-      end_time.setDate(end_time.getDate() + daysIncrement);
+      start_time.setDate(
+        start_time.getDate() + pageParam * (daysIncrement + 1)
+      );
+      end_time.setDate(start_time.getDate() + daysIncrement);
     } else if (direction === "past") {
-      start_time.setDate(start_time.getDate() - 1);
-      end_time.setDate(end_time.getDate() - daysIncrement);
+      start_time.setDate(
+        start_time.getDate() - pageParam * (daysIncrement + 1)
+      );
+      end_time.setDate(start_time.getDate() - daysIncrement);
+      const temp = start_time;
+      start_time = end_time;
+      end_time = temp;
     }
 
-    const appointments = await getAppointments({
+    const response = await getAppointments({
       start_time,
       end_time,
       key: cookies.kreative_id_key,
     });
 
-    const data = { appointments, cursor: pageParam + 1 };
+    console.log(response);
+
+    const data = { appointments: response.appointments, cursor: pageParam + 1 };
 
     return data;
   };
@@ -56,13 +65,17 @@ export default function AppointmentList({
       return fetchPage(pageParam);
     },
     getNextPageParam: (lastPage: any, pages: any) => {
+      const min_start_time = lastPage?.min_start_time;
+      const max_start_time = lastPage?.max_start_time;
+
+      if (lastPage?.appointments.length <= 0) return undefined;
+
       return lastPage?.cursor;
     },
     initialPageParam: 0,
   });
 
   useEffect(() => {
-    console.log("useEffect");
     let fetching = false;
     const onScroll = async (event: any) => {
       // gets different variable to measure and track scrolling on the DOM
@@ -90,7 +103,7 @@ export default function AppointmentList({
         {isSuccess &&
           data?.pages.length > 0 &&
           data?.pages.map((page: any, index: number) => (
-            <AppointmentMap key={index} page={page} />
+            <AppointmentMap key={index} page={page} direction={direction} />
           ))}
         {isSuccess && data?.pages.length <= 0 && (
           <div className="flex justify-center items-center h-96">

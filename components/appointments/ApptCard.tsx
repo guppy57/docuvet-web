@@ -142,8 +142,8 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
             </div>
           </SheetDescription>
           <div className="flex items-center justify-start space-x-2 pt-6">
-            <div className="rounded-xl p-3 border-2 bg-white border-[#64BDA3]">
-              <Calendar weight="bold" className="w-7 h-7 text-[#64BDA3]" />
+            <div className="rounded-xl p-2.5 border-2 bg-white border-neutrals-6">
+              <Calendar weight="regular" className="w-7 h-7 text-neutrals-7" />
             </div>
             <div>
               <p className="font-medium text-neutrals-13 text-lg tracking-tight">{`${getDay(
@@ -194,7 +194,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           <div className="border-t border-neutrals-5 pb-3" />
           <Link href={`/dash/appointments/${props.appt.id}`}>
             <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
-            <div className="flex justify-start items-center space-x-2.5">
+              <div className="flex justify-start items-center space-x-2.5">
                 <div className="p-2 rounded-lg bg-seafoam-50">
                   <PencilSimpleLine
                     weight="bold"
@@ -202,13 +202,9 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   />
                 </div>
                 <p className="font-medium text-neutrals-13">
-                  Manage this appointment
+                  Edit this appointment
                 </p>
               </div>
-              <ArrowUpRight
-                weight="bold"
-                className="text-neutrals-8 w-5 h-auto mr-2"
-              />
             </div>
           </Link>
         </SheetHeader>
