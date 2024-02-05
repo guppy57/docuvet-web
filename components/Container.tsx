@@ -1,3 +1,14 @@
-export default function Container({ children }: { children: React.ReactNode }) {
-  return <main className="max-w-[--max-width] mx-auto z-20 relative px-4 min-[740px]:p-0">{children}</main>;
+import { cn } from "@/lib/utils";
+
+export default function Container({ children, className }: { children: React.ReactNode, className?: string }) {
+  return (
+    <main
+      className={cn(
+        "max-w-[--max-width] mx-auto z-20 relative px-4 min-[740px]:p-0",
+        className
+      )}
+    >
+      {children}
+    </main>
+  );
 }
