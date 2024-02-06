@@ -13,9 +13,12 @@ import ApptCardStatus from "./ApptCardStatus";
 import ApptSheetStatus from "./ApptSheetStatus";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  Record,
   Calendar,
   PencilSimpleLine,
+  Clock,
+  Notepad,
+  Notebook,
+  EnvelopeSimple,
 } from "@phosphor-icons/react/dist/ssr";
 import getDay from "@/lib/getDay";
 import getMonth from "@/lib/getMonth";
@@ -186,21 +189,90 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
             </div>
           </div>
           <div className="border-t border-neutrals-5 pb-3" />
-          <Link href={`/dash/appointments/${props.appt.id}`}>
-            <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
-              <div className="flex justify-start items-center space-x-2.5">
-                <div className="p-2 rounded-lg bg-seafoam-50">
-                  <PencilSimpleLine
-                    weight="bold"
-                    className="w-6 h-6 text-brand-forrest"
-                  />
+          {props.appt.status === "Not started" && (
+            <Link href={`/dash/appointments/${props.appt.id}`}>
+              <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
+                <div className="flex justify-start items-center space-x-2.5">
+                  <div className="p-2 rounded-lg bg-seafoam-50">
+                    <PencilSimpleLine
+                      weight="bold"
+                      className="w-6 h-6 text-brand-forrest"
+                    />
+                  </div>
+                  <p className="font-medium text-neutrals-13">
+                    Edit this appointment
+                  </p>
                 </div>
-                <p className="font-medium text-neutrals-13">
-                  Edit this appointment
-                </p>
               </div>
+            </Link>
+          )}
+          {(props.appt.status === "In progress" ||
+            props.appt.status === "Generating") && (
+            <Link href={`/dash/appointments/${props.appt.id}`}>
+              <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
+                <div className="flex justify-start items-center space-x-2.5">
+                  <div className="p-2 rounded-lg bg-seafoam-50">
+                    <Clock
+                      weight="bold"
+                      className="w-6 h-6 text-brand-forrest"
+                    />
+                  </div>
+                  <p className="font-medium text-neutrals-13">
+                    View this appointment
+                  </p>
+                </div>
+              </div>
+            </Link>
+          )}
+          {props.appt.status === "Completed" && (
+            <div>
+              <Link href={`/dash/appointments/${props.appt.id}?tab=transcript`}>
+                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-seafoam-50">
+                      <Notepad
+                        weight="bold"
+                        className="w-6 h-6 text-brand-forrest"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      View transcript
+                    </p>
+                  </div>
+                </div>
+              </Link>
+              <Link href={`/dash/appointments/${props.appt.id}?tab=record`}>
+                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-seafoam-50">
+                      <Notebook
+                        weight="bold"
+                        className="w-6 h-6 text-brand-forrest"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      View medical record
+                    </p>
+                  </div>
+                </div>
+              </Link>
+              <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
+                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-seafoam-50">
+                      <EnvelopeSimple
+                        weight="bold"
+                        className="w-6 h-6 text-brand-forrest"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      View client-facing email
+                    </p>
+                  </div>
+                </div>
+              </Link>
             </div>
-          </Link>
+          )}
         </SheetHeader>
         <SheetFooter>
           <SheetClose asChild>hello</SheetClose>
