@@ -13,9 +13,7 @@ export default function Customers() {
       <Navbar activeLink="customers" gradientType="regular" />
       <Container>
         <PageHeader>
-          <h1 className="text-3xl font-bold pt-3">
-            Customers
-          </h1>
+          <h1 className="text-3xl font-bold pt-3 tracking-tight">Customers</h1>
         </PageHeader>
       </Container>
     </Authenticate>

@@ -13,7 +13,7 @@ export default function Patients() {
       <Navbar activeLink="patients" gradientType="regular" />
       <Container>
         <PageHeader>
-          <h1 className="text-3xl font-bold pt-3">Patients</h1>
+          <h1 className="text-3xl font-bold pt-3 tracking-tight">Patients</h1>
         </PageHeader>
       </Container>
     </Authenticate>

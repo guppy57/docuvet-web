@@ -167,7 +167,9 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   }
                 >
                   <GearSix weight="bold" className="w-6 sm:w-5 h-auto" />
-                  <p className="text-sm font-medium hidden sm:block">Settings</p>
+                  <p className="text-sm font-medium hidden sm:block">
+                    Settings
+                  </p>
                 </Link>
               </div>
             </div>
@@ -223,7 +225,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </div>
                     <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
                       <Link
-                        href="#"
+                        href="/dash/settings"
                         className="text-sm font-medium cursor-default"
                       >
                         <span className="hover:underline cursor-pointer">

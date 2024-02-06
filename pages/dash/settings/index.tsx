@@ -18,13 +18,13 @@ export default function Settings() {
     <Authenticate permissions={["DOCUVET_USER"]}>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
-        <h1 className="text-3xl font-bold pt-10">Settings</h1>
+        <h1 className="text-3xl font-bold pt-10 tracking-tight">Settings</h1>
       </Container>
       <Tabs defaultValue="profile" className="w-full block">
         <div className="border-b-2 border-b-black/10 w-full pt-0">
           <Container>
             <TabsList className="space-x-4 pt-6">
-              <TabsTrigger value="profile">Profile</TabsTrigger>
+              <TabsTrigger value="profile">Your profile</TabsTrigger>
               <TabsTrigger value="clinic">Clinic</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
             </TabsList>
