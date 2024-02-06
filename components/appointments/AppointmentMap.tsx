@@ -36,7 +36,9 @@ export default function AppointmentMap({
 }): JSX.Element {
   const today = new Date();
   const tomorrow = new Date();
+  const yesterday = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
+  yesterday.setDate(yesterday.getDate() - 1);
 
   page.appointments?.forEach((appointment: any) => {
     const start_time = new Date(appointment.start_time);
@@ -56,7 +58,10 @@ export default function AppointmentMap({
     };
   });
 
-  const groupedAppointments = _.groupBy(page.appointments, "date_info.dateString");
+  const groupedAppointments = _.groupBy(
+    page.appointments,
+    "date_info.dateString"
+  );
   let groupKeys = Object.keys(groupedAppointments);
   if (direction === "past") groupKeys = _.reverse(groupKeys);
 
@@ -77,6 +82,13 @@ export default function AppointmentMap({
                 <span className="text-neutrals-13 font-medium">Tomorrow</span>
                 <span className="text-neutrals-8 font-regular">
                   {getDay(tomorrow.getDay())}
+                </span>
+              </span>
+            ) : new Date(yesterday.toDateString()).toString() == key ? (
+              <span className="space-x-2">
+                <span className="text-neutrals-13 font-medium">Yesterday</span>
+                <span className="text-neutrals-8 font-regular">
+                  {getDay(yesterday.getDay())}
                 </span>
               </span>
             ) : (
