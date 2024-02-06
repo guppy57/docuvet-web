@@ -10,12 +10,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import ApptCardStatus from "./ApptCardStatus";
+import ApptSheetStatus from "./ApptSheetStatus";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Record,
   Calendar,
   PencilSimpleLine,
-  ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
 import getDay from "@/lib/getDay";
 import getMonth from "@/lib/getMonth";
@@ -132,13 +132,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   {props.customer.firstName} {props.customer.lastName}
                 </p>
               </div>
-              <p className="text-neutrals-7">has</p>
-              <div className="flex space-x-1 items-center">
-                <Record weight="bold" className="w-5 h-5" />
-                <p className="text-neutrals-13 font-medium tracking-tight">
-                  {props.appt.status}
-                </p>
-              </div>
+              <ApptSheetStatus status={props.appt.status} />
             </div>
           </SheetDescription>
           <div className="flex items-center justify-start space-x-2 pt-6">
