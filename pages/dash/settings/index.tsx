@@ -10,6 +10,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs2";
+import YourProfileContent from "@/components/settings/YourProfileContent";
 
 export default function Settings() {
   const [account] = useAtom(accountStore);
@@ -31,8 +32,8 @@ export default function Settings() {
           </Container>
         </div>
         <Container>
-          <TabsContent value="profile">
-            <div>Overview</div>
+          <TabsContent value="profile" className="pt-9">
+            <YourProfileContent />
           </TabsContent>
           <TabsContent value="clinic">
             <div>Transcript</div>
