@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -18,7 +18,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
-import { getUser } from "@/lib/users";
+import { getUser, updateTitle } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
@@ -46,6 +46,18 @@ export default function YourProfileContent() {
     },
   });
 
+  const { mutate } = useMutation({
+    mutationFn: async (title: string) => {
+      const data = await updateTitle({
+        ksn: account.ksn,
+        key: cookies.kreative_id_key,
+        title,
+      });
+      console.log(data);
+      return data;
+    },
+  });
+
   // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,6 +71,7 @@ export default function YourProfileContent() {
     // Do something with the form values.
     // ✅ This will be type-safe and validated.
     console.log(values);
+    mutate(values.title)
   }
 
   useEffect(() => {
