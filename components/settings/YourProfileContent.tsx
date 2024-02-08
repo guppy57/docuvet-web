@@ -11,6 +11,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import Container from "@/components/Container";
 import ChangeTitleSkeleton from "@/components/settings/ChangeTitleSkeleton";
 import SectionDivider from "@/components/SectionDivider";
@@ -55,6 +56,11 @@ export default function YourProfileContent() {
       });
       return data;
     },
+    onSuccess: (data, variables, context) => {
+      toast("Woohoo 🎉", {
+        description: "Your profile title has been updated.",
+      });
+    },
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -65,7 +71,7 @@ export default function YourProfileContent() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    mutate(values.title)
+    mutate(values.title);
   }
 
   useEffect(() => {

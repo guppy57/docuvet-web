@@ -4,7 +4,6 @@ interface GetClinicProps {
 
 interface UpdateClinicProps {
   key: string;
-  clinic_id: number;
   name?: string;
   address?: {
     address1?: string;
@@ -33,7 +32,7 @@ export async function getClinic(props: GetClinicProps) {
 }
 
 export async function updateClinic(props: UpdateClinicProps) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/clinics/${props.clinic_id}`;
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/update`;
 
   const response = await fetch(requestUrl, {
     method: 'PUT',
