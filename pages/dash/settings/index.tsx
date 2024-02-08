@@ -1,7 +1,4 @@
-import Link from "next/link";
 import Authenticate from "@/components/Authenticate";
-import { useAtom } from "jotai";
-import { accountStore } from "@/stores/account";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import {
@@ -11,10 +8,9 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs2";
 import YourProfileContent from "@/components/settings/YourProfileContent";
+import ClinicContent from "@/components/settings/ClinicContent";
 
 export default function Settings() {
-  const [account] = useAtom(accountStore);
-
   return (
     <Authenticate permissions={["DOCUVET_USER"]}>
       <Navbar activeLink="settings" gradientType="regular" />
@@ -35,11 +31,11 @@ export default function Settings() {
           <TabsContent value="profile" className="pt-9">
             <YourProfileContent />
           </TabsContent>
-          <TabsContent value="clinic">
-            <div>Transcript</div>
+          <TabsContent value="clinic" className="pt-9">
+            <ClinicContent />
           </TabsContent>
-          <TabsContent value="billing">
-            <div>Medical record</div>
+          <TabsContent value="billing" className="pt-9">
+            <div>Billing</div>
           </TabsContent>
         </Container>
       </Tabs>
