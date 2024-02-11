@@ -1,8 +1,8 @@
 interface IAccountRole {
-  id: string;
+  rid: string;
+  ksn: number;
   createdAt: Date;
   updatedAt: Date;
-  aidn: number;
   description?: string;
 }
 
