@@ -87,7 +87,7 @@ function Page(): JSX.Element | undefined {
 
 export default function SingleAppointmentPage(): JSX.Element {
   return (
-    <Authenticate permissions={["DOCUVET_USER"]}>
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="appointments" gradientType="regular" />
       <Page />
     </Authenticate>

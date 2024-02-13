@@ -9,7 +9,7 @@ export default function Customers() {
   const [account] = useAtom(accountStore);
 
   return (
-    <Authenticate permissions={["DOCUVET_USER"]}>
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="customers" gradientType="regular" />
       <Container>
         <PageHeader>

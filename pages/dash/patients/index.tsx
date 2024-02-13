@@ -9,7 +9,7 @@ export default function Patients() {
   const [account] = useAtom(accountStore);
 
   return (
-    <Authenticate permissions={["DOCUVET_USER"]}>
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="patients" gradientType="regular" />
       <Container>
         <PageHeader>

@@ -39,7 +39,7 @@ export default function Appointments() {
   const [account] = useAtom(accountStore);
 
   return (
-    <Authenticate permissions={["DOCUVET_USER"]}>
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="appointments" gradientType="regular" />
       <div className="pb-24">
         <Container>

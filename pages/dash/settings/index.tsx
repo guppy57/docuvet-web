@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
@@ -9,16 +10,33 @@ import {
 } from "@/components/ui/tabs2";
 import YourProfileContent from "@/components/settings/YourProfileContent";
 import ClinicContent from "@/components/settings/ClinicContent";
+import BillingContent from "@/components/settings/BillingContent";
+import { useAtom } from "jotai";
+import { accountStore } from "@/stores/account";
 
 export default function Settings() {
+  const [account] = useAtom(accountStore);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!account.roles) return;
+
+    for (let i = 0; i < account.roles.length; i++) {
+      if (account.roles[i].rid === "DOCUVET_ORG_ADMIN") {
+        setIsAdmin(true);
+        break;
+      }
+    }
+  }, [account]);
+
   return (
-    <Authenticate permissions={["DOCUVET_USER"]}>
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
-        <h1 className="text-3xl font-bold pt-10 tracking-tight">Settings</h1>
+        <h1 className="pt-10 text-3xl font-bold tracking-tight">Settings</h1>
       </Container>
-      <Tabs defaultValue="profile" className="w-full block">
-        <div className="border-b-2 border-b-black/10 w-full pt-0">
+      <Tabs defaultValue="profile" className="block w-full">
+        <div className="w-full border-b-2 border-b-black/10 pt-0">
           <Container>
             <TabsList className="space-x-4 pt-6">
               <TabsTrigger value="profile">Your profile</TabsTrigger>
@@ -28,14 +46,14 @@ export default function Settings() {
           </Container>
         </div>
         <Container>
-          <TabsContent value="profile" className="pt-9">
+          <TabsContent value="profile" className="pb-16 pt-9">
             <YourProfileContent />
           </TabsContent>
-          <TabsContent value="clinic" className="pt-9">
-            <ClinicContent />
+          <TabsContent value="clinic" className="pb-16 pt-9">
+            <ClinicContent isAdmin={isAdmin} />
           </TabsContent>
-          <TabsContent value="billing" className="pt-9">
-            <div>Billing</div>
+          <TabsContent value="billing" className="pb-16 pt-9">
+            <BillingContent />
           </TabsContent>
         </Container>
       </Tabs>
