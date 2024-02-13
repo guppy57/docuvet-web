@@ -270,7 +270,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         />
                       </Link>
                       <Link
-                        href="#"
+                        href="https://kreativedocuvet.com"
                         target="_blank"
                         rel="noreferrer"
                         className="text-sm font-medium hover:underline flex items-end"
