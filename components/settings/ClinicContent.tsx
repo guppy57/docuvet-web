@@ -11,19 +11,19 @@ import {
 } from "@/components/ui/form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
+import { useToast } from "@/components/ui/use-toast";
 import Container from "@/components/Container";
 import ChangeTitleSkeleton from "@/components/settings/ChangeTitleSkeleton";
 import SectionDivider from "@/components/SectionDivider";
+import TeamSection from "@/components/settings/TeamSection";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ArrowLineUpRight, Lightbulb } from "@phosphor-icons/react/dist/ssr";
+import { Lightbulb } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 import { getClinic, updateClinic } from "@/lib/clinics";
 import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import { on } from "events";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -50,9 +50,14 @@ const addressFormSchema = z.object({
   }),
 });
 
-export default function ClinicContent() {
+interface ClinicContentProps {
+  isAdmin: boolean;
+}
+
+export default function ClinicContent(props: ClinicContentProps) {
   const [account] = useAtom(accountStore);
   const [cookies] = useCookies(["kreative_id_key"]);
+  const { toast } = useToast();
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["clinic", account.ksn],
@@ -60,7 +65,6 @@ export default function ClinicContent() {
       const data = await getClinic({
         key: cookies.kreative_id_key,
       });
-      console.log(data);
       return data;
     },
   });
@@ -98,7 +102,8 @@ export default function ClinicContent() {
       return data;
     },
     onSuccess: (data, variables, context) => {
-      toast("Woohoo 🎉", {
+      toast({
+        title: "Woohoo 🎉",
         description: "Your clinic details have been been updated.",
       });
     },
@@ -164,12 +169,16 @@ export default function ClinicContent() {
           here or in the chat below.
         </AlertDescription>
       </Alert>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-0">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
         <div className="col-span-1">
           <Form {...clinicNameForm}>
-            <h2 className="text-2xl font-bold tracking-tight pb-2">
+            <h2 className="pb-2 text-2xl font-bold tracking-tight">
               Clinic name
             </h2>
+            <p className="text-neutrals-8 pb-4 text-sm">
+              This will be viewable only to veterinarians and staff in your
+              clinic.
+            </p>
             <form
               onSubmit={clinicNameForm.handleSubmit(onSubmitClinicName)}
               className="space-y-8"
@@ -184,32 +193,29 @@ export default function ClinicContent() {
                       <div>
                         <FormControl>
                           <Input
+                            disabled={!props.isAdmin}
                             placeholder="Associate Veterinarian"
                             {...field}
                           />
                         </FormControl>
-                        <FormDescription className="mt-3">
-                          This will be viewable only to veterinarians and staff
-                          in your clinic.
-                        </FormDescription>
                       </div>
                     ) : null}
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit">Update name</Button>
+              <Button disabled={!props.isAdmin} type="submit">
+                Update name
+              </Button>
             </form>
           </Form>
         </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-0 pt-14">
         <div className="col-span-1">
           <Form {...addressForm}>
-            <h2 className="text-2xl font-bold tracking-tight pb-2">
+            <h2 className="pb-2 text-2xl font-bold tracking-tight">
               Clinic address
             </h2>
-            <p className="text-sm text-neutrals-8 pb-4">
+            <p className="text-neutrals-8 pb-4 text-sm">
               This should be the physical address of your location and does not
               need to specifically be a billing address.
             </p>
@@ -227,7 +233,11 @@ export default function ClinicContent() {
                       {isSuccess ? (
                         <div>
                           <FormControl>
-                            <Input placeholder="Address 1" {...field} />
+                            <Input
+                              disabled={!props.isAdmin}
+                              placeholder="Address 1"
+                              {...field}
+                            />
                           </FormControl>
                         </div>
                       ) : null}
@@ -244,7 +254,11 @@ export default function ClinicContent() {
                       {isSuccess ? (
                         <div>
                           <FormControl>
-                            <Input placeholder="Address 2" {...field} />
+                            <Input
+                              disabled={!props.isAdmin}
+                              placeholder="Address 2"
+                              {...field}
+                            />
                           </FormControl>
                         </div>
                       ) : null}
@@ -262,7 +276,11 @@ export default function ClinicContent() {
                         {isSuccess ? (
                           <div>
                             <FormControl>
-                              <Input placeholder="City" {...field} />
+                              <Input
+                                disabled={!props.isAdmin}
+                                placeholder="City"
+                                {...field}
+                              />
                             </FormControl>
                           </div>
                         ) : null}
@@ -280,6 +298,7 @@ export default function ClinicContent() {
                           <div>
                             <FormControl>
                               <Input
+                                disabled={!props.isAdmin}
                                 placeholder="State or Province"
                                 {...field}
                               />
@@ -302,7 +321,11 @@ export default function ClinicContent() {
                           {isSuccess ? (
                             <div>
                               <FormControl>
-                                <Input placeholder="Zip code" {...field} />
+                                <Input
+                                  disabled={!props.isAdmin}
+                                  placeholder="Zip code"
+                                  {...field}
+                                />
                               </FormControl>
                             </div>
                           ) : null}
@@ -321,7 +344,11 @@ export default function ClinicContent() {
                           {isSuccess ? (
                             <div>
                               <FormControl>
-                                <Input placeholder="Country" {...field} />
+                                <Input
+                                  disabled={!props.isAdmin}
+                                  placeholder="Country"
+                                  {...field}
+                                />
                               </FormControl>
                             </div>
                           ) : null}
@@ -332,11 +359,16 @@ export default function ClinicContent() {
                   </div>
                 </div>
               </div>
-              <Button type="submit">Update address</Button>
+
+              <Button disabled={!props.isAdmin} type="submit">
+                Update address
+              </Button>
             </form>
           </Form>
         </div>
       </div>
+      <SectionDivider />
+      <TeamSection isAdmin={props.isAdmin} />
     </Container>
   );
 }

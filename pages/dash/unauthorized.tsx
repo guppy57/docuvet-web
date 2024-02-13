@@ -9,7 +9,7 @@ export default function UnauthorizedPage() {
   const [account] = useAtom(accountStore);
 
   return (
-    <Authenticate permissions={["DOCUVET_USER"]}>
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="appointments" gradientType="regular" />
       <Container>
         <main>

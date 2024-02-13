@@ -11,7 +11,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
+import { useToast } from "@/components/ui/use-toast";
 import Container from "@/components/Container";
 import ChangeTitleSkeleton from "@/components/settings/ChangeTitleSkeleton";
 import SectionDivider from "@/components/SectionDivider";
@@ -34,6 +34,7 @@ export default function YourProfileContent() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
   const [cookies] = useCookies(["kreative_id_key"]);
+  const { toast } = useToast();
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["user", account.ksn],
@@ -57,7 +58,8 @@ export default function YourProfileContent() {
       return data;
     },
     onSuccess: (data, variables, context) => {
-      toast("Woohoo 🎉", {
+      toast({
+        title: "Woohoo 🎉",
         description: "Your profile title has been updated.",
       });
     },
