@@ -13,7 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import Container from "@/components/Container";
-import ChangeTitleSkeleton from "@/components/settings/ChangeTitleSkeleton";
+import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 import SectionDivider from "@/components/SectionDivider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";

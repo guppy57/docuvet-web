@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import Container from "@/components/Container";
-import ChangeTitleSkeleton from "@/components/settings/ChangeTitleSkeleton";
+import { FormSkeleton } from "@/components/settings/SettingsSkeleton";
 import SectionDivider from "@/components/SectionDivider";
 import TeamSection from "@/components/settings/TeamSection";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -188,7 +188,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    {isLoading ? <ChangeTitleSkeleton /> : null}
+                    {isLoading ? <FormSkeleton /> : null}
                     {isSuccess ? (
                       <div>
                         <FormControl>
@@ -229,7 +229,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                   name="address1"
                   render={({ field }) => (
                     <FormItem>
-                      {isLoading ? <ChangeTitleSkeleton /> : null}
+                      {isLoading ? <FormSkeleton /> : null}
                       {isSuccess ? (
                         <div>
                           <FormControl>
@@ -250,7 +250,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                   name="address2"
                   render={({ field }) => (
                     <FormItem>
-                      {isLoading ? <ChangeTitleSkeleton /> : null}
+                      {isLoading ? <FormSkeleton /> : null}
                       {isSuccess ? (
                         <div>
                           <FormControl>
@@ -272,7 +272,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                     name="city"
                     render={({ field }) => (
                       <FormItem>
-                        {isLoading ? <ChangeTitleSkeleton /> : null}
+                        {isLoading ? <FormSkeleton /> : null}
                         {isSuccess ? (
                           <div>
                             <FormControl>
@@ -293,7 +293,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                     name="state"
                     render={({ field }) => (
                       <FormItem>
-                        {isLoading ? <ChangeTitleSkeleton /> : null}
+                        {isLoading ? <FormSkeleton /> : null}
                         {isSuccess ? (
                           <div>
                             <FormControl>
@@ -317,7 +317,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                       name="zip"
                       render={({ field }) => (
                         <FormItem>
-                          {isLoading ? <ChangeTitleSkeleton /> : null}
+                          {isLoading ? <FormSkeleton /> : null}
                           {isSuccess ? (
                             <div>
                               <FormControl>
@@ -340,7 +340,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                       name="country"
                       render={({ field }) => (
                         <FormItem>
-                          {isLoading ? <ChangeTitleSkeleton /> : null}
+                          {isLoading ? <FormSkeleton /> : null}
                           {isSuccess ? (
                             <div>
                               <FormControl>
