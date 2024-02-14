@@ -6,6 +6,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuContent,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { Plus, CrownSimple, DotsThree } from "@phosphor-icons/react/dist/ssr";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,9 +25,18 @@ import TableSkeleton from "@/components/TableSkeleton";
 import Table from "@/components/Table";
 import IAccount from "@/types/IAccount";
 import IAccountRole from "@/types/IAccountRole";
+import EditRoleForm from "@/components/settings/EditRoleForm";
 
 interface TeamSectionProps {
   isAdmin: boolean;
+}
+
+interface DropdownMenuProps {
+  ksn: number;
+  isSelf: boolean;
+  role: string;
+  isAdmin: boolean;
+  name: string;
 }
 
 export default function TeamSection(props: TeamSectionProps) {
@@ -38,10 +55,14 @@ export default function TeamSection(props: TeamSectionProps) {
       let users: any[] = [];
 
       data.users.forEach((user: IAccount) => {
+        console.log(user);
         const labels: any[] = [];
+        let userIsAdmin = false;
+        let userRole = "nonprovider";
 
         user.roles.forEach((role: IAccountRole) => {
           if (role.rid === "DOCUVET_ORG_ADMIN") {
+            userIsAdmin = true;
             labels.push({
               icon: (
                 <CrownSimple className="h-4 w-4 text-[#CA7428]" weight="bold" />
@@ -51,6 +72,7 @@ export default function TeamSection(props: TeamSectionProps) {
             });
           }
           if (role.rid === "DOCUVET_PROVIDER") {
+            userRole = "provider";
             labels.push({
               icon: null,
               label: "Provider",
@@ -72,6 +94,8 @@ export default function TeamSection(props: TeamSectionProps) {
           mainText: `${user.firstName} ${user.lastName}`,
           supportingText: user.email,
           labels,
+          userIsAdmin,
+          userRole,
         });
       });
 
@@ -93,28 +117,62 @@ export default function TeamSection(props: TeamSectionProps) {
     },
   });
 
-  function getDropdownMenu(ksn: number, isSelf: boolean) {
+  function getDropdownMenu(props: DropdownMenuProps) {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
-            <span className="sr-only">Open menu</span>
-            <DotsThree className="h-5 w-5" weight="bold" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Manage user</DropdownMenuLabel>
-          <DropdownMenuItem>Edit roles</DropdownMenuItem>
-          {isSelf ? null : (
-            <DropdownMenuItem
-              onClick={() => removeMember.mutate({ ksn })}
-              className="hover:cursor-pointer"
-            >
-              <span className="text-red-600 font-medium">Remove user</span>
+      <Dialog>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+              <span className="sr-only">Open menu</span>
+              <DotsThree className="h-5 w-5" weight="bold" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Manage user</DropdownMenuLabel>
+
+            <DropdownMenuItem>
+              <DialogTrigger className="w-full flex justify-start">
+                <div>Edit roles</div>
+              </DialogTrigger>
             </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+
+            {props.isSelf ? null : (
+              <DropdownMenuItem
+                onClick={() => removeMember.mutate({ ksn: props.ksn })}
+                className="hover:cursor-pointer"
+              >
+                <span className="text-red-600 font-medium">Remove user</span>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit roles for {props.name}</DialogTitle>
+            <DialogDescription>
+              Providers count towards licenses you&apos;re billed for. Admins
+              have full access to manage your clinic details, billing, and
+              appointment types.
+            </DialogDescription>
+            {props.isSelf && (
+              <DialogDescription className="italic">
+                Since you&apos;re an admin, you cannot remove yourself as an
+                administrator. Please submit a request with our team with the
+                chat in the bottom right.
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          <EditRoleForm
+            ksn={props.ksn}
+            isSelf={props.isSelf}
+            isAdmin={props.isAdmin ? "yes" : "no"}
+            role={props.role} // TODO: Fix this
+            invalidate={() => {
+              queryClient.invalidateQueries({ queryKey: ["team"] });
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     );
   }
 
@@ -142,7 +200,13 @@ export default function TeamSection(props: TeamSectionProps) {
             mainText: user.mainText,
             supportingText: user.supportingText,
             labels: user.labels,
-            rightComponent: getDropdownMenu(user.ksn, user.ksn === account.ksn),
+            rightComponent: getDropdownMenu({
+              ksn: user.ksn,
+              isSelf: user.ksn === account.ksn,
+              name: user.mainText,
+              role: user.userRole,
+              isAdmin: user.userIsAdmin,
+            }),
           }))}
         />
       )}

@@ -66,8 +66,10 @@ export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promis
 
 export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${ksn}`;
+  let response;
+
   try {
-    await fetch(requestUrl, {
+    response = await fetch(requestUrl, {
       method: 'DELETE',
       headers: {
         "Content-Type": "application/json",
@@ -78,4 +80,7 @@ export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
   } catch (e: any) {
     throw new Error(e);
   }
+
+  const data = await response.json();
+  return data;
 }
