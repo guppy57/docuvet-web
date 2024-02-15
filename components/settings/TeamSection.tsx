@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
-import { Plus, CrownSimple, DotsThree } from "@phosphor-icons/react/dist/ssr";
+import { CrownSimple, DotsThree } from "@phosphor-icons/react/dist/ssr";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getAccountList, removeUser } from "@/lib/users";
@@ -26,6 +26,7 @@ import Table from "@/components/Table";
 import IAccount from "@/types/IAccount";
 import IAccountRole from "@/types/IAccountRole";
 import EditRoleForm from "@/components/settings/EditRoleForm";
+import NewMemberButton from "@/components/settings/NewMemberButton";
 
 interface TeamSectionProps {
   isAdmin: boolean;
@@ -181,14 +182,11 @@ export default function TeamSection(props: TeamSectionProps) {
       <div className="grid grid-cols-2 gap-4 mb-6">
         <h2 className="pb-2 text-2xl font-bold tracking-tight">Team</h2>
         <div className="flex justify-end">
-          <Button
-            variant="ghost"
-            disabled={!props.isAdmin}
-            className="flex items-center justify-center"
-          >
-            <Plus weight="bold" className="mr-2 h-4 w-4" />
-            New member
-          </Button>
+          <div className={props.isAdmin ? "block" : "hidden"}>
+            <NewMemberButton invalidate={() =>{
+              queryClient.invalidateQueries({ queryKey: ["team"] });
+            }} />
+          </div>
         </div>
       </div>
       {isLoading && <TableSkeleton count={5} />}

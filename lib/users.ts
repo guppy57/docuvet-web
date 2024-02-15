@@ -1,14 +1,3 @@
-interface SingleUserProps {
-  key: string;
-  ksn: number;
-}
-
-interface UpdateTitleProps {
-  title: string;
-  ksn: number;
-  key: string;
-}
-
 interface GetAccountListProps {
   key: string,
 }
@@ -31,6 +20,11 @@ export async function getAccountList({
   return data;
 }
 
+interface SingleUserProps {
+  key: string;
+  ksn: number;
+}
+
 export async function getUser({ ksn, key }: SingleUserProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${ksn}`;
 
@@ -45,6 +39,12 @@ export async function getUser({ ksn, key }: SingleUserProps): Promise<any> {
 
   const data = await response.json();
   return data;
+}
+
+interface UpdateTitleProps {
+  title: string;
+  ksn: number;
+  key: string;
 }
 
 export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promise<any> {
@@ -76,6 +76,44 @@ export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
         "Accept": "application/json",
         "Kreative-Id-Key": key,
       },
+    });
+  } catch (e: any) {
+    throw new Error(e);
+  }
+
+  const data = await response.json();
+  return data;
+}
+
+interface NewUserProps {
+  key: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  isAdmin: boolean;
+
+}
+
+export async function createNewUser(props: NewUserProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians`;
+  let response;
+
+  try {
+    response = await fetch(requestUrl, {
+      method: 'PUT',
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Kreative-Id-Key": props.key,
+      },
+      body: JSON.stringify({
+        firstName: props.firstName,
+        lastName: props.lastName,
+        email: props.email,
+        role: props.role,
+        isAdmin: props.isAdmin,
+      }),
     });
   } catch (e: any) {
     throw new Error(e);
