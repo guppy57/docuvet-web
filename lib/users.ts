@@ -101,18 +101,18 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
 
   try {
     response = await fetch(requestUrl, {
-      method: 'PUT',
+      method: 'POST',
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
         "Kreative-Id-Key": props.key,
       },
       body: JSON.stringify({
-        firstName: props.firstName,
-        lastName: props.lastName,
+        first_name: props.firstName,
+        last_last: props.lastName,
         email: props.email,
         role: props.role,
-        isAdmin: props.isAdmin,
+        is_admin: props.isAdmin,
       }),
     });
   } catch (e: any) {

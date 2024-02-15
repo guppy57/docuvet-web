@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Form,
   FormControl,
@@ -37,7 +36,6 @@ const RoleFormSchema = z.object({
 
 export default function EditRoleForm(props: EditRoleFormProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
-  const [showSpinner, setShowSpinner] = useState(false);
   const { toast } = useToast();
 
   const roleForm = useForm<z.infer<typeof RoleFormSchema>>({
@@ -49,7 +47,6 @@ export default function EditRoleForm(props: EditRoleFormProps) {
   });
 
   async function onRoleFormSubmit(data: z.infer<typeof RoleFormSchema>) {
-    setShowSpinner(true);
     // if the button can be clicked, then we need to assume that one of the radio groups has a change
     // but we don't know which one yet.
     // if the user is not an admin, we need to replace the role (if it exists)
@@ -87,7 +84,6 @@ export default function EditRoleForm(props: EditRoleFormProps) {
     setTimeout(() => {
       document.getElementById("edit_roles_close_btn")?.click();
     }, 300);
-    setShowSpinner(false);
   }
 
   return (
@@ -166,7 +162,7 @@ export default function EditRoleForm(props: EditRoleFormProps) {
             </Button>
           </DialogClose>
           <Button disabled={!roleForm.formState.isDirty} type="submit">
-            {showSpinner ? (
+            {roleForm.formState.isSubmitting ? (
               <div className="flex justify-center items-center space-x-3">
                 <motion.span
                   className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"

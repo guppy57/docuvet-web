@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useState } from "react";
+import { useState, useEffect, use } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
@@ -53,31 +53,22 @@ const formSchema = z.object({
 
 export default function NewMemberButton(props: NewMemberButtonProps) {
   const [open, setOpen] = useState(false);
-  const [showSpinner, setShowSpinner] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
   const { mutate } = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
-      // const data = await createNewUser({
-      //   key: cookies.kreative_id_key,
-      //   ...values,
-      // });
-      // return data;
-      console.log(values);
+      return await createNewUser({
+        key: cookies.kreative_id_key,
+        ...values,
+      });
     },
-    onSuccess: (data, variables, context) => {
+    onSuccess: () => {
       toast({
         title: "New user created! 🎉",
         description:
           "They have recieved an email notifying them of their new account for your Clinic.",
       });
-
-      props.invalidate();
-      setShowSpinner(false);
-      setTimeout(() => {
-        document.getElementById("new_user_close_btn")?.click();
-      }, 300);
     },
   });
 
@@ -93,9 +84,16 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    setShowSpinner(true);
     mutate(values);
+    props.invalidate();
+    setTimeout(() => {
+      setOpen(false);
+    }, 300);
   }
+
+  useEffect(() => {
+    form.reset();
+  }, [form, form.formState.isSubmitSuccessful]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -223,7 +221,7 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
             />
             <DialogFooter>
               <Button type="submit" className="w-full text-md">
-                {showSpinner ? (
+                {form.formState.isSubmitting ? (
                   <div className="flex justify-center items-center space-x-3">
                     <motion.span
                       className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
