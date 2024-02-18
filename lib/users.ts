@@ -83,8 +83,7 @@ export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
 
   console.log(response);
 
-  const data = await response.json();
-  return data;
+  return response;
 }
 
 interface NewUserProps {

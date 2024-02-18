@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog2";
 import { useToast } from "@/components/ui/use-toast";
 import { CrownSimple, DotsThree } from "@phosphor-icons/react/dist/ssr";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -105,15 +105,19 @@ export default function TeamSection(props: TeamSectionProps) {
   });
 
   const removeMember = useMutation({
-    mutationFn: async ({ ksn }: { ksn: number }) => {
+    mutationFn: ({ ksn }: { ksn: number }) => {
       return removeUser({ ksn, key: cookies.kreative_id_key });
     },
-    onSuccess: async (data) => {
-      queryClient.invalidateQueries({ queryKey: ["team"] });
-
-      toast({
-        title: "Member removed",
-        description: "Your clinics users and billing have been updated.",
+    onError: (error) => {
+      console.log("there is an error");
+      console.log(error);
+    },
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: ["team"] }).then(() => {
+        toast({
+          title: "Member removed",
+          description: "Your clinics users and billing have been updated.",
+        });
       });
     },
   });
@@ -139,7 +143,9 @@ export default function TeamSection(props: TeamSectionProps) {
 
             {props.isSelf ? null : (
               <DropdownMenuItem
-                onClick={() => removeMember.mutate({ ksn: props.ksn })}
+                onClick={() => {
+                  removeMember.mutate({ ksn: props.ksn });
+                }}
                 className="hover:cursor-pointer"
               >
                 <span className="text-red-600 font-medium">Remove user</span>
@@ -183,9 +189,11 @@ export default function TeamSection(props: TeamSectionProps) {
         <h2 className="pb-2 text-2xl font-bold tracking-tight">Team</h2>
         <div className="flex justify-end">
           <div className={props.isAdmin ? "block" : "hidden"}>
-            <NewMemberButton invalidate={() =>{
-              queryClient.invalidateQueries({ queryKey: ["team"] });
-            }} />
+            <NewMemberButton
+              invalidate={() => {
+                queryClient.invalidateQueries({ queryKey: ["team"] });
+              }}
+            />
           </div>
         </div>
       </div>

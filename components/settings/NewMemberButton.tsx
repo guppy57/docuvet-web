@@ -57,9 +57,9 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { mutate } = useMutation({
-    mutationFn: (values: z.infer<typeof formSchema>) => {
-      return createNewUser({
+  const { mutateAsync } = useMutation({
+    mutationFn: async (values: z.infer<typeof formSchema>) => {
+      return await createNewUser({
         key: cookies.kreative_id_key,
         ...values,
       });
@@ -90,7 +90,7 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    mutate(values);
+    await mutateAsync(values);
   }
 
   useEffect(() => {

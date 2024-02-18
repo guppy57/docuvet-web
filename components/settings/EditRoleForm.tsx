@@ -16,6 +16,7 @@ import { z } from "zod";
 import { replaceRolesForUser } from "@/lib/roles";
 import { useCookies } from "react-cookie";
 import { motion } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface EditRoleFormProps {
   ksn: number;
@@ -37,6 +38,7 @@ const RoleFormSchema = z.object({
 export default function EditRoleForm(props: EditRoleFormProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const roleForm = useForm<z.infer<typeof RoleFormSchema>>({
     resolver: zodResolver(RoleFormSchema),
@@ -74,16 +76,16 @@ export default function EditRoleForm(props: EditRoleFormProps) {
       oldRoles,
     });
 
-    props.invalidate();
+    queryClient.invalidateQueries({ queryKey: ["team"] }).then(() => {
+      toast({
+        title: "Roles updated successfully",
+        description: `The roles for this user have been updated.`,
+      });
 
-    toast({
-      title: "Roles updated successfully",
-      description: `The roles for this user have been updated.`,
+      setTimeout(() => {
+        document.getElementById("edit_roles_close_btn")?.click();
+      }, 300);
     });
-
-    setTimeout(() => {
-      document.getElementById("edit_roles_close_btn")?.click();
-    }, 300);
   }
 
   return (
