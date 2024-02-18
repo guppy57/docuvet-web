@@ -23,14 +23,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNewUser } from "@/lib/users";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
@@ -55,19 +55,25 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   const [open, setOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { mutate } = useMutation({
-    mutationFn: async (values: z.infer<typeof formSchema>) => {
-      return await createNewUser({
+    mutationFn: (values: z.infer<typeof formSchema>) => {
+      return createNewUser({
         key: cookies.kreative_id_key,
         ...values,
       });
     },
     onSuccess: () => {
-      toast({
-        title: "New user created! 🎉",
-        description:
-          "They have recieved an email notifying them of their new account for your Clinic.",
+      queryClient.invalidateQueries({ queryKey: ["team"] }).then(() => {
+        toast({
+          title: "New user created! 🎉",
+          description:
+            "They have recieved an email notifying them of their new account for your Clinic.",
+        });
+        setTimeout(() => {
+          setOpen(false);
+        }, 300);
       });
     },
   });
@@ -83,12 +89,8 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     mutate(values);
-    props.invalidate();
-    setTimeout(() => {
-      setOpen(false);
-    }, 300);
   }
 
   useEffect(() => {
