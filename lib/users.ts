@@ -81,6 +81,8 @@ export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
     throw new Error(e);
   }
 
+  console.log(response);
+
   const data = await response.json();
   return data;
 }
@@ -109,7 +111,7 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
       },
       body: JSON.stringify({
         first_name: props.firstName,
-        last_last: props.lastName,
+        last_name: props.lastName,
         email: props.email,
         role: props.role,
         is_admin: props.isAdmin,
