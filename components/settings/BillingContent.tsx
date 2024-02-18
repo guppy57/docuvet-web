@@ -30,7 +30,7 @@ export default function BillingContent() {
             Manage your billing
           </h2>
           <p className="text-md text-neutrals-10 tracking-tight mb-6">
-            We leverage Stripe&apos;s enterprise-ready and trust platform to
+            We leverage Stripe&apos;s enterprise-ready and trusted platform to
             manage our customer&apos;s billing information and subscriptions.
             You can manage that information on Stripe.
           </p>
