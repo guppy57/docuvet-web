@@ -15,5 +15,12 @@ export async function getSubscription(props: getSubscriptionProps) {
   });
 
   const data = await response.json();
-  return data;
+  const interval = data.subscription.items.data[0].plan.interval;
+  const quantity = data.subscription.items.data[0].quantity;
+
+  return {
+    plan_type: interval === "year" ? "annually" : "monthly",
+    price: interval === "year" ? 1788 : 199,
+    quantity,
+  };
 }

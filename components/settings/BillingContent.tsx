@@ -7,7 +7,12 @@ import { useCookies } from "react-cookie";
 import SubscriptionCard from "@/components/settings/SubscriptionCard";
 import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
 
-export default function BillingContent() {
+interface BillingContentProps {
+  isAdmin: boolean;
+  userEmail: string;
+}
+
+export default function BillingContent(props: BillingContentProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
   const { isLoading, isSuccess, data } = useQuery({
@@ -22,7 +27,10 @@ export default function BillingContent() {
   });
 
   function handleGoToStripe() {
-    window.location.href = "#";
+    window.open(
+      `https://billing.stripe.com/p/login/8wM2aY2962uz1EIdQQ?prefilled_email=${props.userEmail}`,
+      "_blank"
+    );
   }
 
   return (
@@ -64,6 +72,7 @@ export default function BillingContent() {
             variant="default"
             className="flex items-center justify-center"
             onClick={handleGoToStripe}
+            disabled={!props.isAdmin}
           >
             Go to Stripe
             <ArrowLineUpRight weight="bold" className="ml-2 -mb-0.5 h-4 w-4" />

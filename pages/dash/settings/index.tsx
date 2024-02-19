@@ -60,7 +60,7 @@ export default function Settings() {
             <ClinicContent isAdmin={isAdmin} />
           </TabsContent>
           <TabsContent value="billing" className="pb-16 pt-9">
-            <BillingContent />
+            <BillingContent isAdmin={isAdmin} userEmail={account.email} />
           </TabsContent>
         </Container>
       </Tabs>
