@@ -1,9 +1,48 @@
 import Image from "next/image";
 
 interface SubscriptionCardProps {
-  plan_type: "monthly" | "annually";
+  plan_type: string;
   price: number;
   quantity: number;
+  status: string;
+  daysLeft?: number;
+  trialEndHuman?: string;
+}
+
+// possible status codes: incomplete, incomplete_expired, trialing, active, past_due, canceled, or unpaid
+
+function SubscriptionPill(props: { status: string; plan_type: string }) {
+  if (props.status === "active") {
+    return (
+      <span className="text-[10px] py-1 px-4 rounded-full bg-seafoam-100 text-seafoam-900 font-bold">
+        {props.plan_type === "monthly" ? "MONTHLY" : "ANNUAL"}
+      </span>
+    );
+  } else if (props.status === "canceled") {
+    return (
+      <span className="text-[10px] py-1 px-4 rounded-full bg-neutrals-4 text-neutrals-13 font-bold">
+        CANCELLED
+      </span>
+    );
+  } else if (props.status === "trialing") {
+    return (
+      <span className="text-[10px] py-1 px-4 rounded-full bg-medicalblue-50 text-brand-medicalblue font-bold">
+        IN TRIAL
+      </span>
+    );
+  } else if (props.status === "past_due" || props.status === "unpaid") {
+    return (
+      <span className="text-[10px] py-1 px-4 rounded-full bg-red-100 text-red-900 font-bold">
+        {props.status.toUpperCase().replace("_", " ")}
+      </span>
+    );
+  } else {
+    return (
+      <span className="text-[10px] py-1 px-4 rounded-full bg-neutrals-3 text-neutrals-13 font-bold">
+        INCOMPLETE
+      </span>
+    );
+  }
 }
 
 export default function SubscriptionCard(props: SubscriptionCardProps) {
@@ -21,17 +60,38 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             Kreative DocuVet Pro
           </h3>
         </div>
-        <span className="text-[10px] py-1 px-4 rounded-full bg-seafoam-100 text-seafoam-900 font-bold">
-          {props.plan_type === "monthly" ? "MONTHLY" : "ANNUAL"}
-        </span>
+        <SubscriptionPill status={props.status} plan_type={props.plan_type} />
       </div>
-      <p className="text-sm text-neutrals-10">
-        {`Your subscription is billed ${props.plan_type} at `}
-        <span className="font-bold">{`$${props.price}/${
-          props.plan_type === "monthly" ? "month" : "year"
-        } `}</span>
-        for <span className="font-bold">{`${props.quantity} providers.`}</span>
-      </p>
+      {props.status === "active" && (
+        <p className="text-sm text-neutrals-10">
+          {`Your subscription is billed ${props.plan_type} at `}
+          <span className="font-bold">{`$${props.price}/${
+            props.plan_type === "monthly" ? "month" : "year"
+          } `}</span>
+          for{" "}
+          <span className="font-bold">{`${props.quantity} providers.`}</span>
+        </p>
+      )}
+      {props.status === "canceled" && (
+        <p className="text-sm text-neutrals-10">
+          You are currently unsubscribed to Kreative DocuVet either because your
+          subscription was paused or cancelled.
+        </p>
+      )}
+      {props.status === "trialing" && (
+        <p className="text-sm text-neutrals-10">
+          <span className="">You have</span>
+          <span className="font-bold">{` ${props.daysLeft} days left `}</span>
+          <span>on your free trial which will end on</span>
+          <span className="font-bold">{` ${props.trialEndHuman}`}</span>
+          {` After that, you will be billed ${props.plan_type} at `}
+          <span className="font-bold">{`$${props.price}/${
+            props.plan_type === "monthly" ? "month" : "year"
+          } `}</span>
+          for{" "}
+          <span className="font-bold">{`${props.quantity} providers.`}</span>
+        </p>
+      )}
     </div>
   );
 }

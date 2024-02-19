@@ -17,10 +17,26 @@ export async function getSubscription(props: getSubscriptionProps) {
   const data = await response.json();
   const interval = data.subscription.items.data[0].plan.interval;
   const quantity = data.subscription.items.data[0].quantity;
+  const status = data.subscription.status;
+  const trialEnd = data.subscription.trial_end;
+  const trialStart = data.subscription.trial_start;
+
+  // calculate days left on the trial
+  const today = new Date();
+  const trialEndDate = new Date(trialEnd * 1000);
+  const trialStartDate = new Date(trialStart * 1000);
+  const daysLeft = Math.ceil((trialEndDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+  // create a human readable date for the trial end
+  const trialEndHuman = trialEndDate.toLocaleDateString("en-US");
+
 
   return {
     plan_type: interval === "year" ? "annually" : "monthly",
     price: interval === "year" ? 1788 : 199,
     quantity,
+    status,
+    daysLeft,
+    trialEndHuman
   };
 }

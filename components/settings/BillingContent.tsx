@@ -53,6 +53,9 @@ export default function BillingContent(props: BillingContentProps) {
               plan_type={data.plan_type}
               price={data.price}
               quantity={data.quantity}
+              status={data.status}
+              daysLeft={data.daysLeft}
+              trialEndHuman={data.trialEndHuman}
             />
           )}
         </div>
