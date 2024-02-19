@@ -17,3 +17,12 @@ export function FormSkeleton() {
     </div>
   );
 }
+
+export function SubscriptionCardSkeleton() {
+  return (
+    <div className="p-6 border-2 border-neutrals-5 rounded-xl bg-neutrals-2">
+      <Skeleton className="h-8 w-1/3 mb-3" />
+      <Skeleton className="h-4 w-2/3" />
+    </div>
+  );
+}

@@ -1,29 +1,55 @@
 import { Button } from "@/components/ui/button";
 import SectionDivider from "../SectionDivider";
 import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
+import { useQuery } from "@tanstack/react-query";
+import { getSubscription } from "@/lib/stripe";
+import { useCookies } from "react-cookie";
+import SubscriptionCard from "@/components/settings/SubscriptionCard";
+import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
 
 export default function BillingContent() {
+  const [cookies] = useCookies(["kreative_id_key"]);
+
+  const { isLoading, isSuccess, data } = useQuery({
+    queryKey: ["subscription"],
+    queryFn: async () => {
+      const data = await getSubscription({
+        key: cookies.kreative_id_key,
+      });
+      console.log(data);
+      return data;
+    },
+  });
+
   function handleGoToStripe() {
     window.location.href = "#";
   }
 
   return (
     <div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-8">
         <div className="col-span-1">
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
             Your subscriptions
           </h2>
-          <p className="text-md text-neutrals-10 tracking-tight">
+          <p className="text-sm text-neutrals-10 tracking-tight">
             These are your active subscriptions and will all be billed in the
             same billing cycle for your clinic. You can update or cancel your
             subscription at any time.
           </p>
         </div>
-        <div className="col-span-2"></div>
+        <div className="col-span-2">
+          {isLoading && <SubscriptionCardSkeleton />}
+          {isSuccess && (
+            <SubscriptionCard
+              plan_type={data.plan_type}
+              price={data.price}
+              quantity={data.quantity}
+            />
+          )}
+        </div>
       </div>
       <SectionDivider />
-
       <div className="grid grid-cols-3 gap-0">
         <div className="col-span-2">
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
