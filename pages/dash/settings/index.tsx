@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
@@ -17,8 +18,14 @@ import { accountStore } from "@/stores/account";
 export default function Settings() {
   const [account] = useAtom(accountStore);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [tab, setTab] = useState("profile");
+  const router = useRouter();
 
   useEffect(() => {
+    if (router.query.tab) {
+      setTab(router.query.tab as string);
+    }
+
     if (!account.roles) return;
 
     for (let i = 0; i < account.roles.length; i++) {
@@ -27,7 +34,7 @@ export default function Settings() {
         break;
       }
     }
-  }, [account]);
+  }, [account, router]);
 
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
@@ -35,7 +42,7 @@ export default function Settings() {
       <Container>
         <h1 className="pt-10 text-3xl font-bold tracking-tight">Settings</h1>
       </Container>
-      <Tabs defaultValue="profile" className="block w-full">
+      <Tabs defaultValue={tab} className="block w-full">
         <div className="w-full border-b-2 border-b-black/10 pt-0">
           <Container>
             <TabsList className="space-x-4 pt-6">
