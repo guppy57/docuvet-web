@@ -64,7 +64,7 @@ export default function BillingContent(props: BillingContentProps) {
       <div className="grid grid-cols-3 gap-0">
         <div className="col-span-2">
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
-            Manage your billing
+            Manage your subscription
           </h2>
           <p className="text-md text-neutrals-10 tracking-tight mb-6">
             We leverage Stripe&apos;s enterprise-ready and trusted platform to
