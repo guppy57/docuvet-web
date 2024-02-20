@@ -13,9 +13,20 @@ export default function AuthPage() {
   const [cookies, setCookie] = useCookies(["kreative_id_key"]); // skipcq
 
   useEffect(() => {
-    // ?? we never use this again, but it works, should we take it out?
-    let mounted = true; // skipcq
+    const fetchUser = async () => {
+      let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/me`;
 
+      const response = await fetch(requestUrl, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "Kreative-Id-Key": cookies.kreative_id_key,
+        },
+      });
+
+      return response.json();
+    };
     // nothing happens unless the key query param loads
     if (!key) return;
     // takes the given key and creates a new cookie, then redirects user to admin page
@@ -26,11 +37,19 @@ export default function AuthPage() {
       path: "/",
     });
 
-    if (cookies.kreative_id_key) console.log("key cookie added");
-
+    if (cookies.kreative_id_key) {
+      console.log("key cookie added");
+      fetchUser().then((data) => {
+        console.log(data.veterinarian)
+        if (data.veterinarian === null) {
+          router.push("/onboarding/clinic");
+        } else {
+          router.push("/dash");
+        }
+      });
+    }
     // redirects to the admin page for authentication flow to continue
-    window.location.href = "/dash";
-  }, [key, setCookie, cookies]);
+  }, [key, setCookie, cookies, router]);
 
   return (
     <>
