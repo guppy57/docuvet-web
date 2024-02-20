@@ -93,7 +93,7 @@ interface NewUserProps {
   email: string;
   role: string;
   isAdmin: boolean;
-
+  isSubscribed: boolean;
 }
 
 export async function createNewUser(props: NewUserProps): Promise<any> {
@@ -114,6 +114,7 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
         email: props.email,
         role: props.role,
         is_admin: props.isAdmin,
+        is_subscribed: props.isSubscribed,
       }),
     });
   } catch (e: any) {

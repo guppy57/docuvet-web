@@ -190,6 +190,7 @@ export default function TeamSection(props: TeamSectionProps) {
         <div className="flex justify-end">
           <div className={props.isAdmin ? "block" : "hidden"}>
             <NewMemberButton
+              isSubscribed={true}
               invalidate={() => {
                 queryClient.invalidateQueries({ queryKey: ["team"] });
               }}

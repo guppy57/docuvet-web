@@ -39,6 +39,7 @@ import { DialogFooter } from "../ui/dialog";
 
 interface NewMemberButtonProps {
   invalidate: () => void;
+  isSubscribed: boolean;
 }
 
 const formSchema = z.object({
@@ -61,6 +62,7 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
     mutationFn: async (values: z.infer<typeof formSchema>) => {
       return await createNewUser({
         key: cookies.kreative_id_key,
+        isSubscribed: props.isSubscribed,
         ...values,
       });
     },
