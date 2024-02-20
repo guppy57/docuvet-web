@@ -9,13 +9,13 @@ export default function UnauthorizedPage() {
   const [account] = useAtom(accountStore);
 
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
+    <Authenticate permissions={["DOCUVET_BASE"]}>
       <Navbar activeLink="appointments" gradientType="regular" />
       <Container>
         <main>
           <div className="mt-16 p-12 bg-white border border-neutrals-4 rounded-xl">
             <h1 className="text-4xl tracking-tight font-bold">
-              Whoops, you were not authorized to view that page!
+              You currently don&apos;t have access
             </h1>
             <p className="text-md text-neutrals-10 pt-6">
               You are logged in as {account?.email} and you do not have the
