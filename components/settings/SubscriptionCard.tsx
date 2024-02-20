@@ -69,7 +69,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             props.plan_type === "monthly" ? "month" : "year"
           } `}</span>
           for{" "}
-          <span className="font-bold">{`${props.quantity} providers.`}</span>
+          <span className="font-bold">{`${props.quantity} provider(s).`}</span>
         </p>
       )}
       {props.status === "canceled" && (
@@ -89,7 +89,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             props.plan_type === "monthly" ? "month" : "year"
           } `}</span>
           for{" "}
-          <span className="font-bold">{`${props.quantity} providers.`}</span>
+          <span className="font-bold">{`${props.quantity} provider(s).`}</span>
         </p>
       )}
     </div>
