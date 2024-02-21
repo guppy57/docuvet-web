@@ -166,7 +166,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
             <p className="text-lg text-brand-forrest tracking-tight font-medium pb-3">
               Patients
             </p>
-            <div className="space-x-2">
+            <div className="space-y-2">
               {props.appointmentPatients.map((appointmentPatient, index) => (
                 <div
                   key={index}
