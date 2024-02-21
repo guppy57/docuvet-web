@@ -5,6 +5,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
+import SectionDivider from "@/components/SectionDivider";
 import Navbar from "@/components/onboarding/Navbar";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -13,7 +14,7 @@ import { useCookies } from "react-cookie";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createClinic } from "@/lib/clinics";
+import { createClinicOnboarding } from "@/lib/clinics";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 import {
@@ -55,7 +56,7 @@ const formSchema = z.object({
   country: z.string().min(2, {
     message: "Country must be at least 2 characters long",
   }),
-  speciality: z.enum(
+  specialty: z.enum(
     [
       "equine",
       "small_animal",
@@ -68,6 +69,12 @@ const formSchema = z.object({
       required_error: "Please select a speciality for your clinic",
     }
   ),
+  title: z.string().min(2, {
+    message: "Title must be at least 2 characters long",
+  }),
+  role: z.enum(["provider", "nonprovider"], {
+    required_error: "Please select your role at your clinic",
+  }),
 });
 
 export default function OnboardingIndex() {
@@ -76,27 +83,27 @@ export default function OnboardingIndex() {
   const [clinic, setClinic] = useAtom(clinicStore);
   const [cookies] = useCookies(["kreative_id_key"]);
   const [steps] = useState([
-    { id: "Step 1", name: "Clinic details", status: "current" },
-    { id: "Step 2", name: "Your profile", status: "upcoming" },
-    { id: "Step 3", name: "Appt types", status: "upcoming" },
-    { id: "Step 4", name: "Team members", status: "upcoming" },
+    { id: "Step 1", name: "Kreative ID", status: "complete" },
+    { id: "Step 2", name: "Clinic details", status: "current" },
+    { id: "Step 3", name: "Team members", status: "upcoming" },
+    { id: "Step 4", name: "Appt types", status: "upcoming" },
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
 
   const { mutate } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
-      const response = await createClinic({
+      const response = await createClinicOnboarding({
         ...data,
         key: cookies.kreative_id_key,
         email: account?.email,
       });
-
+      console.log(response);
       return response;
     },
     onSuccess: (data: any) => {
       console.log(data);
-      setClinic({ name: data.name });
-      router.push("/onboarding/your-profile");
+      setClinic({ id: data.clinic.id, name: data.clinic.name });
+      router.push("/onboarding/team");
     },
   });
 
@@ -111,7 +118,7 @@ export default function OnboardingIndex() {
   return (
     <div>
       <Authenticate permissions={["DOCUVET_BASE"]}>
-        <Navbar activeLink="onboarding" gradientType="light" />
+        <Navbar />
         <Container>
           <Steps steps={steps} />
           <div className="mb-4">
@@ -121,10 +128,64 @@ export default function OnboardingIndex() {
           </div>
           <h1 className="text-3xl font-bold pt-3 tracking-tight">
             Hi {account?.firstName + " " + account?.lastName}, thank you for
-            signing up for Kreative DocuVet! Let&apos;s get your clinic setup.
+            signing up for Kreative DocuVet! Let&apos;s get your profile and
+            clinic setup.
           </h1>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="pt-12">
+              <h2 className="pb-2 text-2xl font-bold tracking-tight">
+                Your profile
+              </h2>
+              <p className="text-neutrals-8 pb-4 text-sm">
+                This will only be viewable to your clinic and is used to impeove
+                your experience.
+              </p>
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                <div className="col-span-1">
+                  <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div>
+                          <FormControl>
+                            <Input placeholder="Your title" {...field} />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="col-span-1">
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Are you a provider or nonprovider?" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="provider">Provider</SelectItem>
+                            <SelectItem value="nonprovider">
+                              Nonprovider
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+              <SectionDivider />
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                 <div className="col-span-1">
                   <h2 className="pb-2 text-2xl font-bold tracking-tight">
@@ -169,7 +230,7 @@ export default function OnboardingIndex() {
                     />
                     <FormField
                       control={form.control}
-                      name="speciality"
+                      name="specialty"
                       render={({ field }) => (
                         <FormItem>
                           <Select
@@ -182,9 +243,7 @@ export default function OnboardingIndex() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="equine">
-                                Equine
-                              </SelectItem>
+                              <SelectItem value="equine">Equine</SelectItem>
                               <SelectItem value="small_animal">
                                 Small animal
                               </SelectItem>

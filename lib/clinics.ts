@@ -18,7 +18,7 @@ interface UpdateClinicProps {
 interface CreateClinicProps {
   key: string;
   name: string;
-  speciality: string;
+  specialty: string;
   clinicSize: string;
   email: string;
   address1: string;
@@ -27,6 +27,8 @@ interface CreateClinicProps {
   state: string;
   zip: string;
   country: string;
+  title: string;
+  role: string;
 }
 
 export async function getClinic(props: GetClinicProps) {
@@ -70,8 +72,8 @@ export async function updateClinic(props: UpdateClinicProps) {
   return data;
 }
 
-export async function createClinic(props: CreateClinicProps) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics`;
+export async function createClinicOnboarding(props: CreateClinicProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/onboarding`;
 
   const response = await fetch(requestUrl, {
     method: 'POST',
@@ -82,7 +84,7 @@ export async function createClinic(props: CreateClinicProps) {
     },
     body: JSON.stringify({
       name: props.name,
-      speciality: props.speciality,
+      specialty: props.specialty,
       clinic_size: parseInt(props.clinicSize),
       address_1: props.address1,
       address_2: props.address2 ? props.address2 : "",
@@ -92,6 +94,11 @@ export async function createClinic(props: CreateClinicProps) {
       country: props.country,
       email: props.email,
       phone: "",
+      title: props.title,
+      role: props.role,
     }),
   });
+
+  const data = await response.json();
+  return data;
 }

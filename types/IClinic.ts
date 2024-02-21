@@ -1,4 +1,5 @@
 interface IClinic {
+  id: string;
   name: string;
 }
 
