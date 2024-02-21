@@ -13,12 +13,7 @@ import useLogout from "@/hooks/useLogout";
 import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 
-interface NavbarProps {
-  activeLink: string;
-  gradientType: string;
-}
-
-export default function Navbar(props: NavbarProps): JSX.Element {
+export default function Navbar(): JSX.Element {
   const [account] = useAtom(accountStore);
   const { performLogout } = useLogout();
 
