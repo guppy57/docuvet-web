@@ -140,3 +140,19 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
   const data = await response.json();
   return data;
 }
+
+export async function getProviderCount(props: KeyProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/provider_count`;
+
+  const response = await fetch(requestUrl, {
+    method: 'GET',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
+}

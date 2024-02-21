@@ -2,6 +2,11 @@ interface getSubscriptionProps {
   key: string;
 }
 
+interface CreateSubscriptionProps {
+  key: string;
+  frequency: string;
+}
+
 export async function getSubscription(props: getSubscriptionProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/subscription`;
 
@@ -39,4 +44,21 @@ export async function getSubscription(props: getSubscriptionProps) {
     daysLeft,
     trialEndHuman
   };
+}
+
+export async function createSubscription(props: CreateSubscriptionProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/subscription`;
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({ frequency: props.frequency }),
+  });
+
+  const data = await response.json();
+  return data;
 }
