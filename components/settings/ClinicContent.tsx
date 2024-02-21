@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormMessage,
@@ -194,7 +193,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                         <FormControl>
                           <Input
                             disabled={!props.isAdmin}
-                            placeholder="Associate Veterinarian"
+                            placeholder="Clinic name"
                             {...field}
                           />
                         </FormControl>
@@ -359,7 +358,6 @@ export default function ClinicContent(props: ClinicContentProps) {
                   </div>
                 </div>
               </div>
-
               <Button disabled={!props.isAdmin} type="submit">
                 Update address
               </Button>

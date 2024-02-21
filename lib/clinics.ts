@@ -15,6 +15,20 @@ interface UpdateClinicProps {
   }
 }
 
+interface CreateClinicProps {
+  key: string;
+  name: string;
+  speciality: string;
+  clinicSize: string;
+  email: string;
+  address1: string;
+  address2?: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
 export async function getClinic(props: GetClinicProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/clinics`;
 
@@ -54,4 +68,30 @@ export async function updateClinic(props: UpdateClinicProps) {
 
   const data = await response.json();
   return data;
+}
+
+export async function createClinic(props: CreateClinicProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics`;
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      name: props.name,
+      speciality: props.speciality,
+      clinic_size: parseInt(props.clinicSize),
+      address_1: props.address1,
+      address_2: props.address2 ? props.address2 : "",
+      city: props.city,
+      state: props.state,
+      zip: props.zip,
+      country: props.country,
+      email: props.email,
+      phone: "",
+    }),
+  });
 }
