@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import { useRouter } from "next/router";
 import {
   Popover,
   PopoverContent,
@@ -34,7 +33,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
   return (
     <div>
       <div className="sticky backdrop-blur-lg z-10 animated">
-        <div className="background-gradient animated" />
+        <div className="background-gradient-2 animated" />
         <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <div className="flex items-center">
             <DocuVetBlackTypograhicLogo className="w-32 h-auto hidden lg:block" />
