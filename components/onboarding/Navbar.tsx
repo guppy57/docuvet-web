@@ -54,7 +54,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 </PopoverTrigger>
                 <PopoverContent className="max-w-60 mt-1">
                   <div>
-                    <div className="flex space-x-2 align-top justify-between items-center border-b-2 border-neutrals-4 pb-2">
+                    <div className="flex space-x-2 align-top items-center border-b-2 border-neutrals-4 pb-2">
                       <Image
                         src={account?.profilePicture}
                         alt="Profile Picture"

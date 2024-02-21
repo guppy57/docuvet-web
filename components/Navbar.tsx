@@ -199,29 +199,27 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <Image
                     src={account?.profilePicture}
                     alt="Profile Picture"
-                    width={64}
-                    height={64}
+                    width={48}
+                    height={48}
                     className="rounded-full w-6 h-auto"
                   />
                 </PopoverTrigger>
                 <PopoverContent className="max-w-60 mt-1">
                   <div>
-                    <div className="flex space-x-2 align-top justify-between border-b-2 border-neutrals-4 pb-4">
+                    <div className="flex space-x-2 align-top items-center border-b-2 border-neutrals-4 pb-2">
                       <Image
                         src={account?.profilePicture}
                         alt="Profile Picture"
-                        width={64}
-                        height={64}
-                        className="rounded-full w-10 h-10 mt-1"
+                        width={32}
+                        height={32}
+                        className="rounded-full w-5 h-5"
                       />
-                      <div>
-                        <p className="text-md text-neutrals-13 font-medium">
-                          {account.firstName + " " + account.lastName}
-                        </p>
-                        <p className="text-sm text-neutrals-9">
+                      <p className="text-md text-neutrals-13 font-medium">
+                        {account.firstName + " " + account.lastName}
+                      </p>
+                      {/* <p className="text-sm text-neutrals-9">
                           Dream Veterinary Clinic
-                        </p>
-                      </div>
+                        </p> */}
                     </div>
                     <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
                       <Link
