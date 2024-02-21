@@ -4,13 +4,10 @@ import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
-import { useAtom } from "jotai";
-import { accountStore } from "@/stores/account";
 import TeamSection from "@/components/settings/TeamSection";
 
 export default function TeamOnboarding() {
   const router = useRouter();
-  const [account] = useAtom(accountStore);
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
