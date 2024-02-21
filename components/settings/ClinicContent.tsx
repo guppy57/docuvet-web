@@ -366,7 +366,7 @@ export default function ClinicContent(props: ClinicContentProps) {
         </div>
       </div>
       <SectionDivider />
-      <TeamSection isAdmin={props.isAdmin} />
+      <TeamSection isAdmin={props.isAdmin} isSubscribed={true} />
     </Container>
   );
 }

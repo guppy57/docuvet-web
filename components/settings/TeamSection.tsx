@@ -30,6 +30,7 @@ import NewMemberButton from "@/components/settings/NewMemberButton";
 
 interface TeamSectionProps {
   isAdmin: boolean;
+  isSubscribed: boolean;
 }
 
 interface DropdownMenuProps {
@@ -186,11 +187,11 @@ export default function TeamSection(props: TeamSectionProps) {
   return (
     <div>
       <div className="grid grid-cols-2 gap-4 mb-6">
-        <h2 className="pb-2 text-2xl font-bold tracking-tight">Team</h2>
+        <h2 className="pb-2 text-2xl font-bold tracking-tight">Your team</h2>
         <div className="flex justify-end">
           <div className={props.isAdmin ? "block" : "hidden"}>
             <NewMemberButton
-              isSubscribed={true}
+              isSubscribed={props.isSubscribed}
               invalidate={() => {
                 queryClient.invalidateQueries({ queryKey: ["team"] });
               }}
