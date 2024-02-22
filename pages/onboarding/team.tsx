@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
@@ -13,8 +13,8 @@ export default function TeamOnboarding() {
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
-    { id: "Step 3", name: "Team members", status: "current" },
-    { id: "Step 4", name: "Appt types", status: "upcoming" },
+    { id: "Step 3", name: "Appt types", status: "complete" },
+    { id: "Step 4", name: "Team members", status: "current" },
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
 
@@ -58,8 +58,19 @@ export default function TeamOnboarding() {
             </ul>
           </p>
           <TeamSection isAdmin={true} isSubscribed={false} />
-          <div className="flex justify-end pt-6">
-            <Button onClick={() => router.push("/onboarding/appt-types")} className="flex items-center space-x-2">
+          <div className="flex justify-between pt-6">
+            <Button
+              variant={"ghost"}
+              onClick={() => router.push("/onboarding/appt-types")}
+              className="flex items-center space-x-2"
+            >
+              <ArrowLeft weight="bold" className="w-4 h-4 mr-2" />
+              Go back
+            </Button>
+            <Button
+              onClick={() => router.push("/onboarding/free-trial")}
+              className="flex items-center space-x-2"
+            >
               Continue
               <ArrowRight weight="bold" className="w-4 h-4 ml-2" />
             </Button>

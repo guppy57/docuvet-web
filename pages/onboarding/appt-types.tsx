@@ -1,0 +1,47 @@
+import { useRouter } from "next/router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight, ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import Steps from "@/components/onboarding/Steps";
+import Authenticate from "@/components/Authenticate";
+import Container from "@/components/Container";
+import Navbar from "@/components/onboarding/Navbar";
+
+export default function ApptTypesOnboarding() {
+  const router = useRouter();
+  const [steps] = useState([
+    { id: "Step 1", name: "Kreative ID", status: "complete" },
+    { id: "Step 2", name: "Clinic details", status: "complete" },
+    { id: "Step 3", name: "Appt types", status: "current" },
+    { id: "Step 4", name: "Team members", status: "upcoming" },
+    { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
+  ]);
+  return (
+    <div>
+      <Authenticate permissions={["DOCUVET_ORG_ADMIN"]}>
+        <Navbar />
+        <Container>
+          <Steps steps={steps} />
+          <div className="mb-4">
+            <span className="text-brand-forrest px-4 py-[6px] rounded-full border border-brand-forrest">
+              Customize your records
+            </span>
+          </div>
+          <h1 className="text-3xl font-bold pt-3 tracking-tight pb-6">
+            Setup your Appointment Types. These define the types of medical
+            records generated from our AI for your providers.
+          </h1>
+          <div className="flex justify-end pt-6">
+            <Button
+              onClick={() => router.push("/onboarding/team")}
+              className="flex items-center space-x-2"
+            >
+              Continue
+              <ArrowRight weight="bold" className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        </Container>
+      </Authenticate>
+    </div>
+  );
+}

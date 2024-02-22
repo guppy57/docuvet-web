@@ -142,7 +142,7 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
 }
 
 export async function getProviderCount(props: KeyProps): Promise<any> {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/provider_count`;
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/providers_count`;
 
   const response = await fetch(requestUrl, {
     method: 'GET',

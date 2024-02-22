@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import { useAtom } from "jotai";
+import { useQuery } from "@tanstack/react-query";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,8 @@ import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
 import FreeTrialCard from "@/components/onboarding/FreeTrialCard";
+import { getProviderCount } from "@/lib/users";
+import TrialCardSkeleton from "@/components/onboarding/TrialCardSkeleton";
 
 export default function FreeTrialOnboarding() {
   const router = useRouter();
@@ -18,10 +21,19 @@ export default function FreeTrialOnboarding() {
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
-    { id: "Step 3", name: "Team members", status: "complete" },
-    { id: "Step 4", name: "Appt types", status: "complete" },
+    { id: "Step 3", name: "Appt types", status: "complete" },
+    { id: "Step 4", name: "Team members", status: "complete" },
     { id: "Step 5", name: "Free trial 🎉", status: "current" },
   ]);
+
+  const { data, isLoading, isSuccess } = useQuery({
+    queryKey: ["providers_count"],
+    queryFn: async () => {
+      return await getProviderCount({
+        key: cookies.kreative_id_key,
+      });
+    },
+  });
 
   return (
     <div>
@@ -67,7 +79,8 @@ export default function FreeTrialOnboarding() {
               </div>
             </div>
             <div className="col-span-2">
-              <FreeTrialCard providers={2} />
+              {isLoading && <TrialCardSkeleton />}
+              {isSuccess && <FreeTrialCard providers={data?.providers_count} />}
             </div>
           </div>
         </Container>
