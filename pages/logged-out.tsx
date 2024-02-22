@@ -1,5 +1,5 @@
 import Head from "next/head";
-import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function LoggedOut() {
   return (
@@ -17,6 +17,16 @@ export default function LoggedOut() {
         <h1 className="pt-12 pb-3 text-center text-2xl">
           You have been logged out!
         </h1>
+        <div className="flex items-center justify-center pt-6">
+          <Button
+            variant="default"
+            onClick={() => {
+              window.location.href = "/dash";
+            }}
+          >
+            Log back in
+          </Button>
+        </div>
       </main>
     </>
   );

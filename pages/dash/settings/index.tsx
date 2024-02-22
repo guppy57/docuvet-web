@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/tabs2";
 import YourProfileContent from "@/components/settings/YourProfileContent";
 import ClinicContent from "@/components/settings/ClinicContent";
+import ApptTypesContent from "@/components/settings/ApptTypesContent";
 import BillingContent from "@/components/settings/BillingContent";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -48,6 +49,7 @@ export default function Settings() {
             <TabsList className="space-x-4 pt-6">
               <TabsTrigger value="profile">Your profile</TabsTrigger>
               <TabsTrigger value="clinic">Clinic</TabsTrigger>
+              <TabsTrigger value="appt_types">Appointment Types</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
             </TabsList>
           </Container>
@@ -58,6 +60,9 @@ export default function Settings() {
           </TabsContent>
           <TabsContent value="clinic" className="pb-16 pt-9">
             <ClinicContent isAdmin={isAdmin} />
+          </TabsContent>
+          <TabsContent value="appt_types" className="pb-16 pt-9">
+            <ApptTypesContent isAdmin={isAdmin} />
           </TabsContent>
           <TabsContent value="billing" className="pb-16 pt-9">
             <BillingContent isAdmin={isAdmin} userEmail={account.email} />
