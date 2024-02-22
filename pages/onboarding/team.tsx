@@ -1,5 +1,7 @@
 import { useRouter } from "next/router";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
@@ -56,6 +58,12 @@ export default function TeamOnboarding() {
             </ul>
           </p>
           <TeamSection isAdmin={true} isSubscribed={false} />
+          <div className="flex justify-end pt-6">
+            <Button onClick={() => router.push("/onboarding/appt-types")} className="flex items-center space-x-2">
+              Continue
+              <ArrowRight weight="bold" className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
         </Container>
       </Authenticate>
     </div>

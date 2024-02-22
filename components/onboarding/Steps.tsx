@@ -12,7 +12,7 @@ export default function Steps(props: StepsProps) {
   const steps = props.steps;
 
   return (
-    <nav aria-label="Progress" className="pt-12 pb-24">
+    <nav aria-label="Progress" className="pt-6 pb-20">
       <ol
         role="list"
         className="space-y-4 md:flex md:space-x-8 md:space-y-0 text-center"

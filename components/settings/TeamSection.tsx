@@ -56,6 +56,8 @@ export default function TeamSection(props: TeamSectionProps) {
 
       let users: any[] = [];
 
+      console.log(data);
+
       data.users.forEach((user: IAccount) => {
         console.log(user);
         const labels: any[] = [];

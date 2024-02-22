@@ -60,7 +60,7 @@ const formSchema = z.object({
     [
       "equine",
       "small_animal",
-      "food_animal",
+      "production_animal",
       "exotic",
       "small_large_mix",
       "everything",
@@ -247,8 +247,8 @@ export default function OnboardingIndex() {
                               <SelectItem value="small_animal">
                                 Small animal
                               </SelectItem>
-                              <SelectItem value="food_animal">
-                                Food animal
+                              <SelectItem value="production_animal">
+                                Production animal
                               </SelectItem>
                               <SelectItem value="exotic">Exotic</SelectItem>
                               <SelectItem value="small_large_mix">

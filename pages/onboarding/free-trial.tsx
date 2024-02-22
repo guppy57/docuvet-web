@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
@@ -37,20 +39,32 @@ export default function FreeTrialOnboarding() {
             activate your free trial! 🎉
           </h1>
           <div className="grid grid-cols-3 gap-8">
-            <div className="col-span-1 text-sm">
-              You will have <span className="font-bold">free access</span> to
-              all of Kreative DocuVet&apos;s features and upcoming releases for{" "}
-              <span className="font-bold">14 days risk-free</span> and no credit
-              card required. <br />
-              <br />
-              You can add a payment method at anytime to continue your service
-              after the trial. If no payment method is added, the service will
-              pause. <br />
-              <br />
-              You will only be billed for the number of{" "}
-              <span className="font-bold">providers</span> you invite to the
-              platform. Removing or adding providers will prorate your invoice
-              for the billing period.
+            <div className="col-span-1 text-sm flex flex-col justify-between">
+              <p>
+                You will have <span className="font-bold">free access</span> to
+                all of Kreative DocuVet&apos;s features and upcoming releases
+                for <span className="font-bold">14 days risk-free</span> and no
+                credit card required. <br />
+                <br />
+                You can add a payment method at anytime to continue your service
+                after the trial. If no payment method is added, the service will
+                pause. <br />
+                <br />
+                You will only be billed for the number of{" "}
+                <span className="font-bold">providers</span> you invite to the
+                platform. Removing or adding providers will prorate your invoice
+                for the billing period.
+              </p>
+              <div>
+                <Button
+                  variant={"ghost"}
+                  onClick={() => router.push("/onboarding/team")}
+                  className="flex items-center space-x-2"
+                >
+                  <ArrowLeft weight="bold" className="w-4 h-4 mr-2" />
+                  Go back
+                </Button>
+              </div>
             </div>
             <div className="col-span-2">
               <FreeTrialCard providers={2} />
