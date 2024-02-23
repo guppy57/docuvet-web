@@ -60,7 +60,7 @@ export async function editAppointmentType(key: string, appointment_type_id: numb
     `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types/${appointment_type_id}`;
 
   const response = await fetch(requestUrl, {
-    method: 'POST',
+    method: 'PUT',
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",

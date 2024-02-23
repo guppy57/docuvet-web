@@ -33,7 +33,7 @@ export default function ApptTypesOnboarding() {
             records generated from our AI for your providers.
           </h1>
           <div className="py-6">
-            <AppointmentTypesManager />
+            <AppointmentTypesManager isAdmin={true} />
           </div>
           <div className="flex justify-end pt-6">
             <Button

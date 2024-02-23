@@ -4,6 +4,7 @@ import { getAppointmentTypes } from "@/lib/appointment_types";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { TypesListSkeleton, SingleApptSkeleton } from "./ApptTypesSkeleton";
+import NewApptTypeButton from "./NewApptTypeButton";
 import SingleType from "./SingleType";
 import {
   Tabs,
@@ -36,9 +37,12 @@ export default function AppointmentTypesManager(
             <span className="font-regular text-neutrals-10">
               Appointment Types
             </span>
-            <Button disabled={!props.isAdmin} variant={"ghost"} size={"icon"}>
-              <Plus className="w-4 h-4 text-neutrals-8" />
-            </Button>
+            {props.isAdmin && (
+              <NewApptTypeButton
+                invalidate={() => {}}
+                isSubscribed={true}
+              />
+            )}
           </div>
           {isLoading && <TypesListSkeleton />}
           {isSuccess && data && (
@@ -74,7 +78,14 @@ export default function AppointmentTypesManager(
                     title={type.title}
                     additional_description={type.additional_description}
                     clinic_id={type.clinic_id}
-                    fields={type.appointment_type_fields}
+                    fields={type.appointment_type_fields.map((field: any) => {
+                      return {
+                        id: field.id,
+                        title: field.field_info.title,
+                        description: field.field_info.additional_description,
+                        category: field.field_info.category,
+                      };
+                    })}
                   />
                 </TabsContent>
               );
