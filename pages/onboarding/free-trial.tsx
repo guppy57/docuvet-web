@@ -38,7 +38,7 @@ export default function FreeTrialOnboarding() {
   return (
     <div>
       <Authenticate permissions={["DOCUVET_ORG_ADMIN"]}>
-        <Navbar />
+        <Navbar gradientStyle="2" />
         <Container>
           <Steps steps={steps} />
           <div className="mb-4">
