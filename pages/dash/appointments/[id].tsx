@@ -54,7 +54,7 @@ function Page(): JSX.Element | undefined {
                 <span>Appointments</span>
                 <CaretRight size={13} weight="bold" />
               </Link>
-              <h1 className="text-3xl font-bold">Appointment Title Here</h1>
+              <h1 className="text-3xl font-bold">Appointment Title Will Go Over Here</h1>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
               <div className="border-b-2 border-b-black/10 w-full pt-0">

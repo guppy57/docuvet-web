@@ -125,7 +125,7 @@ export default function Authenticate({ children, permissions }) {
     };
 
     authenticate();
-  }, [cookies.kreative_id_key, cookies.keychain_id, permissions, setAccount, removeCookie, setCookie]);
+  }, []); // TODO: fix this at some point
 
   return <div>{ authenticated && <div>{ children } </div>}</div >;
 }
