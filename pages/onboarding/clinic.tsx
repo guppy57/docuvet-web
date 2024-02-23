@@ -90,7 +90,7 @@ export default function OnboardingIndex() {
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
 
-  const { mutate } = useMutation({
+  const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
       const response = await createClinicOnboarding({
         ...data,
@@ -112,7 +112,7 @@ export default function OnboardingIndex() {
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    mutate(data);
+    await mutateAsync(data);
   }
 
   return (
@@ -127,9 +127,8 @@ export default function OnboardingIndex() {
             </span>
           </div>
           <h1 className="text-3xl font-bold pt-3 tracking-tight">
-            Hi {account?.firstName + " " + account?.lastName}, thank you for
-            signing up for Kreative DocuVet! Let&apos;s get your profile and
-            clinic setup.
+            Hi {account?.firstName} 👋, thank you for signing up for Kreative
+            DocuVet! Let&apos;s get your profile and clinic setup.
           </h1>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="pt-12">
@@ -137,8 +136,9 @@ export default function OnboardingIndex() {
                 Your profile
               </h2>
               <p className="text-neutrals-8 pb-4 text-sm">
-                This will only be viewable to your clinic and is used to impeove
-                your experience.
+                This will only be viewable to your clinic and is used to improve
+                your experience. Providers are users that record appointment
+                audio and need to generate medical records.
               </p>
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                 <div className="col-span-1">

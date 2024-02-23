@@ -28,10 +28,15 @@ export default function ApptTypesOnboarding() {
               Customize your records
             </span>
           </div>
-          <h1 className="text-3xl font-bold pt-3 tracking-tight pb-6">
-            Setup your Appointment Types. These define the types of medical
-            records generated from our AI for your providers.
+          <h1 className="text-3xl font-bold pt-3 tracking-tight pb-3">
+            Appointment Types dictates what information you want in your medical
+            records for your providers.
           </h1>
+          <h2 className="font-medium text-xl pb-6 tracking-tight text-neutrals-8">
+            We went ahead and got you started with a few based on your
+            Clinic&apos;s specialty. You can add more or edit the existing ones
+            to fit your needs!
+          </h2>
           <div className="py-6">
             <AppointmentTypesManager isAdmin={true} />
           </div>
