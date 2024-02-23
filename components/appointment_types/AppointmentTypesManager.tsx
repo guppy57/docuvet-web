@@ -31,17 +31,14 @@ export default function AppointmentTypesManager(
 
   return (
     <Tabs defaultValue={"0"} className="block w-full">
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         <div className="col-span-1">
           <div className="flex items-center justify-between pb-2 border-b border-neutrals-5 text-[14px] mb-4">
             <span className="font-regular text-neutrals-10">
               Appointment Types
             </span>
             {props.isAdmin && (
-              <NewApptTypeButton
-                invalidate={() => {}}
-                isSubscribed={true}
-              />
+              <NewApptTypeButton invalidate={() => {}} isSubscribed={true} />
             )}
           </div>
           {isLoading && <TypesListSkeleton />}
@@ -54,7 +51,7 @@ export default function AppointmentTypesManager(
                 <TabsTrigger
                   key={type.id}
                   value={index.toString()}
-                  className="flex items-center"
+                  className="flex text-left items-start"
                 >
                   <Notepad className="w-6 h-6 mr-2" weight="bold" />
                   {type.title}
@@ -63,15 +60,12 @@ export default function AppointmentTypesManager(
             </TabsList>
           )}
         </div>
-        <div className="col-span-3 pl-4 -mt-4">
+        <div className="col-span-2 pl-4 -mt-4">
           {isLoading && <SingleApptSkeleton />}
           {isSuccess &&
             data.appointment_types.map((type: any, index: number) => {
               return (
-                <TabsContent
-                  key={type.id}
-                  value={index.toString()}
-                >
+                <TabsContent key={type.id} value={index.toString()}>
                   <SingleType
                     isAdmin={props.isAdmin}
                     typeId={type.id}

@@ -118,8 +118,8 @@ export default function SingleType(props: SingleTypeProps) {
         .invalidateQueries({ queryKey: ["appointment_types"] })
         .then(() => {
           toast({
-            title: "Appointment Type deleted successfully!",
-            description: `The appointment type ${props.title} has been deleted successfully.`,
+            title: `"${props.title}" deleted successfully!`,
+            description: `The appointment type has been deleted successfully.`,
           });
         });
     },

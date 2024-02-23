@@ -46,7 +46,7 @@ export default function Appointments() {
           <PageHeader>
             <WelcomeMessage firstName={account.firstName} />
             <h1 className="text-3xl font-bold pt-3 tracking-tight">
-              You have XYZ appointments today
+              Your appointments for the day
             </h1>
           </PageHeader>
           <Tabs defaultValue="upcoming" className="w-full">

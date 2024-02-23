@@ -1,3 +1,4 @@
+import _ from "lodash";
 import {
   Dialog,
   DialogContent,
@@ -87,7 +88,7 @@ export default function NewMemberButton(props: NewTypeButtonProps) {
         });
       });
 
-      const type = {
+      const type: any = {
         title: data.title,
         additional_description: data.additional_description,
         field_ids,
@@ -95,10 +96,7 @@ export default function NewMemberButton(props: NewTypeButtonProps) {
 
       console.log(type);
 
-      // return await createAppointmentType({
-      //   key: cookies.kreative_id_key,
-      //   isSubscribed: props.isSubscribed,
-      // });
+      return await createAppointmentType(cookies.kreative_id_key, type);
     },
     onSuccess: () => {
       queryClient
