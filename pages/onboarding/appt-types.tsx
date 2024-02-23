@@ -6,6 +6,7 @@ import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
+import AppointmentTypesManager from "@/components/appointment_types/AppointmentTypesManager";
 
 export default function ApptTypesOnboarding() {
   const router = useRouter();
@@ -31,6 +32,9 @@ export default function ApptTypesOnboarding() {
             Setup your Appointment Types. These define the types of medical
             records generated from our AI for your providers.
           </h1>
+          <div className="py-6">
+            <AppointmentTypesManager />
+          </div>
           <div className="flex justify-end pt-6">
             <Button
               onClick={() => router.push("/onboarding/team")}
