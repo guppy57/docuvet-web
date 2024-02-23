@@ -25,11 +25,6 @@ const satoshi = localFont({
       style: "normal",
     },
     {
-      path: "../public/fonts/Satoshi/fonts/Satoshi-Regular.eot",
-      weight: "400",
-      style: "normal",
-    },
-    {
       path: "../public/fonts/Satoshi/fonts/Satoshi-Italic.woff",
       weight: "400",
       style: "italic",
@@ -41,11 +36,6 @@ const satoshi = localFont({
     },
     {
       path: "../public/fonts/Satoshi/fonts/Satoshi-Italic.ttf",
-      weight: "400",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/Satoshi/fonts/Satoshi-Italic.eot",
       weight: "400",
       style: "italic",
     },
@@ -65,11 +55,6 @@ const satoshi = localFont({
       style: "normal",
     },
     {
-      path: "../public/fonts/Satoshi/fonts/Satoshi-Medium.eot",
-      weight: "500",
-      style: "normal",
-    },
-    {
       path: "../public/fonts/Satoshi/fonts/Satoshi-MediumItalic.woff",
       weight: "500",
       style: "italic",
@@ -81,11 +66,6 @@ const satoshi = localFont({
     },
     {
       path: "../public/fonts/Satoshi/fonts/Satoshi-MediumItalic.ttf",
-      weight: "500",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/Satoshi/fonts/Satoshi-MediumItalic.eot",
       weight: "500",
       style: "italic",
     },
@@ -105,11 +85,6 @@ const satoshi = localFont({
       style: "normal",
     },
     {
-      path: "../public/fonts/Satoshi/fonts/Satoshi-Bold.eot",
-      weight: "700",
-      style: "normal",
-    },
-    {
       path: "../public/fonts/Satoshi/fonts/Satoshi-BoldItalic.woff",
       weight: "700",
       style: "italic",
@@ -121,11 +96,6 @@ const satoshi = localFont({
     },
     {
       path: "../public/fonts/Satoshi/fonts/Satoshi-BoldItalic.ttf",
-      weight: "700",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/Satoshi/fonts/Satoshi-BoldItalic.eot",
       weight: "700",
       style: "italic",
     },
