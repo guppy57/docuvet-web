@@ -176,7 +176,7 @@ export default function TeamSection(props: TeamSectionProps) {
             ksn={props.ksn}
             isSelf={props.isSelf}
             isAdmin={props.isAdmin ? "yes" : "no"}
-            role={props.role} // TODO: Fix this
+            role={props.role as "nonprovider" | "provider"}
             invalidate={() => {
               queryClient.invalidateQueries({ queryKey: ["team"] });
             }}
