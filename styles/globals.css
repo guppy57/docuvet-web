@@ -193,9 +193,6 @@
   * {
     @apply border-border;
   }
-  html {
-    overflow: scroll;
-  }
   body {
     @apply bg-neutrals-2 text-neutrals-13;
   }
