@@ -220,19 +220,6 @@ export default function SingleType(props: SingleTypeProps) {
         <h2 className="text-2xl text-center font-bold tracking-tight">
           {props.title}
         </h2>
-        {/* {getGroups().sortedKeys.map((key: any) => (
-          <div key={key} className="py-4">
-            <p className="text-md font-bold">{key}</p>
-            {getGroups().groupedFields[key].map((field: any) => (
-              <div key={field.id} className="py-4">
-                <p className="text-sm font-medium">{field.title}</p>
-                <p className="text-neutrals-8 text-[13px]">
-                  {field.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        ))} */}
         {getGroups().sortedKeys.map((key: any) => (
           <div key={key} className="py-4">
             <p className="text-lg font-bold text-brand-forrest">{key}</p>
