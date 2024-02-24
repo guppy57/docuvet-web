@@ -196,26 +196,44 @@ export default function SingleType(props: SingleTypeProps) {
                 </p>
               </TooltipContent>
             </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DialogTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    disabled={!props.isAdmin}
+                    className="text-neutrals-8"
+                  >
+                    <PencilSimpleLine weight="bold" className="w-4 h-4" />
+                  </Button>
+                </DialogTrigger>
+              </TooltipTrigger>
+              <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                <p className="text-[12px] text-neutrals-10 font-medium">
+                  Edit Appointment Type
+                </p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant={"ghost"}
+                  size={"icon"}
+                  disabled={!props.isAdmin}
+                  className="text-neutrals-8"
+                  onClick={handleDelete}
+                >
+                  <TrashSimple weight="bold" className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                <p className="text-[12px] text-red-600 font-medium">
+                  Delete Appointment Type (irreversible)
+                </p>
+              </TooltipContent>
+            </Tooltip>
           </TooltipProvider>
-          <DialogTrigger asChild>
-            <Button
-              variant={"ghost"}
-              size={"icon"}
-              disabled={!props.isAdmin}
-              className="text-neutrals-8"
-            >
-              <PencilSimpleLine weight="bold" className="w-4 h-4" />
-            </Button>
-          </DialogTrigger>
-          <Button
-            variant={"ghost"}
-            size={"icon"}
-            disabled={!props.isAdmin}
-            className="text-neutrals-8"
-            onClick={handleDelete}
-          >
-            <TrashSimple weight="bold" className="w-4 h-4" />
-          </Button>
         </div>
         <h2 className="text-2xl text-center font-bold tracking-tight">
           {props.title}
