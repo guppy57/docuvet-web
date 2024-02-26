@@ -101,13 +101,13 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" className="flex items-center justify-center">
-          <Plus weight="bold" className="mr-2 h-4 w-4" />
-          New member
-        </Button>
-      </DialogTrigger>
       <DialogContent>
+        <DialogTrigger asChild>
+          <Button variant="ghost" className="flex items-center justify-center">
+            <Plus weight="bold" className="mr-2 h-4 w-4" />
+            New member
+          </Button>
+        </DialogTrigger>
         <DialogHeader>
           <DialogTitle>Add new member</DialogTitle>
         </DialogHeader>
