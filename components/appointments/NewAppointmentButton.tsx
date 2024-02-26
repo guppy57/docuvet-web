@@ -1,0 +1,465 @@
+import { useState, useMemo } from "react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  Plus,
+  CalendarBlank,
+  ArrowRight,
+  CaretUpDown,
+  Check,
+} from "@phosphor-icons/react/dist/ssr";
+import { useQuery } from "@tanstack/react-query";
+import { useCookies } from "react-cookie";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { useToast } from "../ui/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter,
+} from "@/components/ui/dialog2";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  FormDescription,
+} from "@/components/ui/form";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select2";
+import { motion } from "framer-motion";
+import { TimePicker } from "@/components/ui/time-picker/time-picker";
+import { getCustomers } from "@/lib/customers";
+import { getPatients } from "@/lib/patients";
+import { getAppointmentTypes } from "@/lib/appointment_types";
+
+const FormSchema = z.object({
+  start_date: z.date({
+    required_error: "A start date is required.",
+  }),
+  customer: z.number({
+    required_error: "Please select a customer.",
+  }),
+});
+
+export default function NewAppointmentButton() {
+  const { toast } = useToast();
+  const [cookies] = useCookies(["kreative_id_key"]);
+  const [open, setOpen] = useState(false);
+  const [popOpen, setPopOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [_customer, setCustomer] = useState<number>();
+  const [date, setDate] = useState<Date>();
+  const [selectedPatients, setSelectedPatients] = useState<number[]>([]);
+  const [selectTypes, setSelectTypes] = useState<any>({});
+
+  const { data, isLoading, isSuccess } = useQuery({
+    queryKey: ["customers"],
+    queryFn: async () => {
+      return await getCustomers({ key: cookies.kreative_id_key });
+    },
+  });
+
+  const patients = useQuery({
+    queryKey: ["patients"],
+    queryFn: async () => {
+      return await getPatients({ key: cookies.kreative_id_key });
+    },
+  });
+
+  const appt_types = useQuery({
+    queryKey: ["appointment_types"],
+    queryFn: async () => {
+      return await getAppointmentTypes(cookies.kreative_id_key);
+    },
+  });
+
+  const filteredPatients = useMemo(() => {
+    const cleaned: any[] = [];
+    patients.data?.patients.map((patient: any) => {
+      if (patient.customer.id === _customer) {
+        cleaned.push({
+          value: patient.id,
+          label: patient.name,
+        });
+      }
+    });
+
+    return cleaned;
+  }, [_customer, patients.data]);
+
+  const cleanedCustomers = useMemo(() => {
+    return data?.customers.map((customer: any) => ({
+      value: customer.id,
+      name: `${customer.first_name} ${customer.last_name}`,
+      email: customer.email,
+    }));
+  }, [data]);
+
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+  });
+
+  function onSubmit(data: z.infer<typeof FormSchema>) {
+    console.log(selectTypes);
+    console.log(selectedPatients);
+    console.log(data);
+    toast({
+      title: "You submitted the following values:",
+      description: (
+        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
+          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
+        </pre>
+      ),
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size={"sm"} className="flex items-center space-x-2">
+          <Plus weight="bold" className="h-auto w-4" />
+          <p>New appointment</p>
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        className=""
+        onInteractOutside={(e) => {
+          e.preventDefault();
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>Create a new appointment</DialogTitle>
+        </DialogHeader>
+        {isLoading && <p>Loading...</p>}
+        {isSuccess && (
+          <div>
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-8"
+              >
+                <div>
+                  <p className="pb-3 font-medium text-brand-forrest">
+                    Select the start date and time for this appointment
+                  </p>
+                  <div className="grid grid-cols-5 gap-3">
+                    <div className="col-span-2">
+                      <FormField
+                        control={form.control}
+                        name="start_date"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-col">
+                            <Popover
+                              open={calendarOpen}
+                              onOpenChange={setCalendarOpen}
+                            >
+                              <PopoverTrigger asChild>
+                                <FormControl>
+                                  <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                      "w-full pl-3 text-left font-normal",
+                                      !field.value && "text-muted-foreground"
+                                    )}
+                                  >
+                                    {field.value ? (
+                                      format(field.value, "PPP")
+                                    ) : (
+                                      <span>Pick a date</span>
+                                    )}
+                                    <CalendarBlank className="ml-auto h-4 w-4 opacity-50" />
+                                  </Button>
+                                </FormControl>
+                              </PopoverTrigger>
+                              <PopoverContent
+                                className="w-auto p-0"
+                                align="start"
+                              >
+                                <Calendar
+                                  mode="single"
+                                  selected={field.value}
+                                  onSelect={(e) => {
+                                    field.onChange(e);
+                                    setCalendarOpen(false);
+                                  }}
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <div className="col-span-3 flex items-center space-x-2">
+                      <p>at</p>
+                      <div>
+                        <TimePicker aria-label="start-time-picker" />
+                      </div>
+                      <ArrowRight weight="bold" />
+                      <div>
+                        <TimePicker aria-label="end-time-picker" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <FormField
+                      control={form.control}
+                      name="customer"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <Popover open={popOpen} onOpenChange={setPopOpen}>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  className={cn(
+                                    "w-full justify-between",
+                                    !field.value && "text-muted-foreground"
+                                  )}
+                                >
+                                  {field.value ? (
+                                    <span className="flex items-center space-x-2">
+                                      <span className="font-medium">
+                                        {
+                                          cleanedCustomers.find(
+                                            (customer: any) =>
+                                              customer.value === field.value
+                                          )?.name
+                                        }
+                                      </span>
+                                      <span className="text-neutrals-7 text-[13px]">
+                                        {
+                                          cleanedCustomers.find(
+                                            (customer: any) =>
+                                              customer.value === field.value
+                                          )?.email
+                                        }
+                                      </span>
+                                    </span>
+                                  ) : (
+                                    "Select customer..."
+                                  )}
+                                  <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              align="start"
+                              className="w-[400px] p-0"
+                            >
+                              <Command className="h-[250px]">
+                                <CommandInput placeholder="Search customers..." />
+                                <CommandEmpty>No customer found.</CommandEmpty>
+                                <CommandGroup>
+                                  {cleanedCustomers.map((customer: any) => {
+                                    return (
+                                      <CommandItem
+                                        value={customer.value}
+                                        key={customer.value}
+                                        className="mb-1.5"
+                                        onSelect={() => {
+                                          form.setValue(
+                                            "customer",
+                                            customer.value
+                                          );
+                                          setCustomer(customer.value);
+                                          setPopOpen(false);
+                                        }}
+                                      >
+                                        <Check
+                                          className={cn(
+                                            "mr-2 h-4 w-4",
+                                            customer.value === field.value
+                                              ? "opacity-100"
+                                              : "opacity-0"
+                                          )}
+                                        />
+                                        <span className="flex items-center space-x-2">
+                                          <span className="font-medium">
+                                            {customer.name}
+                                          </span>
+                                          <span className="text-neutrals-7 text-[13px]">
+                                            {customer.email}
+                                          </span>
+                                        </span>
+                                      </CommandItem>
+                                    );
+                                  })}
+                                </CommandGroup>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                {_customer && patients.isSuccess && (
+                  <div>
+                    <p className="font-medium text-brand-forrest mb-5">
+                      Select the patients for this appointment
+                    </p>
+                    <div className="space-y-6">
+                      {filteredPatients.map((patient: any) => {
+                        return (
+                          <div
+                            key={patient.value}
+                            className="flex items-center space-x-2"
+                          >
+                            <Checkbox
+                              id={`checkbox_${patient.value.toString()}`}
+                              onCheckedChange={(checked: boolean) => {
+                                if (checked) {
+                                  // push to selected patients
+                                  setSelectedPatients([
+                                    ...selectedPatients,
+                                    patient.value,
+                                  ]);
+
+                                  // manage visibility for appt types manager
+                                  const element = document.querySelector(
+                                    `#appt_type_selector_${patient.value.toString()}`
+                                  ) as HTMLInputElement;
+                                  if (element) {
+                                    element.hidden = false;
+                                  }
+                                } else {
+                                  // remove from patients using filter
+                                  const patients = selectedPatients.filter(
+                                    (p) => p !== patient.value
+                                  );
+                                  setSelectedPatients(patients);
+
+                                  // manage visibility for appt types manager
+                                  const element = document.querySelector(
+                                    `#appt_type_selector_${patient.value.toString()}`
+                                  ) as HTMLInputElement;
+                                  if (element) {
+                                    element.hidden = true;
+                                  }
+                                }
+                              }}
+                            />
+                            <label
+                              htmlFor={patient.value.toString()}
+                              className="flex items-center space-x-2 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                              <span className="font-medium text-md">
+                                {patient.label}
+                              </span>
+                              <div
+                                id={`appt_type_selector_${patient.value.toString()}`}
+                                hidden
+                              >
+                                <span className="flex items-center space-x-2">
+                                  <span className="text-neutrals-7">
+                                    visitng for
+                                  </span>
+                                  <Select
+                                    onValueChange={(value: string) => {
+                                      // set selected appt type
+                                      const types = selectTypes;
+                                      types[patient.value] = value;
+                                      setSelectTypes(types);
+                                      // ensure the select component displays the appt type title
+                                    }}
+                                  >
+                                    <SelectTrigger className="w-[300px]">
+                                      <SelectValue placeholder="Select appt type.." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {appt_types.data?.appointment_types.map(
+                                        (type: any) => {
+                                          return (
+                                            <SelectItem
+                                              key={type.id}
+                                              value={type.id.toString()}
+                                            >
+                                              {type.title}
+                                            </SelectItem>
+                                          );
+                                        }
+                                      )}
+                                    </SelectContent>
+                                  </Select>
+                                </span>
+                              </div>
+                            </label>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <DialogFooter>
+                      <Button type="submit" className="w-full text-md mt-8">
+                        {form.formState.isSubmitting ? (
+                          <div className="flex justify-center items-center space-x-3">
+                            <motion.span
+                              className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
+                              animate={{ rotate: 360 }}
+                              transition={{
+                                duration: 1,
+                                repeat: Infinity,
+                                ease: "linear",
+                              }}
+                              role="status"
+                            />
+                            <span>Creating...</span>
+                          </div>
+                        ) : (
+                          "Create appoinment"
+                        )}
+                      </Button>
+                      <DialogClose
+                        className="hidden"
+                        id="new_user_close_btn"
+                        asChild
+                      >
+                        <Button type="button" variant="secondary">
+                          Close
+                        </Button>
+                      </DialogClose>
+                    </DialogFooter>
+                  </div>
+                )}
+              </form>
+            </Form>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
