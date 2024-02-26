@@ -9,6 +9,12 @@ interface getAppointmentByIdProps {
   key: string,
 }
 
+interface getAppointmentRecordForPatientProps {
+  appointment_id: number,
+  patient_id: number,
+  key: string,
+}
+
 // eventually we will allow filtering by status
 export async function getAppointments({
   start_time,
@@ -51,4 +57,24 @@ export async function getAppointmentById({
 
   const data = await response.json();
   return data.appointment;
+}
+
+export async function getAppointmentRecordForPatient({
+  appointment_id,
+  patient_id,
+  key,
+}: getAppointmentRecordForPatientProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${appointment_id}/patients/${patient_id}/records`;
+
+  const response = await fetch(requestUrl, {
+    method: 'GET',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
 }

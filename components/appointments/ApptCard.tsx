@@ -226,7 +226,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           )}
           {props.appt.status === "Completed" && (
             <div>
-              <Link href={`/dash/appointments/${props.appt.id}?tab=transcript`}>
+              {/* <Link href={`/dash/appointments/${props.appt.id}?tab=transcript`}>
                 <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
                   <div className="flex justify-start items-center space-x-2.5">
                     <div className="p-2 rounded-lg bg-seafoam-50">
@@ -240,7 +240,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                     </p>
                   </div>
                 </div>
-              </Link>
+              </Link> */}
               <Link href={`/dash/appointments/${props.appt.id}?tab=record`}>
                 <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
                   <div className="flex justify-start items-center space-x-2.5">
@@ -256,7 +256,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   </div>
                 </div>
               </Link>
-              <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
+              {/* <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
                 <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
                   <div className="flex justify-start items-center space-x-2.5">
                     <div className="p-2 rounded-lg bg-seafoam-50">
@@ -270,7 +270,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                     </p>
                   </div>
                 </div>
-              </Link>
+              </Link> */}
             </div>
           )}
         </SheetHeader>
