@@ -9,6 +9,7 @@ import {
   Check,
 } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
@@ -38,9 +39,7 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import {
   Popover,
@@ -50,17 +49,18 @@ import {
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select2";
 import { motion } from "framer-motion";
+import { useAtom } from "jotai";
+import { accountStore } from "@/stores/account";
 import { TimePicker } from "@/components/ui/time-picker/time-picker";
 import { getCustomers } from "@/lib/customers";
 import { getPatients } from "@/lib/patients";
 import { getAppointmentTypes } from "@/lib/appointment_types";
+import { createAppointment } from "@/lib/appointments";
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -72,15 +72,20 @@ const FormSchema = z.object({
 });
 
 export default function NewAppointmentButton() {
+  const queryClient = useQueryClient();
+  const [account] = useAtom(accountStore);
   const { toast } = useToast();
   const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
   const [popOpen, setPopOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [_customer, setCustomer] = useState<number>();
-  const [date, setDate] = useState<Date>();
   const [selectedPatients, setSelectedPatients] = useState<number[]>([]);
   const [selectTypes, setSelectTypes] = useState<any>({});
+  const [error, setError] = useState<string>("");
+  const [showError, setShowError] = useState<boolean>(false);
+  const [startTime, setStartTime] = useState<any>(undefined);
+  const [endTime, setEndTime] = useState<any>(undefined);
 
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["customers"],
@@ -127,20 +132,90 @@ export default function NewAppointmentButton() {
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
+    defaultValues: {
+      start_date: undefined,
+      customer: undefined,
+    },
   });
 
-  function onSubmit(data: z.infer<typeof FormSchema>) {
+  async function onSubmit(data: z.infer<typeof FormSchema>) {
+    // clean any displayed errors
+    setShowError(false);
+    setError("");
+
     console.log(selectTypes);
     console.log(selectedPatients);
     console.log(data);
-    toast({
-      title: "You submitted the following values:",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    });
+    console.log(startTime);
+    console.log(endTime);
+
+    if (!startTime) {
+      setError("Please select a start time for this appointment.");
+      setShowError(true);
+      return;
+    }
+
+    if (!endTime && startTime > endTime) {
+      setError("The end time must be after the start time.");
+      setShowError(true);
+      return;
+    }
+
+    if (selectedPatients.length === 0) {
+      setError("Please select at least one patient for this appointment.");
+      setShowError(true);
+      return;
+    }
+
+    if (Object.keys(selectTypes).length !== selectedPatients.length) {
+      setError("Please select an appointment type for each patient.");
+      setShowError(true);
+      return;
+    }
+
+    // format the data correctly
+    const appointment_patients: any[] = selectedPatients.map(
+      (patient: number) => {
+        return {
+          patient_id: patient,
+          appointment_type_id: parseInt(selectTypes[patient]),
+        };
+      }
+    );
+
+    // create a start_time with the date object and the time object we have
+    const new_start_time = new Date(data.start_date);
+    new_start_time.setHours(startTime.hour);
+    new_start_time.setMinutes(startTime.minute);
+
+    let new_end_time = undefined;
+
+    if (endTime) {
+      new_end_time = new Date(data.start_date);
+      new_end_time.setHours(endTime.hour);
+      new_end_time.setMinutes(endTime.minute);
+    }
+
+    const appointment = {
+      key: cookies.kreative_id_key,
+      provider_id: account.ksn,
+      start_time: new_start_time.toISOString(),
+      end_time: new_end_time ? new_end_time.toISOString() : undefined,
+      customer_id: data.customer,
+      appointment_patients: appointment_patients,
+    };
+
+    // create the appointment
+    const response = await createAppointment(appointment);
+
+    if (response) {
+      queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      setOpen(false);
+      toast({
+        title: "Your appointment has been created! 📅",
+        description: "You can view it in the appointments list.",
+      });
+    }
   }
 
   return (
@@ -224,11 +299,21 @@ export default function NewAppointmentButton() {
                     <div className="col-span-3 flex items-center space-x-2">
                       <p>at</p>
                       <div>
-                        <TimePicker aria-label="start-time-picker" />
+                        <TimePicker
+                          aria-label="start-time-picker"
+                          onChange={(value: any) => {
+                            setStartTime(value);
+                          }}
+                        />
                       </div>
                       <ArrowRight weight="bold" />
                       <div>
-                        <TimePicker aria-label="end-time-picker" />
+                        <TimePicker
+                          aria-label="end-time-picker"
+                          onChange={(value: any) => {
+                            setEndTime(value);
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -294,6 +379,8 @@ export default function NewAppointmentButton() {
                                             "customer",
                                             customer.value
                                           );
+                                          setSelectedPatients([]);
+                                          setSelectTypes({});
                                           setCustomer(customer.value);
                                           setPopOpen(false);
                                         }}
@@ -422,6 +509,11 @@ export default function NewAppointmentButton() {
                           </div>
                         );
                       })}
+                    </div>
+                    <div className={showError ? "block" : "hidden"}>
+                      <p className="text-red-500 font-medium pt-6 pb-3">
+                        {error}
+                      </p>
                     </div>
                     <DialogFooter>
                       <Button type="submit" className="w-full text-md mt-8">

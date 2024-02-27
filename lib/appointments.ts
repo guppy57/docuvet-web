@@ -78,3 +78,61 @@ export async function getAppointmentRecordForPatient({
   const data = await response.json();
   return data;
 }
+
+interface ApointmentPatient {
+  patient_id: number;
+  appointment_type_id: number;
+}
+
+interface NewAppointmentProps {
+  key: string;
+  provider_id: number;
+  start_time: string;
+  end_time?: string;
+  customer_id: number;
+  appointment_patients: ApointmentPatient[];
+}
+
+export async function createAppointment(props: NewAppointmentProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments`;
+
+  const newAppointment: any = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      provider_id: props.provider_id,
+      start_time: props.start_time,
+      end_time: props.end_time,
+      customer_id: props.customer_id,
+      status: "Not started",
+    }),
+  });
+
+  const appointment = await newAppointment.json();
+  const appt_id = appointment.appointment.id;
+
+  for (let i = 0; i < props.appointment_patients.length; i++) {
+    let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${appt_id}/patients`;
+
+    const resp = await fetch(requestUrl, {
+      method: 'PUT',
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Kreative-Id-Key": props.key,
+      },
+      body: JSON.stringify({
+        patient_id: props.appointment_patients[i].patient_id,
+        appointment_type_id: props.appointment_patients[i].appointment_type_id,
+      }),
+    });
+
+    console.log(await resp.json());
+  }
+
+  return true;
+}
