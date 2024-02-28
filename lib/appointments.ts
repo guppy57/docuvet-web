@@ -136,3 +136,87 @@ export async function createAppointment(props: NewAppointmentProps): Promise<any
 
   return true;
 }
+
+interface EditAppointmentProps {
+  key: string;
+  appointment_id: number,
+  provider_id: number;
+  start_time: string;
+  end_time?: string;
+  customer_id: number;
+  appointment_patients: ApointmentPatient[];
+  old_patients: number[],
+  new_patients: number[],
+}
+
+export async function editAppointment(props: EditAppointmentProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${props.appointment_id}`;
+
+  await fetch(requestUrl, {
+    method: 'PUT',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      provider_id: props.provider_id,
+      start_time: props.start_time,
+      end_time: props.end_time,
+      customer_id: props.customer_id,
+      status: "Not started",
+    }),
+  });
+
+  // get the difference between old patients and new patients
+  let difference = props.new_patients
+    .filter(x => !props.old_patients.includes(x))
+    .concat(props.old_patients.filter(x => !props.new_patients.includes(x)));
+
+  // delete all the appointment patients in difference
+  for (let i = 0; i < difference.length; i++) {
+    let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${props.appointment_id}/patients/${difference[i]}`;
+
+    await fetch(requestUrl, {
+      method: 'DELETE',
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Kreative-Id-Key": props.key,
+      },
+    });
+  }
+
+  for (let i = 0; i < props.appointment_patients.length; i++) {
+    let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${props.appointment_id}/patients`;
+
+    const resp = await fetch(requestUrl, {
+      method: 'PUT',
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Kreative-Id-Key": props.key,
+      },
+      body: JSON.stringify({
+        patient_id: props.appointment_patients[i].patient_id,
+        appointment_type_id: props.appointment_patients[i].appointment_type_id,
+      }),
+    });
+  }
+
+  return true;
+}
+
+export async function deleteAppointment(appointment_id: number) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${appointment_id}`;
+
+  await fetch(requestUrl, {
+    method: 'DELETE',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    },
+  });
+
+  return true;
+}

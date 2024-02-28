@@ -35,7 +35,10 @@ export default function Settings() {
         break;
       }
     }
-  }, [account, router]);
+
+    console.log(account.roles);
+    console.log(isAdmin);
+  }, [account, router, isAdmin]);
 
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>

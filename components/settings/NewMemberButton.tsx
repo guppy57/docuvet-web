@@ -100,33 +100,73 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   }, [form, form.formState.isSubmitSuccessful]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+    <div>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button variant="ghost" className="flex items-center justify-center">
             <Plus weight="bold" className="mr-2 h-4 w-4" />
             New member
           </Button>
         </DialogTrigger>
-        <DialogHeader>
-          <DialogTitle>Add new member</DialogTitle>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add new member</DialogTitle>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-2">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div>
+                        <div className="mb-2">
+                          <FormLabel htmlFor="firstName">
+                            First name <span className="text-red-500">*</span>
+                          </FormLabel>
+                        </div>
+                        <FormControl>
+                          <Input placeholder="Jane" {...field} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div>
+                        <div className="mb-2">
+                          <FormLabel htmlFor="firstName">
+                            Last name <span className="text-red-500">*</span>
+                          </FormLabel>
+                        </div>
+                        <FormControl>
+                          <Input placeholder="Doe" {...field} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <FormField
                 control={form.control}
-                name="firstName"
+                name="email"
                 render={({ field }) => (
                   <FormItem>
                     <div>
                       <div className="mb-2">
                         <FormLabel htmlFor="firstName">
-                          First name <span className="text-red-500">*</span>
+                          Email <span className="text-red-500">*</span>
                         </FormLabel>
                       </div>
                       <FormControl>
-                        <Input placeholder="Jane" {...field} />
+                        <Input placeholder="jane.doe@gmail.com" {...field} />
                       </FormControl>
                     </div>
                     <FormMessage />
@@ -135,123 +175,85 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
               />
               <FormField
                 control={form.control}
-                name="lastName"
+                name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <div>
-                      <div className="mb-2">
-                        <FormLabel htmlFor="firstName">
-                          Last name <span className="text-red-500">*</span>
-                        </FormLabel>
-                      </div>
+                    <FormLabel>
+                      What kind of user is this?
+                      <span className="text-red-500">*</span>
+                    </FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
                       <FormControl>
-                        <Input placeholder="Doe" {...field} />
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select role..." />
+                        </SelectTrigger>
                       </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <div>
-                    <div className="mb-2">
-                      <FormLabel htmlFor="firstName">
-                        Email <span className="text-red-500">*</span>
-                      </FormLabel>
-                    </div>
-                    <FormControl>
-                      <Input placeholder="jane.doe@gmail.com" {...field} />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    What kind of user is this?
-                    <span className="text-red-500">*</span>
-                  </FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select role..." />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="nonprovider">Nonprovider</SelectItem>
-                      <SelectItem value="provider">Provider</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>
-                    Adding a new Provider will add a new billable license.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="isAdmin"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                  <div className="space-y-1 leading-none">
-                    <FormLabel>Is this user also an Administrator?</FormLabel>
+                      <SelectContent>
+                        <SelectItem value="nonprovider">Nonprovider</SelectItem>
+                        <SelectItem value="provider">Provider</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormDescription>
-                      Admins will have full access to modify your Clinic
-                      settings.
+                      Adding a new Provider will add a new billable license.
                     </FormDescription>
-                  </div>
-                </FormItem>
-              )}
-            />
-            <DialogFooter>
-              <Button type="submit" className="w-full text-md">
-                {form.formState.isSubmitting ? (
-                  <div className="flex justify-center items-center space-x-3">
-                    <motion.span
-                      className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
-                      animate={{ rotate: 360 }}
-                      transition={{
-                        duration: 1,
-                        repeat: Infinity,
-                        ease: "linear",
-                      }}
-                      role="status"
-                    />
-                    <span>Creating</span>
-                  </div>
-                ) : (
-                  "Create user"
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </Button>
-              <DialogClose className="hidden" id="new_user_close_btn" asChild>
-                <Button type="button" variant="secondary">
-                  Close
+              />
+              <FormField
+                control={form.control}
+                name="isAdmin"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>Is this user also an Administrator?</FormLabel>
+                      <FormDescription>
+                        Admins will have full access to modify your Clinic
+                        settings.
+                      </FormDescription>
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="submit" className="w-full text-md">
+                  {form.formState.isSubmitting ? (
+                    <div className="flex justify-center items-center space-x-3">
+                      <motion.span
+                        className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
+                        animate={{ rotate: 360 }}
+                        transition={{
+                          duration: 1,
+                          repeat: Infinity,
+                          ease: "linear",
+                        }}
+                        role="status"
+                      />
+                      <span>Creating</span>
+                    </div>
+                  ) : (
+                    "Create user"
+                  )}
                 </Button>
-              </DialogClose>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+                <DialogClose className="hidden" id="new_user_close_btn" asChild>
+                  <Button type="button" variant="secondary">
+                    Close
+                  </Button>
+                </DialogClose>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

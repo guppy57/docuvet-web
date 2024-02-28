@@ -109,6 +109,7 @@ export default function AppointmentMap({
                 }}
                 appointmentPatients={appointment.appointment_patients}
                 customer={{
+                  id: appointment.customer.id,
                   firstName: appointment.customer.first_name,
                   lastName: appointment.customer.last_name,
                   avatar_bg_int: appointment.customer.avatar_bg_int,

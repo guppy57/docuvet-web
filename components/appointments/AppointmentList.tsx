@@ -83,7 +83,7 @@ export default function AppointmentList({
         event.target.scrollingElement;
 
       // if the user is at the bottom of the page and react-query is not fetching
-      if (!fetching && scrollHeight - scrollTop <= clientHeight + 100) {
+      if (!fetching && scrollHeight - scrollTop <= clientHeight - 500) {
         fetching = true;
         console.log("fetching next page");
         if (hasNextPage || true) await fetchNextPage();

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { cn } from "@/lib/utils";
+import { cn, isStartAfterEndTime } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Plus,
@@ -149,13 +149,26 @@ export default function NewAppointmentButton() {
     console.log(startTime);
     console.log(endTime);
 
+    // create a start_time with the date object and the time object we have
+    const new_start_time = new Date(data.start_date);
+    new_start_time.setHours(startTime.hour);
+    new_start_time.setMinutes(startTime.minute);
+
+    let new_end_time = undefined;
+
+    if (endTime) {
+      new_end_time = new Date(data.start_date);
+      new_end_time.setHours(endTime.hour);
+      new_end_time.setMinutes(endTime.minute);
+    }
+
     if (!startTime) {
       setError("Please select a start time for this appointment.");
       setShowError(true);
       return;
     }
 
-    if (!endTime && startTime > endTime) {
+    if (new_end_time && !isStartAfterEndTime(new_start_time, new_end_time)) {
       setError("The end time must be after the start time.");
       setShowError(true);
       return;
@@ -183,18 +196,7 @@ export default function NewAppointmentButton() {
       }
     );
 
-    // create a start_time with the date object and the time object we have
-    const new_start_time = new Date(data.start_date);
-    new_start_time.setHours(startTime.hour);
-    new_start_time.setMinutes(startTime.minute);
-
-    let new_end_time = undefined;
-
-    if (endTime) {
-      new_end_time = new Date(data.start_date);
-      new_end_time.setHours(endTime.hour);
-      new_end_time.setMinutes(endTime.minute);
-    }
+    console.log(startTime);
 
     const appointment = {
       key: cookies.kreative_id_key,
@@ -473,9 +475,7 @@ export default function NewAppointmentButton() {
                                 hidden
                               >
                                 <span className="flex items-center space-x-2">
-                                  <span className="text-neutrals-7">
-                                    visitng for
-                                  </span>
+                                  <span className="text-neutrals-7">for</span>
                                   <Select
                                     onValueChange={(value: string) => {
                                       // set selected appt type
