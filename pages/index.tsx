@@ -12,7 +12,7 @@ export default function Home() {
         </Button>
       </Link>
       <Link
-        href={`https://id.kreativeusa.com/signup?aidn=${process.env.NEXT_PUBLIC_AIDN}`}
+        href={`https://id.kreativeusa.com/signup?aidn=${process.env.NEXT_PUBLIC_AIDN}&testing=true`}
       >
         <Button variant="outline" size="sm">
           Sign up
