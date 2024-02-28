@@ -22,6 +22,8 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import getDay from "@/lib/getDay";
 import getMonth from "@/lib/getMonth";
+import EditAppointmentButton from "@/components/appointments/EditAppointmentButton";
+import DeleteAppointmentButton from "@/components/appointments/DeleteAppointmentButton";
 
 interface ApptCardProps {
   appt: {
@@ -33,6 +35,7 @@ interface ApptCardProps {
   };
   appointmentPatients: any[];
   customer: {
+    id: number;
     firstName: string;
     lastName: string;
     avatar_bg_int: number;
@@ -55,6 +58,43 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
 
   // customer initials for avatar fallback
   const customerInitials = `${props.customer.firstName[0]}${props.customer.lastName[0]}`;
+
+  const selectedPatients: number[] = [];
+  const selectedTypes: any = {};
+
+  props.appointmentPatients.forEach((appointment_patient: any) => {
+    const patient_id = appointment_patient.patient.id;
+    const type_id = appointment_patient.appointment_type.id;
+    selectedPatients.push(patient_id);
+    selectedTypes[patient_id] = type_id.toString();
+  });
+
+  // end time information
+
+  // create edit appointment button props
+  const editApptButtonProps = {
+    start_date: new Date(
+      new Date(Date.parse(props.appt.isoStartTime)).toDateString()
+    ),
+    start_time: {
+      hour: new Date(Date.parse(props.appt.isoStartTime)).getHours(),
+      minute: new Date(Date.parse(props.appt.isoStartTime)).getMinutes(),
+      second: 0,
+      millisecond: 0,
+    },
+    end_time: props.appt.isoEndTime
+      ? {
+          hour: new Date(Date.parse(props.appt.isoEndTime)).getHours(),
+          minute: new Date(Date.parse(props.appt.isoEndTime)).getMinutes(),
+          second: 0,
+          millisecond: 0,
+        }
+      : undefined,
+    customer_id: props.customer.id,
+    selected_patient_ids: selectedPatients,
+    selected_types: selectedTypes,
+    appointment_id: props.appt.id,
+  };
 
   return (
     <Sheet>
@@ -172,7 +212,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   key={index}
                   className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3"
                 >
-                  <Avatar className="w-7 h-7 text-sm">
+                  <Avatar className="w-12 h-12 text-sm">
                     <AvatarImage
                       src={`/patients/${appointmentPatient.patient.species.name.toLowerCase()}/${appointmentPatient.patient.species.name.toLowerCase()}_${appointmentPatient.patient.icon_int.toString()}.svg`}
                       alt={`${appointmentPatient.patient.name} avatar photo`}
@@ -181,30 +221,29 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                       {appointmentPatient.patient.name}
                     </AvatarFallback>
                   </Avatar>
-                  <p className="text-lg tracking-tight font-medium text-neutrals-13">
-                    {appointmentPatient.patient.name}
-                  </p>
+                  <div>
+                    <p className="text-lg tracking-tight font-medium text-neutrals-13">
+                      {appointmentPatient.patient.name}
+                    </p>
+                    <p className="text-md">
+                      <span className="font-regular text-neutrals-7">
+                        visiting for{" "}
+                      </span>
+                      <span className="font-bold text-neutrals-13">
+                        {appointmentPatient.appointment_type.title}
+                      </span>
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
           <div className="border-t border-neutrals-5 pb-3" />
           {props.appt.status === "Not started" && (
-            <Link href={`/dash/appointments/${props.appt.id}`}>
-              <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
-                <div className="flex justify-start items-center space-x-2.5">
-                  <div className="p-2 rounded-lg bg-seafoam-50">
-                    <PencilSimpleLine
-                      weight="bold"
-                      className="w-6 h-6 text-brand-forrest"
-                    />
-                  </div>
-                  <p className="font-medium text-neutrals-13">
-                    Edit this appointment
-                  </p>
-                </div>
-              </div>
-            </Link>
+            <div className="space-y-3">
+              <EditAppointmentButton {...editApptButtonProps} />
+              <DeleteAppointmentButton appointment_id={props.appt.id} />
+            </div>
           )}
           {(props.appt.status === "In progress" ||
             props.appt.status === "Generating") && (
@@ -226,7 +265,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           )}
           {props.appt.status === "Completed" && (
             <div>
-              {/* <Link href={`/dash/appointments/${props.appt.id}?tab=transcript`}>
+              <Link href={`/dash/appointments/${props.appt.id}?tab=transcript`}>
                 <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
                   <div className="flex justify-start items-center space-x-2.5">
                     <div className="p-2 rounded-lg bg-seafoam-50">
@@ -240,7 +279,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                     </p>
                   </div>
                 </div>
-              </Link> */}
+              </Link>
               <Link href={`/dash/appointments/${props.appt.id}?tab=record`}>
                 <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
                   <div className="flex justify-start items-center space-x-2.5">
@@ -256,7 +295,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   </div>
                 </div>
               </Link>
-              {/* <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
+              <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
                 <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
                   <div className="flex justify-start items-center space-x-2.5">
                     <div className="p-2 rounded-lg bg-seafoam-50">
@@ -270,7 +309,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                     </p>
                   </div>
                 </div>
-              </Link> */}
+              </Link>
             </div>
           )}
         </SheetHeader>
