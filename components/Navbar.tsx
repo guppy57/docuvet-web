@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { clinicStore } from "@/stores/clinic";
 import { useRouter } from "next/router";
 import {
   Popover,
@@ -30,6 +31,8 @@ import {
 import useLogout from "@/hooks/useLogout";
 import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
+import { useQuery } from "@tanstack/react-query";
+import { useCookies } from "react-cookie";
 
 interface NavbarProps {
   activeLink: string;
@@ -39,8 +42,35 @@ interface NavbarProps {
 export default function Navbar(props: NavbarProps): JSX.Element {
   const [open, setOpen] = React.useState(false);
   const [account] = useAtom(accountStore);
-  const router = useRouter();
+  const [clinic, setClinic] = useAtom(clinicStore);
+  const [cookies] = useCookies(["kreative_id_key"]);
   const { performLogout } = useLogout();
+
+  useQuery({
+    queryKey: ["clinic"],
+    queryFn: async () => {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/me`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "Kreative-Id-Key": cookies.kreative_id_key,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      setClinic({
+        id: data.clinic.id,
+        name: data.clinic.name,
+      });
+
+      return data;
+    },
+  });
 
   const handleLogout = (e: any) => {
     // prevents default button click behavior
@@ -204,7 +234,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     className="rounded-full w-6 h-auto"
                   />
                 </PopoverTrigger>
-                <PopoverContent className="max-w-60 mt-1">
+                <PopoverContent className="max-w-64 mt-1">
                   <div>
                     <div className="flex space-x-2 align-top items-start border-b-2 border-neutrals-4 pb-2">
                       <Image
@@ -214,13 +244,13 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         height={32}
                         className="rounded-full w-5 h-5"
                       />
-                      <p className="text-sm text-neutrals-13 font-bold">
-                        {account.prefix === "Dr." ? "Dr. " : ""}
-                        {account.firstName + " " + account.lastName}
-                      </p>
-                      {/* <p className="text-sm text-neutrals-9">
-                          Dream Veterinary Clinic
-                        </p> */}
+                      <div>
+                        <p className="text-sm text-neutrals-13 font-bold">
+                          {account.prefix === "Dr." ? "Dr. " : ""}
+                          {account.firstName + " " + account.lastName}
+                        </p>
+                        <p className="text-sm text-neutrals-9">{clinic.name}</p>
+                      </div>
                     </div>
                     <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
                       <Link
