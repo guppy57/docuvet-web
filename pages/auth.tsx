@@ -38,11 +38,14 @@ export default function AuthPage() {
     });
 
     if (cookies.kreative_id_key) {
-      console.log("key cookie added");
       fetchUser().then((data) => {
-        console.log(data.veterinarian)
+        // if the user has not been added to a clinic in the users table
+        // we then know they need to onboard
         if (data.veterinarian === null) {
           router.push("/onboarding/clinic");
+
+          // TODO: if the user has the title of "Member"
+          // TODO: then redirect them to the new member onboarding flow
         } else {
           router.push("/dash");
         }
