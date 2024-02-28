@@ -75,6 +75,9 @@ const formSchema = z.object({
   role: z.enum(["provider", "nonprovider"], {
     required_error: "Please select your role at your clinic",
   }),
+  prefix: z.enum(["Dr.", "Mr.", "Ms.", "Mrs.", "Miss", "Rev.", "Sir"], {
+    required_error: "Please select a prefix",
+  }),
 });
 
 export default function OnboardingIndex() {
@@ -140,7 +143,49 @@ export default function OnboardingIndex() {
                 your experience. Providers are users that record appointment
                 audio and need to generate medical records.
               </p>
-              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="col-span-1 flex items-center">
+                  <p className="font-medium text-brand-forrest">
+                    Tell us how we should address you{" "}
+                  </p>
+                  <ArrowRight
+                    weight="bold"
+                    className="text-brand-forrest w-4 h-4 ml-2"
+                  />
+                </div>
+                <div className="col-span-1 flex items-center space-x-2">
+                  <FormField
+                    control={form.control}
+                    name="prefix"
+                    render={({ field }) => (
+                      <FormItem>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Prefix..." />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Dr.">Dr.</SelectItem>
+                            <SelectItem value="Mr.">Mr.</SelectItem>
+                            <SelectItem value="Ms.">Ms.</SelectItem>
+                            <SelectItem value="Mrs.">Mrs.</SelectItem>
+                            <SelectItem value="Miss">Miss</SelectItem>
+                            <SelectItem value="Rev.">Rev</SelectItem>
+                            <SelectItem value="Sir">Sir</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <p className="font-medium tracking-tight text-xl">
+                    {account.firstName + " " + account.lastName}
+                  </p>
+                </div>
                 <div className="col-span-1">
                   <FormField
                     control={form.control}

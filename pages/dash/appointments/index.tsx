@@ -8,20 +8,30 @@ import NewAppointmentButton from "@/components/appointments/NewAppointmentButton
 import AppointmentList from "@/components/appointments/AppointmentList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-function WelcomeMessage({ firstName }: { firstName: string }): JSX.Element {
+function WelcomeMessage({
+  firstName,
+  lastName,
+  prefix,
+}: {
+  firstName: string;
+  lastName: string;
+  prefix: string;
+}): JSX.Element {
   const date = new Date();
   const hour = date.getHours();
 
   let message = "";
 
+  const name = prefix === "Dr." ? `Dr. ${lastName}` : firstName;
+
   if (0 < hour && hour < 12) {
-    message = `Good morning, ${firstName} 👋⛅`;
+    message = `Good morning, ${name} 👋⛅`;
   } else if (12 <= hour && hour < 18) {
-    message = `Good afternoon, ${firstName} 👋☀️`;
+    message = `Good afternoon, ${name} 👋☀️`;
   } else if (18 <= hour && hour < 21) {
-    message = `Good evening, ${firstName} 👋🌙`;
+    message = `Good evening, ${name} 👋🌙`;
   } else {
-    message = `Welcome, ${firstName} 👋`;
+    message = `Welcome, ${name} 👋`;
   }
 
   return <p className="text-xl font-medium">{message}</p>;
@@ -36,7 +46,11 @@ export default function Appointments() {
       <div className="pb-24">
         <Container>
           <PageHeader>
-            <WelcomeMessage firstName={account.firstName} />
+            <WelcomeMessage
+              prefix={account.prefix}
+              firstName={account.firstName}
+              lastName={account.lastName}
+            />
             <h1 className="text-3xl font-bold pt-3 tracking-tight">
               Your appointments for the day
             </h1>

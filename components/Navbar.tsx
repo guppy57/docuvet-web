@@ -206,7 +206,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 </PopoverTrigger>
                 <PopoverContent className="max-w-60 mt-1">
                   <div>
-                    <div className="flex space-x-2 align-top items-center border-b-2 border-neutrals-4 pb-2">
+                    <div className="flex space-x-2 align-top items-start border-b-2 border-neutrals-4 pb-2">
                       <Image
                         src={account?.profilePicture}
                         alt="Profile Picture"
@@ -214,7 +214,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         height={32}
                         className="rounded-full w-5 h-5"
                       />
-                      <p className="text-md text-neutrals-13 font-medium">
+                      <p className="text-sm text-neutrals-13 font-bold">
+                        {account.prefix === "Dr." ? "Dr. " : ""}
                         {account.firstName + " " + account.lastName}
                       </p>
                       {/* <p className="text-sm text-neutrals-9">

@@ -6,6 +6,7 @@ interface IAccount {
   updatedAt: Date;
   username: string;
   email: string;
+  prefix: string;
   firstName: string;
   lastName: string;
   phoneCountryCode: string;

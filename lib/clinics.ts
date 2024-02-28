@@ -29,6 +29,7 @@ interface CreateClinicProps {
   country: string;
   title: string;
   role: string;
+  prefix: string;
 }
 
 export async function getClinic(props: GetClinicProps) {
@@ -99,6 +100,20 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
     }),
   });
 
+  const kreativeIdResponse = await fetch(`https://id-api.kreativeusa.com/v1/accounts/prefix`, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "KREATIVE_ID_KEY": props.key!,
+      "KREATIVE_AIDN": process.env.NEXT_PUBLIC_AIDN!,
+    },
+    body: JSON.stringify({
+      prefix: props.prefix,
+    }),
+  });
+
   const data = await response.json();
-  return data;
+  const kreativeIdData = await kreativeIdResponse.json();
+  return { data, kreativeIdData };
 }
