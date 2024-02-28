@@ -31,6 +31,13 @@ export default function Authenticate({ children, permissions }) {
       if (cookies.kreative_id_key === undefined) {
         // takes the user to the sign in page since there is no key
         console.log("no cookie found for key");
+
+        if (process.env.NEXT_PUBLIC_ENV === "development") {
+          // if the environment is development, we will just redirect the user to the signin page
+          window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&testing=true`;
+          return;
+        }
+
         window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}`;
       } else {
         // gets the key from cookie and parses it as a string for the POST request
@@ -127,5 +134,5 @@ export default function Authenticate({ children, permissions }) {
     authenticate();
   }, []); // TODO: fix this at some point
 
-  return <div>{ authenticated && <div>{ children } </div>}</div >;
+  return <div>{authenticated && <div>{children} </div>}</div>;
 }
