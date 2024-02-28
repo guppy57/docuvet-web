@@ -211,6 +211,7 @@ export default function NewAppointmentButton() {
     const response = await createAppointment(appointment);
 
     if (response) {
+      form.reset();
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       setOpen(false);
       toast({
