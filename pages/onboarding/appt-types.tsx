@@ -40,7 +40,7 @@ export default function ApptTypesOnboarding() {
           <div className="py-6">
             <AppointmentTypesManager isAdmin={true} />
           </div>
-          <div className="flex justify-end pt-6">
+          <div className="flex justify-end pt-6 pb-24">
             <Button
               onClick={() => router.push("/onboarding/team")}
               className="flex items-center space-x-2"
