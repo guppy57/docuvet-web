@@ -1,3 +1,4 @@
+import { useRouter } from "next/router";
 import Navbar from "@/components/onboarding/Navbar";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
@@ -5,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 
 export default function WelcomeScreen() {
+  const router = useRouter();
+
   return (
     <div>
       <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
@@ -45,6 +48,7 @@ export default function WelcomeScreen() {
               <Button
                 size="lg"
                 className="w-full mt-6 flex items-center text-md"
+                onClick={() => router.push('/dash/appointments')}
               >
                 Start your journey
                 <ArrowRight size={20} weight="bold" className="ml-2 -mb-1" />
