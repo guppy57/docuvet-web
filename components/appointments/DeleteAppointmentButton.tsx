@@ -3,47 +3,38 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogTrigger,
   DialogClose,
   DialogFooter,
-  DialogOverlay,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { TrashSimple } from "@phosphor-icons/react/dist/ssr";
+import { deleteAppointment } from "@/lib/appointments";
+import { useCookies } from "react-cookie";
 
 interface DeleteAppointmentButtonProps {
   appointment_id: number;
+  parentCallback: (arg: boolean) => void;
+  children: React.ReactNode;
 }
 
 export default function DeleteAppointmentButton(
   props: DeleteAppointmentButtonProps
 ): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
+  const [cookies] = useCookies(["kreative_id_key"]);
 
-  function handleDelete() {
-    // delete the appointment
-    // close the dialog
+  async function handleDelete() {
+    await deleteAppointment({
+      key: cookies.kreative_id_key,
+      appointment_id: props.appointment_id,
+    });
     setIsOpen(false);
+    props.parentCallback(true);
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer">
-          <div className="flex justify-start items-center space-x-2.5">
-            <div className="p-2 rounded-lg bg-seafoam-50">
-              <TrashSimple
-                weight="bold"
-                className="w-6 h-6 text-brand-forrest"
-              />
-            </div>
-            <p className="font-medium text-neutrals-13">
-              Delete this appointment
-            </p>
-          </div>
-        </div>
-      </DialogTrigger>
+      <DialogTrigger asChild>{props.children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <p className="font-bold tracking-tight text-2xl">Are you sure?</p>

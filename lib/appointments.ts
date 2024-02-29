@@ -207,14 +207,20 @@ export async function editAppointment(props: EditAppointmentProps): Promise<any>
   return true;
 }
 
-export async function deleteAppointment(appointment_id: number) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${appointment_id}`;
+interface DeleteAppointmentProps {
+  key: string;
+  appointment_id: number;
+}
+
+export async function deleteAppointment(props: DeleteAppointmentProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointments/${props.appointment_id}`;
 
   await fetch(requestUrl, {
     method: 'DELETE',
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
     },
   });
 
