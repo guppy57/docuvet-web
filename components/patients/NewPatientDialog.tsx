@@ -35,7 +35,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import PatientAvatar from "@/components/patients/PatientAvatar";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -52,6 +51,7 @@ import { cn } from "@/lib/utils";
 import { CaretUpDown, Check, Plus } from "@phosphor-icons/react/dist/ssr";
 import NewCustomerDialog from "../customers/NewCustomerDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
+import PatientAvatar from "@/components/patients/PatientAvatar";
 
 interface NewPatientDialogProps {
   children: React.ReactNode;
@@ -138,13 +138,6 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
       customer_id: props.customerId || undefined,
     },
   });
-
-  // useEffect(() => {
-  //   if (props.customerId) {
-  //     form.setValue("customer_id", props.customerId);
-  //     setCustomer(props.customerId);
-  //   }
-  // }, [form, props.customerId]);
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
     console.log("Submitting...");
@@ -344,7 +337,13 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
                               key={species.id}
                               value={species.id.toString()}
                             >
-                              {species.name}
+                              <div className="flex items-center space-x-2">
+                                <PatientAvatar
+                                  speciesName={species.name}
+                                  className="w-6 h-6 mr-2"
+                                />
+                                {species.name}
+                              </div>
                             </SelectItem>
                           );
                         })}

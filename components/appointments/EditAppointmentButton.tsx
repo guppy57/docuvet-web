@@ -66,7 +66,7 @@ import { editAppointment } from "@/lib/appointments";
 import NewCustomerDialog from "@/components/customers/NewCustomerDialog";
 import NewPatientDialog from "@/components/patients/NewPatientDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
-
+import PatientAvatar from "../patients/PatientAvatar";
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -135,6 +135,8 @@ export default function EditAppointmentButton(
         cleaned.push({
           value: patient.id,
           label: patient.name,
+          icon: patient.icon_int,
+          species: patient.species.name,
         });
       }
     });
@@ -543,6 +545,10 @@ export default function EditAppointmentButton(
                             htmlFor={patient.value.toString()}
                             className="flex items-center space-x-2 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                           >
+                            <PatientAvatar
+                              speciesName={patient.species}
+                              iconInt={patient.icon}
+                            />
                             <span className="font-medium text-md">
                               {patient.label}
                             </span>
@@ -551,9 +557,7 @@ export default function EditAppointmentButton(
                               hidden={!selectedPatients.includes(patient.value)}
                             >
                               <span className="flex items-center space-x-2">
-                                <span className="text-neutrals-7">
-                                  visitng for
-                                </span>
+                                <span className="text-neutrals-7">for</span>
                                 <Select
                                   defaultValue={selectTypes[patient.value]}
                                   onValueChange={(value: string) => {
@@ -564,7 +568,7 @@ export default function EditAppointmentButton(
                                     // ensure the select component displays the appt type title
                                   }}
                                 >
-                                  <SelectTrigger className="w-[300px]">
+                                  <SelectTrigger>
                                     <SelectValue placeholder="Select appt type.." />
                                   </SelectTrigger>
                                   <SelectContent>

@@ -9,15 +9,21 @@ interface PatientAvatarProps {
 }
 
 export default function PatientAvatar(props: PatientAvatarProps) {
-  const icon = props.iconInt || 1;
+  let icon = props.iconInt || 1;
+  let speciesName = props.speciesName;
+
+  if (props.speciesName === "Porcine") {
+    speciesName = "Swine";
+    icon = 3;
+  }
 
   return (
     <Avatar key={props.key} className={cn("w-6 h-6 text-sm", props.className)}>
       <AvatarImage
-        src={`/patients/${props.speciesName.toLowerCase()}/${props.speciesName.toLowerCase()}_${icon.toString()}.svg`}
-        alt={`${props.speciesName} avatar photo`}
+        src={`/patients/${speciesName.toLowerCase()}/${speciesName.toLowerCase()}_${icon.toString()}.svg`}
+        alt={`${speciesName} avatar photo`}
       />
-      <AvatarFallback>{props.speciesName.slice(0, 1)}</AvatarFallback>
+      <AvatarFallback>{speciesName.slice(0, 1)}</AvatarFallback>
     </Avatar>
   );
 }

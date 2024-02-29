@@ -119,6 +119,8 @@ export default function NewAppointmentButton() {
         cleaned.push({
           value: patient.id,
           label: patient.name,
+          icon: patient.icon_int,
+          species: patient.species.name,
         });
       }
     });
@@ -518,6 +520,10 @@ export default function NewAppointmentButton() {
                               htmlFor={patient.value.toString()}
                               className="flex items-center space-x-2 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                             >
+                              <PatientAvatar
+                                speciesName={patient.species}
+                                iconInt={patient.icon}
+                              />
                               <span className="font-medium text-md">
                                 {patient.label}
                               </span>
@@ -536,7 +542,7 @@ export default function NewAppointmentButton() {
                                       // ensure the select component displays the appt type title
                                     }}
                                   >
-                                    <SelectTrigger className="w-[300px]">
+                                    <SelectTrigger>
                                       <SelectValue placeholder="Select appt type.." />
                                     </SelectTrigger>
                                     <SelectContent>
