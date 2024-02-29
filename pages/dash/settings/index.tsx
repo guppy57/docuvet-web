@@ -41,7 +41,7 @@ export default function Settings() {
   }, [account, router, isAdmin]);
 
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
+    <Authenticate permissions={["DOCUVET_BASE"]}>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
         <h1 className="pt-10 text-3xl font-bold tracking-tight">Settings</h1>
