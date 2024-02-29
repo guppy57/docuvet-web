@@ -6,6 +6,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogClose,
+  DialogFooter
 } from "@/components/ui/dialog2";
 import {
   Form,
@@ -29,7 +30,6 @@ import { createAppointmentType } from "@/lib/appointment_types";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
-import { DialogFooter } from "../ui/dialog";
 import { getFields } from "@/lib/fields";
 
 interface NewTypeButtonProps {
