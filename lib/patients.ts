@@ -13,3 +13,31 @@ export async function getPatients({ key }: { key: string }) {
   const data = await response.json();
   return data;
 }
+
+interface createNewPatientProps {
+  name: string;
+  species_id: number;
+  customer_id: number;
+  key: string;
+}
+
+export async function createPatient(props: createNewPatientProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/patients`;
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({ 
+      name: props.name, 
+      species_id: props.species_id,
+      customer_id: props.customer_id 
+    }),
+  });
+
+  const data = await response.json();
+  return data;
+}

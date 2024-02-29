@@ -13,7 +13,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -54,7 +53,6 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
       });
     },
     onSuccess: (data: any) => {
-      console.log(data)
       queryClient.invalidateQueries({ queryKey: ["customers"] }).then(() => {
         props.parentCallback(data.customer.id);
         toast({
@@ -79,7 +77,6 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
   });
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
-    console.log("Submitting...");
     await mutateAsync(values);
   }
 
@@ -167,11 +164,6 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
               "Create new customer"
             )}
           </Button>
-          <DialogClose className="hidden" id="new_user_close_btn" asChild>
-            <Button type="button" variant="secondary">
-              Close
-            </Button>
-          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

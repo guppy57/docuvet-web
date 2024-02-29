@@ -64,6 +64,8 @@ import { getPatients } from "@/lib/patients";
 import { getAppointmentTypes } from "@/lib/appointment_types";
 import { editAppointment } from "@/lib/appointments";
 import NewCustomerDialog from "@/components/customers/NewCustomerDialog";
+import NewPatientDialog from "@/components/patients/NewPatientDialog";
+import CustomerAvatar from "@/components/customers/CustomerAvatar";
 
 
 const FormSchema = z.object({
@@ -145,6 +147,7 @@ export default function EditAppointmentButton(
       value: customer.id,
       name: `${customer.first_name} ${customer.last_name}`,
       email: customer.email,
+      icon: customer.avatar_bg_int,
     }));
   }, [data]);
 
@@ -366,6 +369,15 @@ export default function EditAppointmentButton(
                               >
                                 {field.value ? (
                                   <span className="flex items-center space-x-2">
+                                    <CustomerAvatar
+                                      iconInt={
+                                        cleanedCustomers.find(
+                                          (customer: any) =>
+                                            customer.value === field.value
+                                        )?.icon
+                                      }
+                                      className="w-6 h-6"
+                                    />
                                     <span className="font-medium">
                                       {
                                         cleanedCustomers.find(
@@ -438,6 +450,10 @@ export default function EditAppointmentButton(
                                         )}
                                       />
                                       <span className="flex items-center space-x-2">
+                                        <CustomerAvatar
+                                          iconInt={customer.icon}
+                                          className="w-5 h-5"
+                                        />
                                         <span className="font-medium">
                                           {customer.name}
                                         </span>
@@ -461,9 +477,19 @@ export default function EditAppointmentButton(
 
               {_customer && patients.isSuccess && (
                 <div>
-                  <p className="font-medium text-brand-forrest mb-5">
-                    Select the patients for this appointment
-                  </p>
+                  <div className="flex items-center justify-between mb-5">
+                    <p className="font-medium text-brand-forrest">
+                      Patients for this appointment
+                    </p>
+                    <NewPatientDialog key={_customer} customerId={_customer}>
+                      <Button type="button" variant={"ghost"} size="icon">
+                        <Plus
+                          weight="bold"
+                          className="w-4 h-4 text-brand-forrest"
+                        />
+                      </Button>
+                    </NewPatientDialog>
+                  </div>
                   <div className="space-y-6">
                     {filteredPatients.map((patient: any) => {
                       return (
