@@ -98,7 +98,7 @@ export default function EditAppointmentButton(
   const [cookies] = useCookies(["kreative_id_key"]);
   const [popOpen, setPopOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [_customer, setCustomer] = useState<number>(props.customer_id);
+  const [_customer, setCustomer] = useState<number | null>(props.customer_id);
   const [selectedPatients, setSelectedPatients] = useState<number[]>(
     props.selected_patient_ids
   );
@@ -244,7 +244,7 @@ export default function EditAppointmentButton(
 
     if (response) {
       form.reset();
-      setCustomer(undefined);
+      setCustomer(null);
       setSelectedPatients([]);
       setSelectTypes({});
       queryClient.invalidateQueries({ queryKey: ["appointments"] });

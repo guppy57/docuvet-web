@@ -71,15 +71,21 @@ export default function BillingContent(props: BillingContentProps) {
             manage our customer&apos;s billing information and subscriptions.
             You can manage that information on Stripe.
           </p>
-          <Button
-            variant="default"
-            className="flex items-center justify-center"
-            onClick={handleGoToStripe}
-            disabled={!props.isAdmin}
-          >
-            Go to Stripe
-            <ArrowLineUpRight weight="bold" className="ml-2 -mb-0.5 h-4 w-4" />
-          </Button>
+          <div className="flex justify-start">
+            <Button
+              variant="default"
+              className="flex items-center justify-center"
+              onClick={handleGoToStripe}
+              disabled={!props.isAdmin}
+              animated
+            >
+              Go to Stripe
+              <ArrowLineUpRight
+                weight="bold"
+                className="ml-2 -mb-0.5 h-4 w-4"
+              />
+            </Button>
+          </div>
         </div>
       </div>
     </div>

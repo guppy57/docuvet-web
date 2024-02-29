@@ -44,6 +44,7 @@ export default function ApptTypesOnboarding() {
             <Button
               onClick={() => router.push("/onboarding/team")}
               className="flex items-center space-x-2"
+              animated
             >
               Continue
               <ArrowRight weight="bold" className="w-4 h-4 ml-2" />

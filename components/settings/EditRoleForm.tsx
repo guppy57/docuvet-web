@@ -159,11 +159,11 @@ export default function EditRoleForm(props: EditRoleFormProps) {
         </div>
         <DialogFooter>
           <DialogClose id="edit_roles_close_btn" asChild>
-            <Button type="button" variant="secondary">
+            <Button type="button" variant="secondary" animated>
               Close
             </Button>
           </DialogClose>
-          <Button disabled={!roleForm.formState.isDirty} type="submit">
+          <Button disabled={!roleForm.formState.isDirty} type="submit" animated>
             {roleForm.formState.isSubmitting ? (
               <div className="flex justify-center items-center space-x-3">
                 <motion.span

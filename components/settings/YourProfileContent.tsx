@@ -23,6 +23,7 @@ import { getUser, updateTitle } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
+import { motion } from "framer-motion";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -116,7 +117,11 @@ export default function YourProfileContent() {
                   </FormItem>
                 )}
               />
-              <Button type="submit">Update title</Button>
+              <div className="flex justify-start">
+                <Button type="submit" animated>
+                  Update title
+                </Button>
+              </div>
             </form>
           </Form>
         </div>
@@ -131,16 +136,19 @@ export default function YourProfileContent() {
             You can update your name, email, password, and avatar on your
             account with MyKreative.
           </p>
-          <Button
-            className="flex items-center space-x-2"
-            onClick={(e: any) => {
-              e.preventDefault();
-              router.push("https://my.kreativeusa.com/account");
-            }}
-          >
-            <span>Go to MyKreative</span>
-            <ArrowLineUpRight weight="bold" className="w-4 h-4" />
-          </Button>
+          <div className="flex justify-start">
+            <Button
+              className="flex items-center space-x-2"
+              onClick={(e: any) => {
+                e.preventDefault();
+                router.push("https://my.kreativeusa.com/account");
+              }}
+              animated
+            >
+              <span>Go to MyKreative</span>
+              <ArrowLineUpRight weight="bold" className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
         <div className="col-span-1 flex justify-end pt-3">
           <svg

@@ -14,7 +14,7 @@ export default function WelcomeScreen() {
         <Navbar gradientStyle="3" />
         <Container>
           <main className={`flex min-h-[80vh] items-center justify-center`}>
-            <div className="bg-white/80 rounded-3xl w-full p-12">
+            <div className="bg-white/80 rounded-2xl w-full p-12 shadow-lg">
               <div className="mb-4">
                 <span className="text-brand-forrest px-4 py-[6px] rounded-full border border-brand-forrest">
                   You&apos;re all set!
@@ -32,7 +32,7 @@ export default function WelcomeScreen() {
                 see how you use our platform to dramatically cut time spent on
                 medical records and get home on time.
               </p>
-              <p className="text-md text-black font-medium">
+              <p className="text-md text-black font-medium mb-6">
                 We built Kreative DocuVet for YOU, and we would love to hear
                 from you. If you have any questions, product feedback, or just
                 want to talk, you can reach our team through Intercome in the
@@ -47,8 +47,10 @@ export default function WelcomeScreen() {
               {/* VIDEO WILL GO HERE */}
               <Button
                 size="lg"
-                className="w-full mt-6 flex items-center text-md"
-                onClick={() => router.push('/dash/appointments')}
+                className="w-full flex items-center text-md"
+                onClick={() => router.push("/dash/appointments")}
+                animated
+                fullWidth
               >
                 Start your journey
                 <ArrowRight size={20} weight="bold" className="ml-2 -mb-1" />

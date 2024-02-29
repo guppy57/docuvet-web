@@ -145,7 +145,7 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
           </form>
         </Form>
         <DialogFooter>
-          <Button type="submit" className="w-full" onClick={form.handleSubmit(onSubmit)}>
+          <Button type="submit" className="w-full" onClick={form.handleSubmit(onSubmit)} animated fullWidth>
             {form.formState.isSubmitting ? (
               <div className="flex justify-center items-center space-x-3">
                 <motion.span

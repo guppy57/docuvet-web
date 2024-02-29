@@ -46,7 +46,10 @@ function PriceDetails(props: PriceDetailsProps) {
   const handleButtonClick = async () => {
     setSpinner(true);
     console.log("activating free trial");
-    await createSubscription({ key: cookies.kreative_id_key, frequency: props.frequency });
+    await createSubscription({
+      key: cookies.kreative_id_key,
+      frequency: props.frequency,
+    });
     setSpinner(false);
     router.push("/onboarding/welcome");
   };
@@ -93,7 +96,13 @@ function PriceDetails(props: PriceDetailsProps) {
         <CheckItem text="Unlimited appointments" />
       </div>
       <div className="mt-8">
-        <Button size="lg" className="w-full" onClick={handleButtonClick}>
+        <Button
+          size="lg"
+          className="w-full"
+          onClick={handleButtonClick}
+          animated
+          fullWidth
+        >
           {spinner ? (
             <div className="flex justify-center items-center space-x-3">
               <motion.span

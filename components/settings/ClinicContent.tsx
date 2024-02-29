@@ -203,9 +203,11 @@ export default function ClinicContent(props: ClinicContentProps) {
                   </FormItem>
                 )}
               />
-              <Button disabled={!props.isAdmin} type="submit">
-                Update name
-              </Button>
+              <div className="flex justify-start">
+                <Button disabled={!props.isAdmin} type="submit" animated>
+                  Update name
+                </Button>
+              </div>
             </form>
           </Form>
         </div>
@@ -358,9 +360,11 @@ export default function ClinicContent(props: ClinicContentProps) {
                   </div>
                 </div>
               </div>
-              <Button disabled={!props.isAdmin} type="submit">
-                Update address
-              </Button>
+              <div className="flex justify-start">
+                <Button disabled={!props.isAdmin} type="submit" animated>
+                  Update address
+                </Button>
+              </div>
             </form>
           </Form>
         </div>

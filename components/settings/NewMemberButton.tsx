@@ -103,7 +103,11 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
     <div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="ghost" className="flex items-center justify-center">
+          <Button
+            variant="ghost"
+            className="flex items-center justify-center"
+            animated
+          >
             <Plus weight="bold" className="mr-2 h-4 w-4" />
             New member
           </Button>
@@ -225,7 +229,12 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
                 )}
               />
               <DialogFooter>
-                <Button type="submit" className="w-full text-md">
+                <Button
+                  type="submit"
+                  className="w-full text-md"
+                  animated
+                  fullWidth
+                >
                   {form.formState.isSubmitting ? (
                     <div className="flex justify-center items-center space-x-3">
                       <motion.span

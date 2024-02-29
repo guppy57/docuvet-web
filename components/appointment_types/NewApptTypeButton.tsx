@@ -6,7 +6,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogClose,
-  DialogFooter
+  DialogFooter,
 } from "@/components/ui/dialog2";
 import {
   Form,
@@ -46,7 +46,7 @@ const FormSchema = z.object({
   }),
 });
 
-export default function NewMemberButton(props: NewTypeButtonProps) {
+export default function NewApptTypeButton(props: NewTypeButtonProps) {
   const [open, setOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
@@ -132,7 +132,7 @@ export default function NewMemberButton(props: NewTypeButtonProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={"ghost"} size={"icon"}>
+        <Button variant={"ghost"} size={"icon"} animated>
           <Plus className="w-4 h-4 text-neutrals-8" />
         </Button>
       </DialogTrigger>

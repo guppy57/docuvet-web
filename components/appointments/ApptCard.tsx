@@ -30,6 +30,7 @@ import getMonth from "@/lib/getMonth";
 import EditAppointmentButton from "@/components/appointments/EditAppointmentButton";
 import DeleteAppointmentButton from "@/components/appointments/DeleteAppointmentButton";
 import { useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 
 interface ApptCardProps {
   appt: {
@@ -252,7 +253,14 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           {props.appt.status === "Not started" && (
             <div className="space-y-3">
               <EditAppointmentButton {...editApptButtonProps}>
-                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer">
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                >
                   <div className="flex justify-start items-center space-x-2.5">
                     <div className="p-2 rounded-lg bg-seafoam-50">
                       <PencilSimpleLine
@@ -264,13 +272,20 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                       Edit this appointment
                     </p>
                   </div>
-                </div>
+                </motion.div>
               </EditAppointmentButton>
               <DeleteAppointmentButton
                 appointment_id={props.appt.id}
                 parentCallback={deleteCallback}
               >
-                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer">
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                >
                   <div className="flex justify-start items-center space-x-2.5">
                     <div className="p-2 rounded-lg bg-seafoam-50">
                       <TrashSimple
@@ -282,7 +297,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                       Delete this appointment
                     </p>
                   </div>
-                </div>
+                </motion.div>
               </DeleteAppointmentButton>
             </div>
           )}

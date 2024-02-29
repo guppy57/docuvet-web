@@ -34,6 +34,7 @@ import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getClinic } from "@/lib/clinics";
+import { motion } from "framer-motion";
 
 interface NavbarProps {
   activeLink: string;
@@ -134,64 +135,105 @@ export default function Navbar(props: NavbarProps): JSX.Element {
         )}
         <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <Link href="/dash/appointments">
-            <div className="flex items-center">
+            <motion.div
+              className="flex items-center"
+              whileHover={{
+                scale: 1.05,
+                transition: { duration: 0.11 },
+              }}
+              whileTap={{ scale: 0.92 }}
+            >
               <Link href="/dash/appointments">
                 <DocuVetBlackTypograhicLogo className="w-32 h-auto hidden lg:block" />
                 <DocuVetBlackIconologo className="w-4 mr-8 h-auto block lg:hidden" />
               </Link>
-            </div>
+            </motion.div>
           </Link>
           <div className="nav-width">
             <div>
               <div className="flex justify-start items-baseline space-x-4">
-                <Link
-                  href="/dash/appointments"
-                  className={
-                    "flex space-x-1 items-center " +
-                    (props.activeLink === "appointments" ? "" : "opacity-[50%]")
-                  }
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  <House weight="bold" className="w-6 sm:w-5 h-auto" />
-                  <p className="text-sm font-medium hidden sm:block">
-                    Appointments
-                  </p>
-                </Link>
-                <Link
-                  href="/dash/customers"
-                  className={
-                    "flex space-x-1 items-center " +
-                    (props.activeLink === "customers" ? "" : "opacity-[50%]")
-                  }
+                  <Link
+                    href="/dash/appointments"
+                    className={
+                      "flex space-x-1 items-center " +
+                      (props.activeLink === "appointments"
+                        ? ""
+                        : "opacity-[50%]")
+                    }
+                  >
+                    <House weight="bold" className="w-6 sm:w-5 h-auto" />
+                    <p className="text-sm font-medium hidden sm:block">
+                      Appointments
+                    </p>
+                  </Link>
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  <AddressBook weight="bold" className="w-6 sm:w-5 h-auto" />
-                  <p className="text-sm font-medium hidden sm:block">
-                    Customers
-                  </p>
-                </Link>
-                <Link
-                  href="/dash/patients"
-                  className={
-                    "flex space-x-1 items-center " +
-                    (props.activeLink === "patients" ? "" : "opacity-[50%]")
-                  }
+                  <Link
+                    href="/dash/customers"
+                    className={
+                      "flex space-x-1 items-center " +
+                      (props.activeLink === "customers" ? "" : "opacity-[50%]")
+                    }
+                  >
+                    <AddressBook weight="bold" className="w-6 sm:w-5 h-auto" />
+                    <p className="text-sm font-medium hidden sm:block">
+                      Customers
+                    </p>
+                  </Link>
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  <Stethoscope weight="bold" className="w-6 sm:w-5 h-auto" />
-                  <p className="text-sm font-medium hidden sm:block">
-                    Patients
-                  </p>
-                </Link>
-                <Link
-                  href="/dash/settings"
-                  className={
-                    "flex space-x-1 items-center " +
-                    (props.activeLink === "settings" ? "" : "opacity-[50%]")
-                  }
+                  <Link
+                    href="/dash/patients"
+                    className={
+                      "flex space-x-1 items-center " +
+                      (props.activeLink === "patients" ? "" : "opacity-[50%]")
+                    }
+                  >
+                    <Stethoscope weight="bold" className="w-6 sm:w-5 h-auto" />
+                    <p className="text-sm font-medium hidden sm:block">
+                      Patients
+                    </p>
+                  </Link>
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
                 >
-                  <GearSix weight="bold" className="w-6 sm:w-5 h-auto" />
-                  <p className="text-sm font-medium hidden sm:block">
-                    Settings
-                  </p>
-                </Link>
+                  <Link
+                    href="/dash/settings"
+                    className={
+                      "flex space-x-1 items-center " +
+                      (props.activeLink === "settings" ? "" : "opacity-[50%]")
+                    }
+                  >
+                    <GearSix weight="bold" className="w-6 sm:w-5 h-auto" />
+                    <p className="text-sm font-medium hidden sm:block">
+                      Settings
+                    </p>
+                  </Link>
+                </motion.div>
               </div>
             </div>
             <div className="flex justify-end items-center space-x-2">
@@ -199,15 +241,31 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 onClick={() => setOpen(true)}
                 className="hover:cursor-pointer"
               >
-                <MagnifyingGlass
-                  weight="bold"
-                  size={21}
-                  className="text-neutrals-9"
-                />
+                <motion.div
+                  whileHover={{
+                    scale: 0.95,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                >
+                  <MagnifyingGlass
+                    weight="bold"
+                    size={21}
+                    className="text-neutrals-9"
+                  />
+                </motion.div>
               </div>
               <Popover>
                 <PopoverTrigger>
-                  <Bell weight="bold" size={21} className="text-neutrals-9" />
+                  <motion.div
+                    whileHover={{
+                      scale: 0.95,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                  >
+                    <Bell weight="bold" size={21} className="text-neutrals-9" />
+                  </motion.div>
                 </PopoverTrigger>
                 <PopoverContent className="min-w-72 mt-1">
                   <p className="text-sm text-neutrals-9 font-medium">
@@ -217,13 +275,21 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               </Popover>
               <Popover>
                 <PopoverTrigger>
-                  <Image
-                    src={account?.profilePicture}
-                    alt="Profile Picture"
-                    width={48}
-                    height={48}
-                    className="rounded-full w-6 h-auto"
-                  />
+                  <motion.div
+                    whileHover={{
+                      scale: 0.95,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                  >
+                    <Image
+                      src={account?.profilePicture}
+                      alt="Profile Picture"
+                      width={48}
+                      height={48}
+                      className="rounded-full w-6 h-auto"
+                    />
+                  </motion.div>
                 </PopoverTrigger>
                 <PopoverContent className="max-w-64 mt-1">
                   <div>

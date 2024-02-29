@@ -12,6 +12,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs3";
+import { motion } from "framer-motion";
 
 interface AppointmentTypesManagerProps {
   isAdmin: boolean;
@@ -48,13 +49,17 @@ export default function AppointmentTypesManager(
               className="space-y-2 flex flex-col items-start"
             >
               {data.appointment_types.map((type: any, index: number) => (
-                <TabsTrigger
-                  key={type.id}
-                  value={index.toString()}
-                  className="flex text-left items-start"
-                >
-                  <Notepad className="w-6 h-6 mr-2" weight="bold" />
-                  {type.title}
+                <TabsTrigger key={type.id} value={index.toString()}>
+                  <motion.div
+                    whileHover={{
+                      scale: 1.03,
+                      transition: { duration: 0.1 },
+                    }}
+                    className="flex text-left items-start"
+                  >
+                    <Notepad className="w-6 h-6 mr-2" weight="bold" />
+                    {type.title}
+                  </motion.div>
                 </TabsTrigger>
               ))}
             </TabsList>

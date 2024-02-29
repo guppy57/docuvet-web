@@ -417,7 +417,7 @@ export default function OnboardingIndex() {
                 </div>
               </div>
               <div className="flex justify-end pt-12">
-                <Button type="submit">
+                <Button type="submit" animated>
                   {form.formState.isSubmitting ? (
                     <div className="flex justify-center items-center space-x-3">
                       <motion.span

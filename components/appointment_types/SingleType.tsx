@@ -187,7 +187,10 @@ export default function SingleType(props: SingleTypeProps) {
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Note weight="bold" className="w-4 h-4 text-neutrals-8 mr-1" />
+                <Note
+                  weight="bold"
+                  className="w-4 h-4 text-neutrals-8 mr-1 hover:cursor-pointer"
+                />
               </TooltipTrigger>
               <TooltipContent className="w-[200px] p-4">
                 <p className="text-sm font-bold pb-1">Description</p>
@@ -204,6 +207,7 @@ export default function SingleType(props: SingleTypeProps) {
                     size={"icon"}
                     disabled={!props.isAdmin}
                     className="text-neutrals-8"
+                    animated
                   >
                     <PencilSimpleLine weight="bold" className="w-4 h-4" />
                   </Button>
@@ -223,6 +227,7 @@ export default function SingleType(props: SingleTypeProps) {
                   disabled={!props.isAdmin}
                   className="text-neutrals-8"
                   onClick={handleDelete}
+                  animated
                 >
                   <TrashSimple weight="bold" className="w-4 h-4" />
                 </Button>

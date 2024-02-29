@@ -83,7 +83,7 @@ export default function NewAppointmentButton() {
   const [open, setOpen] = useState(false);
   const [popOpen, setPopOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [_customer, setCustomer] = useState<number>();
+  const [_customer, setCustomer] = useState<number | null>();
   const [selectedPatients, setSelectedPatients] = useState<number[]>([]);
   const [selectTypes, setSelectTypes] = useState<any>({});
   const [error, setError] = useState<string>("");
@@ -227,7 +227,7 @@ export default function NewAppointmentButton() {
 
     if (response) {
       form.reset();
-      setCustomer(undefined);
+      setCustomer(null);
       setSelectedPatients([]);
       setSelectTypes({});
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
@@ -242,7 +242,7 @@ export default function NewAppointmentButton() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size={"sm"} className="flex items-center space-x-2">
+        <Button size={"sm"} className="flex items-center space-x-2" animated>
           <Plus weight="bold" className="h-auto w-4" />
           <p>New appointment</p>
         </Button>
@@ -575,8 +575,13 @@ export default function NewAppointmentButton() {
                         {error}
                       </p>
                     </div>
-                    <DialogFooter>
-                      <Button type="submit" className="w-full text-md mt-8">
+                    <DialogFooter className="mt-8">
+                      <Button
+                        type="submit"
+                        className="w-full text-md"
+                        animated
+                        fullWidth
+                      >
                         {form.formState.isSubmitting ? (
                           <div className="flex justify-center items-center space-x-3">
                             <motion.span

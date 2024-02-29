@@ -361,6 +361,8 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
             type="submit"
             className="w-full"
             onClick={form.handleSubmit(onSubmit)}
+            animated
+            fullWidth
           >
             {form.formState.isSubmitting ? (
               <div className="flex justify-center items-center space-x-3">

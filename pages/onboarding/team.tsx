@@ -63,6 +63,7 @@ export default function TeamOnboarding() {
               variant={"ghost"}
               onClick={() => router.push("/onboarding/appt-types")}
               className="flex items-center space-x-2"
+              animated
             >
               <ArrowLeft weight="bold" className="w-4 h-4 mr-2" />
               Go back
@@ -70,6 +71,7 @@ export default function TeamOnboarding() {
             <Button
               onClick={() => router.push("/onboarding/free-trial")}
               className="flex items-center space-x-2"
+              animated
             >
               Continue
               <ArrowRight weight="bold" className="w-4 h-4 ml-2" />

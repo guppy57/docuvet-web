@@ -47,7 +47,7 @@ function SubscriptionPill(props: { status: string; plan_type: string }) {
 
 export default function SubscriptionCard(props: SubscriptionCardProps) {
   return (
-    <div className="p-6 border-2 border-neutrals-5 rounded-xl bg-neutrals-2">
+    <div className="p-6 border-2 border-neutrals-4 rounded-xl bg-white shadow-sm">
       <div className="flex justify-between items-center mb-3">
         <div className="flex justify-start items-center space-x-2">
           <Image
