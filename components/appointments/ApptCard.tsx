@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useState } from "react";
 import {
   Sheet,
   SheetClose,
@@ -16,16 +17,18 @@ import PatientAvatar from "@/components/patients/PatientAvatar";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import {
   Calendar,
-  PencilSimpleLine,
   Clock,
   Notepad,
   Notebook,
   EnvelopeSimple,
+  TrashSimple,
+  PencilSimpleLine,
 } from "@phosphor-icons/react/dist/ssr";
 import getDay from "@/lib/getDay";
 import getMonth from "@/lib/getMonth";
 import EditAppointmentButton from "@/components/appointments/EditAppointmentButton";
 import DeleteAppointmentButton from "@/components/appointments/DeleteAppointmentButton";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ApptCardProps {
   appt: {
@@ -45,6 +48,8 @@ interface ApptCardProps {
 }
 
 export default function ApptCard(props: ApptCardProps): JSX.Element {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
   let title = props.appt.title;
   if (props.appointmentPatients.length > 1) title += " and more";
 
@@ -98,8 +103,13 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
     appointment_id: props.appt.id,
   };
 
+  function deleteCallback(arg: boolean) {
+    setOpen(!arg);
+    queryClient.invalidateQueries({ queryKey: ["appointments"] });
+  }
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <div className="grid grid-cols-12 gap-2 cursor-pointer">
           <div className="col-span-2">
@@ -234,8 +244,39 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           <div className="border-t border-neutrals-5 pb-3" />
           {props.appt.status === "Not started" && (
             <div className="space-y-3">
-              <EditAppointmentButton {...editApptButtonProps} />
-              <DeleteAppointmentButton appointment_id={props.appt.id} />
+              <EditAppointmentButton {...editApptButtonProps}>
+                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer">
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-seafoam-50">
+                      <PencilSimpleLine
+                        weight="bold"
+                        className="w-6 h-6 text-brand-forrest"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      Edit this appointment
+                    </p>
+                  </div>
+                </div>
+              </EditAppointmentButton>
+              <DeleteAppointmentButton
+                appointment_id={props.appt.id}
+                parentCallback={deleteCallback}
+              >
+                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer">
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-seafoam-50">
+                      <TrashSimple
+                        weight="bold"
+                        className="w-6 h-6 text-brand-forrest"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      Delete this appointment
+                    </p>
+                  </div>
+                </div>
+              </DeleteAppointmentButton>
             </div>
           )}
           {(props.appt.status === "In progress" ||

@@ -227,6 +227,9 @@ export default function NewAppointmentButton() {
 
     if (response) {
       form.reset();
+      setCustomer(undefined);
+      setSelectedPatients([]);
+      setSelectTypes({});
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       setOpen(false);
       toast({

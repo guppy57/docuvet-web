@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CaretUpDown,
   Check,
-  PencilSimpleLine,
 } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
@@ -86,6 +85,7 @@ interface EditAppointmentButtonProps {
   selected_patient_ids: number[];
   selected_types: any[];
   appointment_id: number;
+  children: React.ReactNode;
 }
 
 export default function EditAppointmentButton(
@@ -244,6 +244,9 @@ export default function EditAppointmentButton(
 
     if (response) {
       form.reset();
+      setCustomer(undefined);
+      setSelectedPatients([]);
+      setSelectTypes({});
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
       setIsOpen(false);
       toast({
@@ -256,19 +259,7 @@ export default function EditAppointmentButton(
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer">
-          <div className="flex justify-start items-center space-x-2.5">
-            <div className="p-2 rounded-lg bg-seafoam-50">
-              <PencilSimpleLine
-                weight="bold"
-                className="w-6 h-6 text-brand-forrest"
-              />
-            </div>
-            <p className="font-medium text-neutrals-13">
-              Edit this appointment
-            </p>
-          </div>
-        </div>
+        {props.children}
       </DialogTrigger>
       <DialogPortal>
         <DialogOverlay className="bg-white/60" />
