@@ -63,7 +63,8 @@ import { getCustomers } from "@/lib/customers";
 import { getPatients } from "@/lib/patients";
 import { getAppointmentTypes } from "@/lib/appointment_types";
 import { editAppointment } from "@/lib/appointments";
-import { useMutation } from "@tanstack/react-query";
+import NewCustomerDialog from "@/components/customers/NewCustomerDialog";
+
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -154,6 +155,14 @@ export default function EditAppointmentButton(
       customer: props.customer_id,
     },
   });
+
+  function handleNewCustomer(customerId: number) {
+    form.setValue("customer", customerId);
+    setCustomer(customerId);
+    setSelectedPatients([]);
+    setSelectTypes({});
+    setPopOpen(false);
+  }
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     // clean any displayed errors
@@ -386,7 +395,21 @@ export default function EditAppointmentButton(
                             className="w-[400px] p-0"
                           >
                             <Command className="h-[250px]">
-                              <CommandInput placeholder="Search customers..." />
+                              <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
+                                <CommandInput placeholder="Search customers..." />
+                                <NewCustomerDialog
+                                  parentCallback={handleNewCustomer}
+                                >
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex items-center space-x-1 m-1"
+                                  >
+                                    <Plus className="h-4 w-4 shrink-0" />
+                                    <span className="text-xs">Add new</span>
+                                  </Button>
+                                </NewCustomerDialog>
+                              </div>
                               <CommandEmpty>No customer found.</CommandEmpty>
                               <CommandGroup>
                                 {cleanedCustomers.map((customer: any) => {
