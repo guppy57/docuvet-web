@@ -13,6 +13,7 @@ import {
 import ApptCardStatus from "./ApptCardStatus";
 import ApptSheetStatus from "./ApptSheetStatus";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useToast } from "@/components/ui/use-toast";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import {
@@ -49,6 +50,7 @@ interface ApptCardProps {
 
 export default function ApptCard(props: ApptCardProps): JSX.Element {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   let title = props.appt.title;
   if (props.appointmentPatients.length > 1) title += " and more";
@@ -105,7 +107,12 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
 
   function deleteCallback(arg: boolean) {
     setOpen(!arg);
-    queryClient.invalidateQueries({ queryKey: ["appointments"] });
+    queryClient.invalidateQueries({ queryKey: ["appointments"] }).then(() => {
+      toast({
+        title: "Appointment has been deleted",
+        description: "The appointment has been successfully deleted.",
+      });
+    });
   }
 
   return (
