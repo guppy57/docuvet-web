@@ -104,8 +104,7 @@ export default function OnboardingIndex() {
       return response;
     },
     onSuccess: (data: any) => {
-      console.log(data);
-      setClinic({ id: data.clinic.id, name: data.clinic.name });
+      setClinic({ id: data.data.clinic.id, name: data.data.clinic.name });
       router.push("/onboarding/appt-types");
     },
   });
