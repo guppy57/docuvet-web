@@ -60,44 +60,6 @@ function Page(): JSX.Element | undefined {
               </Link>
               <div>
                 <h2 className="text-3xl font-bold tracking-tight">{`Appointment with ${data?.customer.first_name} ${data?.customer.last_name}`}</h2>
-                {/* <div className="flex space-x-3 items-center text-lg">
-                  <p className="text-neutrals-7">for</p>
-                  {data?.appointment_patients.length > 1 ? (
-                    <div className="flex -space-x-2 items-center">
-                      {data?.appointment_patients.map(
-                        (appointmentPatient: any, index: number) => (
-                          <Avatar key={index} className="w-6 h-6 text-sm">
-                            <AvatarImage
-                              src={`/patients/${appointmentPatient.patient.species.name.toLowerCase()}/${appointmentPatient.patient.species.name.toLowerCase()}_${appointmentPatient.patient.icon_int.toString()}.svg`}
-                              alt={`${appointmentPatient.patient.name} avatar photo`}
-                            />
-                            <AvatarFallback>
-                              {appointmentPatient.patient.name}
-                            </AvatarFallback>
-                          </Avatar>
-                        )
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex space-x-2 items-center">
-                      <Avatar className="w-6 h-6 text-sm">
-                        <AvatarImage
-                          src={`/patients/${data?.appointment_patients[0].patient.species.name.toLowerCase()}/${data?.appointment_patients[0].patient.species.name.toLowerCase()}_${data?.appointment_patients[0].patient.icon_int.toString()}.svg`}
-                          alt={`${data?.appointment_patients[0].patient.name} avatar photo`}
-                        />
-                        <AvatarFallback>
-                          {data?.appointment_patients[0].patient.name.slice(
-                            0,
-                            2
-                          )}
-                        </AvatarFallback>
-                      </Avatar>
-                      <p className="text-neutrals-13 font-medium tracking-tight">
-                        {data?.appointment_patients[0].patient.name}
-                      </p>
-                    </div>
-                  )}
-                </div> */}
               </div>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">

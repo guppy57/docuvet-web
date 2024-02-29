@@ -1,5 +1,5 @@
 import Record from "@/components/appointments/Record";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import PatientAvatar from "@/components/patients/PatientAvatar";
 import {
   Tabs,
   TabsContent,
@@ -30,15 +30,11 @@ export default function RecordManager(props: RecordContentProps) {
             value={index.toString()}
             className="flex items-center"
           >
-            <Avatar key={index} className="w-5 h-5 text-sm mr-1.5">
-              <AvatarImage
-                src={`/patients/${patient.species_name.toLowerCase()}/${patient.species_name.toLowerCase()}_${patient.icon_int.toString()}.svg`}
-                alt={`${patient.name} avatar photo`}
-              />
-              <AvatarFallback>
-                {patient.name.slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <PatientAvatar
+              speciesName={patient.species_name}
+              iconInt={patient.icon_int}
+              className="w-5 h-5 mr-1.5"
+            />
             {patient.name}
           </TabsTrigger>
         ))}

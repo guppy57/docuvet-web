@@ -12,6 +12,8 @@ import {
 import ApptCardStatus from "./ApptCardStatus";
 import ApptSheetStatus from "./ApptSheetStatus";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import PatientAvatar from "@/components/patients/PatientAvatar";
+import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import {
   Calendar,
   PencilSimpleLine,
@@ -124,27 +126,24 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                 <div className="flex -space-x-2 items-center">
                   {props.appointmentPatients.map(
                     (appointmentPatient, index) => (
-                      <Avatar key={index} className="w-6 h-6 text-sm">
-                        <AvatarImage
-                          src={`/patients/${appointmentPatient.patient.species.name.toLowerCase()}/${appointmentPatient.patient.species.name.toLowerCase()}_${appointmentPatient.patient.icon_int.toString()}.svg`}
-                          alt={`${appointmentPatient.patient.name} avatar photo`}
-                        />
-                        <AvatarFallback>
-                          {appointmentPatient.patient.name}
-                        </AvatarFallback>
-                      </Avatar>
+                      <PatientAvatar
+                        key={index}
+                        speciesName={appointmentPatient.patient.species.name}
+                        iconInt={appointmentPatient.patient.icon_int}
+                      />
                     )
                   )}
                 </div>
               ) : (
                 <div className="flex space-x-2 items-center">
-                  <Avatar className="w-6 h-6 text-sm">
-                    <AvatarImage
-                      src={`/patients/${props.appointmentPatients[0].patient.species.name.toLowerCase()}/${props.appointmentPatients[0].patient.species.name.toLowerCase()}_${props.appointmentPatients[0].patient.icon_int.toString()}.svg`}
-                      alt={`${props.appointmentPatients[0].patient.name} avatar photo`}
-                    />
-                    <AvatarFallback>{customerInitials}</AvatarFallback>
-                  </Avatar>
+                  <PatientAvatar
+                    speciesName={
+                      props.appointmentPatients[0].patient.species.name
+                    }
+                    iconInt={
+                      props.appointmentPatients[0].patient.species.icon_int
+                    }
+                  />
                   <p className="text-neutrals-13 font-medium tracking-tight">
                     {props.appointmentPatients[0].patient.name}
                   </p>
@@ -164,13 +163,11 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
             <div className="flex space-x-2 items-center text-lg">
               <p className="text-neutrals-7">with</p>
               <div className="flex space-x-1 items-center">
-                <Avatar className="w-5 h-5 text-sm">
-                  <AvatarImage
-                    src={`/customers/avatars/${props.customer.avatar_bg_int.toString()}.png`}
-                    alt={`${props.customer.firstName} ${props.customer.lastName} avatar photo`}
-                  />
-                  <AvatarFallback>{customerInitials}</AvatarFallback>
-                </Avatar>
+                <CustomerAvatar
+                  customerInitials={customerInitials}
+                  iconInt={props.customer.avatar_bg_int}
+                  className="w-5 h-5"
+                />
                 <p className="text-neutrals-13 font-medium tracking-tight">
                   {props.customer.firstName} {props.customer.lastName}
                 </p>
@@ -212,15 +209,11 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   key={index}
                   className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3"
                 >
-                  <Avatar className="w-12 h-12 text-sm">
-                    <AvatarImage
-                      src={`/patients/${appointmentPatient.patient.species.name.toLowerCase()}/${appointmentPatient.patient.species.name.toLowerCase()}_${appointmentPatient.patient.icon_int.toString()}.svg`}
-                      alt={`${appointmentPatient.patient.name} avatar photo`}
-                    />
-                    <AvatarFallback>
-                      {appointmentPatient.patient.name}
-                    </AvatarFallback>
-                  </Avatar>
+                  <PatientAvatar
+                    speciesName={appointmentPatient.patient.species.name}
+                    iconInt={appointmentPatient.patient.icon_int}
+                    className="w-12 h-12"
+                  />
                   <div>
                     <p className="text-lg tracking-tight font-medium text-neutrals-13">
                       {appointmentPatient.patient.name}
