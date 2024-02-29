@@ -33,6 +33,7 @@ import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-ty
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
+import { getClinic } from "@/lib/clinics";
 
 interface NavbarProps {
   activeLink: string;
@@ -47,21 +48,11 @@ export default function Navbar(props: NavbarProps): JSX.Element {
   const { performLogout } = useLogout();
 
   useQuery({
-    queryKey: ["clinic"],
+    queryKey: ["clinic", account.ksn],
     queryFn: async () => {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/me`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            "Kreative-Id-Key": cookies.kreative_id_key,
-          },
-        }
-      );
-
-      const data = await response.json();
+      const data = await getClinic({
+        key: cookies.kreative_id_key,
+      });
 
       setClinic({
         id: data.clinic.id,
