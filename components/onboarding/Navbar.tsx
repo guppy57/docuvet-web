@@ -95,7 +95,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                           className="ml-1"
                         />
                       </Link>
-                      <Link
+                      {/* <Link
                         href="#"
                         target="_blank"
                         rel="noreferrer"
@@ -107,7 +107,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                           weight="bold"
                           className="ml-1"
                         />
-                      </Link>
+                      </Link> */}
                       <Link
                         href="https://kreativedocuvet.com"
                         target="_blank"
