@@ -7,6 +7,11 @@ const nextConfig = {
         destination: "/dash/appointments",
         permanent: true,
       },
+      {
+        source: "/",
+        destination: "/dash/appointments",
+        permanent: true,
+      }
     ];
   },
   reactStrictMode: true,
