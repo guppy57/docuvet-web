@@ -23,6 +23,7 @@ export async function getAccountList({
 interface SingleUserProps {
   key: string;
   ksn: number;
+  email?: string;
 }
 
 export async function getUser({ ksn, key }: SingleUserProps): Promise<any> {
@@ -80,7 +81,7 @@ export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promis
   return data;
 }
 
-export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
+export async function removeUser({ ksn, key, email }: SingleUserProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${ksn}`;
   let response;
 
@@ -92,6 +93,7 @@ export async function removeUser({ ksn, key }: SingleUserProps): Promise<any> {
         "Accept": "application/json",
         "Kreative-Id-Key": key,
       },
+      body: JSON.stringify({ email }),
     });
   } catch (e: any) {
     throw new Error(e);

@@ -20,6 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 interface EditRoleFormProps {
   ksn: number;
+  email: string;
   role: "nonprovider" | "provider";
   isAdmin: "yes" | "no";
   isSelf: boolean;
@@ -71,6 +72,7 @@ export default function EditRoleForm(props: EditRoleFormProps) {
 
     await replaceRolesForUser({
       ksn: props.ksn,
+      email: props.email,
       key: cookies.kreative_id_key,
       newRoles,
       oldRoles,

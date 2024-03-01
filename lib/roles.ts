@@ -1,5 +1,6 @@
 interface ReplaceRolesForUserProps {
   ksn: number;
+  email: string;
   key: string;
   newRoles: string[];
   oldRoles: string[];
@@ -18,6 +19,7 @@ export async function replaceRolesForUser(props: ReplaceRolesForUserProps) {
         "Kreative-Id-Key": props.key,
       },
       body: JSON.stringify({
+        email: props.email,
         new_roles: props.newRoles,
         old_roles: props.oldRoles
       }),

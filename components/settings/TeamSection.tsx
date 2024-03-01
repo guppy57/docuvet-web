@@ -35,6 +35,7 @@ interface TeamSectionProps {
 
 interface DropdownMenuProps {
   ksn: number;
+  email: string;
   isSelf: boolean;
   role: string;
   isAdmin: boolean;
@@ -108,8 +109,8 @@ export default function TeamSection(props: TeamSectionProps) {
   });
 
   const removeMember = useMutation({
-    mutationFn: ({ ksn }: { ksn: number }) => {
-      return removeUser({ ksn, key: cookies.kreative_id_key });
+    mutationFn: ({ ksn, email }: { ksn: number; email: string; }) => {
+      return removeUser({ ksn, email, key: cookies.kreative_id_key });
     },
     onError: (error) => {
       console.log("there is an error");
@@ -147,7 +148,7 @@ export default function TeamSection(props: TeamSectionProps) {
             {props.isSelf ? null : (
               <DropdownMenuItem
                 onClick={() => {
-                  removeMember.mutate({ ksn: props.ksn });
+                  removeMember.mutate({ ksn: props.ksn, email: props.email });
                 }}
                 className="hover:cursor-pointer"
               >
@@ -174,6 +175,7 @@ export default function TeamSection(props: TeamSectionProps) {
           </DialogHeader>
           <EditRoleForm
             ksn={props.ksn}
+            email={props.email}
             isSelf={props.isSelf}
             isAdmin={props.isAdmin ? "yes" : "no"}
             role={props.role as "nonprovider" | "provider"}
@@ -212,6 +214,7 @@ export default function TeamSection(props: TeamSectionProps) {
             labels: user.labels,
             rightComponent: getDropdownMenu({
               ksn: user.ksn,
+              email: user.supportingText,
               isSelf: user.ksn === account.ksn,
               name: user.mainText,
               role: user.userRole,
