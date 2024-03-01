@@ -123,8 +123,17 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           <div className="col-span-2">
             <p className="font-medium text-neutrals-8 text-md">{time}</p>
           </div>
-          <div className="col-span-6 space-y-4">
-            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+          <div className="col-span-10 space-y-2">
+            <div className="grid grid-cols-10 gap-2">
+              <div className="col-span-6">
+                <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+              </div>
+              <div className="col-span-4">
+                <div className="col-span-4 flex justify-end">
+                  <ApptCardStatus status={props.appt.status} />
+                </div>
+              </div>
+            </div>
             <div className="flex space-x-3 items-center text-lg">
               <p className="text-neutrals-7">with</p>
               <div className="flex space-x-2 items-center">
@@ -168,9 +177,6 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                 </div>
               )}
             </div>
-          </div>
-          <div className="col-span-4 flex justify-end">
-            <ApptCardStatus status={props.appt.status} />
           </div>
         </div>
       </SheetTrigger>
