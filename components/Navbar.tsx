@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
-import { useRouter } from "next/router";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Bell,
   MagnifyingGlass,
@@ -236,113 +241,149 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 </motion.div>
               </div>
             </div>
-            <div className="flex justify-end items-center space-x-2">
-              <div
-                onClick={() => setOpen(true)}
-                className="hover:cursor-pointer"
-              >
-                <motion.div
-                  whileHover={{
-                    scale: 0.95,
-                    transition: { duration: 0.1 },
-                  }}
-                  whileTap={{ scale: 0.92 }}
-                >
-                  <MagnifyingGlass
-                    weight="bold"
-                    size={21}
-                    className="text-neutrals-9"
-                  />
-                </motion.div>
-              </div>
-              <Popover>
-                <PopoverTrigger>
-                  <motion.div
-                    whileHover={{
-                      scale: 0.95,
-                      transition: { duration: 0.1 },
-                    }}
-                    whileTap={{ scale: 0.92 }}
-                  >
-                    <Bell weight="bold" size={21} className="text-neutrals-9" />
-                  </motion.div>
-                </PopoverTrigger>
-                <PopoverContent className="min-w-72 mt-1">
-                  <p className="text-sm text-neutrals-9 font-medium">
-                    Notifications
-                  </p>
-                </PopoverContent>
-              </Popover>
-              <Popover>
-                <PopoverTrigger>
-                  <motion.div
-                    whileHover={{
-                      scale: 0.95,
-                      transition: { duration: 0.1 },
-                    }}
-                    whileTap={{ scale: 0.92 }}
-                  >
-                    <Image
-                      src={account?.profilePicture}
-                      alt="Profile Picture"
-                      width={48}
-                      height={48}
-                      className="rounded-full w-6 h-auto"
-                    />
-                  </motion.div>
-                </PopoverTrigger>
-                <PopoverContent className="max-w-64 mt-1">
-                  <div>
-                    <div className="flex space-x-2 align-top items-start border-b-2 border-neutrals-4 pb-2">
-                      <Image
-                        src={account?.profilePicture}
-                        alt="Profile Picture"
-                        width={32}
-                        height={32}
-                        className="rounded-full w-5 h-5"
-                      />
-                      <div>
-                        <p className="text-sm text-neutrals-13 font-bold">
-                          {account.prefix === "Dr." ? "Dr. " : ""}
-                          {account.firstName + " " + account.lastName}
-                        </p>
-                        <p className="text-sm text-neutrals-9">{clinic.name}</p>
-                      </div>
-                    </div>
-                    <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
-                      <Link
-                        href="/dash/settings"
-                        className="text-sm font-medium cursor-default"
+            <TooltipProvider>
+              <div className="flex justify-end items-center space-x-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      onClick={() => setOpen(true)}
+                      className="hover:cursor-pointer"
+                    >
+                      <motion.div
+                        whileHover={{
+                          scale: 0.95,
+                          transition: { duration: 0.1 },
+                        }}
+                        whileTap={{ scale: 0.92 }}
                       >
-                        <span className="hover:underline cursor-pointer">
-                          View your profile
-                        </span>
-                      </Link>
-                      <div
-                        onClick={(e) => handleLogout(e)}
-                        className="text-sm font-medium cursor-default"
-                      >
-                        <span className="hover:underline cursor-pointer">
-                          Logout
-                        </span>
-                      </div>
-                    </div>
-                    <div className="pt-2 flex flex-col space-y-2">
-                      <p className="text-xs text-neutrals-8">Resources</p>
-                      <Link
-                        href="https://support.kreativeusa.com/docuvet"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-medium hover:underline flex items-end"
-                      >
-                        Get support
-                        <ArrowUpRight
-                          size={17}
+                        <MagnifyingGlass
                           weight="bold"
-                          className="ml-1"
+                          size={21}
+                          className="text-neutrals-9"
                         />
-                      </Link>
-                      {/* <Link
+                      </motion.div>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent className="py-1 px-2 bg-white/70 backdrop-blur-sm border-none">
+                    <p className="text-sm text-neutrals-9 font-medium">
+                      Search
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <Popover>
+                    <TooltipTrigger asChild>
+                      <PopoverTrigger>
+                        <motion.div
+                          whileHover={{
+                            scale: 0.95,
+                            transition: { duration: 0.1 },
+                          }}
+                          whileTap={{ scale: 0.92 }}
+                        >
+                          <Bell
+                            weight="bold"
+                            size={21}
+                            className="text-neutrals-9"
+                          />
+                        </motion.div>
+                      </PopoverTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent className="py-1 px-2 bg-white/70 backdrop-blur-sm border-none">
+                      <p className="text-sm text-neutrals-9 font-medium">
+                        Notifications
+                      </p>
+                    </TooltipContent>
+                    <PopoverContent className="min-w-72 mt-1">
+                      <p className="text-sm text-neutrals-9 font-medium">
+                        Notifications
+                      </p>
+                    </PopoverContent>
+                  </Popover>
+                </Tooltip>
+                <Tooltip>
+                  <Popover>
+                    <TooltipTrigger asChild>
+                      <PopoverTrigger>
+                        <motion.div
+                          whileHover={{
+                            scale: 0.95,
+                            transition: { duration: 0.1 },
+                          }}
+                          whileTap={{ scale: 0.92 }}
+                        >
+                          <Image
+                            src={account?.profilePicture}
+                            alt="Profile Picture"
+                            width={48}
+                            height={48}
+                            className="rounded-full w-6 h-auto"
+                          />
+                        </motion.div>
+                      </PopoverTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      align="end"
+                      className="py-1 px-2 bg-white/70 backdrop-blur-sm border-none"
+                    >
+                      <p className="text-sm text-neutrals-9 font-medium">
+                        Your profile
+                      </p>
+                    </TooltipContent>
+                    <PopoverContent className="max-w-64 mt-1">
+                      <div>
+                        <div className="flex space-x-2 align-top items-start border-b-2 border-neutrals-4 pb-2">
+                          <Image
+                            src={account?.profilePicture}
+                            alt="Profile Picture"
+                            width={32}
+                            height={32}
+                            className="rounded-full w-5 h-5"
+                          />
+                          <div>
+                            <p className="text-sm text-neutrals-13 font-bold">
+                              {account.prefix === "Dr." ? "Dr. " : ""}
+                              {account.firstName + " " + account.lastName}
+                            </p>
+                            <p className="text-sm text-neutrals-9">
+                              {clinic.name}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
+                          <Link
+                            href="/dash/settings"
+                            className="text-sm font-medium cursor-default"
+                          >
+                            <span className="hover:underline cursor-pointer">
+                              View your profile
+                            </span>
+                          </Link>
+                          <div
+                            onClick={(e) => handleLogout(e)}
+                            className="text-sm font-medium cursor-default"
+                          >
+                            <span className="hover:underline cursor-pointer">
+                              Logout
+                            </span>
+                          </div>
+                        </div>
+                        <div className="pt-2 flex flex-col space-y-2">
+                          <p className="text-xs text-neutrals-8">Resources</p>
+                          <Link
+                            href="https://support.kreativeusa.com/docuvet"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm font-medium hover:underline flex items-end"
+                          >
+                            Get support
+                            <ArrowUpRight
+                              size={17}
+                              weight="bold"
+                              className="ml-1"
+                            />
+                          </Link>
+                          {/* <Link
                         href="#"
                         target="_blank"
                         rel="noreferrer"
@@ -355,24 +396,26 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                           className="ml-1"
                         />
                       </Link> */}
-                      <Link
-                        href="https://kreativedocuvet.com"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-medium hover:underline flex items-end"
-                      >
-                        DocuVet homepage
-                        <ArrowUpRight
-                          size={17}
-                          weight="bold"
-                          className="ml-1"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
+                          <Link
+                            href="https://kreativedocuvet.com"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm font-medium hover:underline flex items-end"
+                          >
+                            DocuVet homepage
+                            <ArrowUpRight
+                              size={17}
+                              weight="bold"
+                              className="ml-1"
+                            />
+                          </Link>
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </Tooltip>
+              </div>
+            </TooltipProvider>
           </div>
         </nav>
       </div>
