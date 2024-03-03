@@ -78,6 +78,7 @@ export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promis
   });
 
   const data = await response.json();
+  console.log(data);
   return data;
 }
 
@@ -153,6 +154,31 @@ export async function getProviderCount(props: KeyProps): Promise<any> {
       "Accept": "application/json",
       "Kreative-Id-Key": props.key,
     },
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+interface UpdatePrefixProps {
+  prefix: string;
+  key: string;
+}
+
+export async function updatePrefix(props: UpdatePrefixProps): Promise<any> {
+  let requestUrl = `https://id-api.kreativeusa.com/v1/accounts/prefix`
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "KREATIVE_ID_KEY": props.key,
+      "KREATIVE_AIDN": process.env.NEXT_PUBLIC_AIDN!,
+    },
+    body: JSON.stringify({
+      prefix: props.prefix,
+    }),
   });
 
   const data = await response.json();

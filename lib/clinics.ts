@@ -1,3 +1,5 @@
+import { updatePrefix } from "@/lib/users";
+
 interface GetClinicProps {
   key: string;
 }
@@ -100,20 +102,11 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
     }),
   });
 
-  const kreativeIdResponse = await fetch(`https://id-api.kreativeusa.com/v1/accounts/prefix`, {
-    method: 'POST',
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json",
-      "KREATIVE_ID_KEY": props.key!,
-      "KREATIVE_AIDN": process.env.NEXT_PUBLIC_AIDN!,
-    },
-    body: JSON.stringify({
-      prefix: props.prefix,
-    }),
-  });
+  const kreativeIdData = await updatePrefix({
+    key: props.key,
+    prefix: props.prefix,
+  })
 
   const data = await response.json();
-  const kreativeIdData = await kreativeIdResponse.json();
   return { data, kreativeIdData };
 }

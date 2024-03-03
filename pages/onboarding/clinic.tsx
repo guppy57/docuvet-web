@@ -89,7 +89,7 @@ export default function OnboardingIndex() {
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "current" },
     { id: "Step 3", name: "Appt types", status: "upcoming" },
-    { id: "Step 3", name: "Team members", status: "upcoming" },
+    { id: "Step 4", name: "Team members", status: "upcoming" },
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
 

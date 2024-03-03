@@ -43,11 +43,10 @@ export default function AuthPage() {
         // we then know they need to onboard
         if (data.veterinarian === null) {
           router.push("/onboarding/clinic");
-
-          // TODO: if the user has the title of "Member"
-          // TODO: then redirect them to the new member onboarding flow
+        } else if (data.veterinarian.title === "Member") {
+          router.push("/onboarding_member/your-profile");
         } else {
-          router.push("/dash");
+          router.push("/dash/appointments");
         }
       });
     }
