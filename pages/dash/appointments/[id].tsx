@@ -17,6 +17,8 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs2";
 import React from "react";
+import CalendarIcon from "@/components/CalendarIcon";
+import getMonth from "@/lib/getMonth";
 
 function Page(): JSX.Element | undefined {
   const router = useRouter();
@@ -57,7 +59,14 @@ function Page(): JSX.Element | undefined {
                 <span>Appointments</span>
                 <CaretRight size={13} weight="bold" />
               </Link>
-              <div>
+              <div className="flex items-center space-x-3">
+                <CalendarIcon
+                  month={getMonth(new Date(data?.start_time).getMonth()).slice(
+                    0,
+                    3
+                  )}
+                  day={new Date(data?.start_time).getDate()}
+                />
                 <h2 className="text-3xl font-bold tracking-tight">{`Appointment with ${data?.customer.first_name} ${data?.customer.last_name}`}</h2>
               </div>
             </Container>

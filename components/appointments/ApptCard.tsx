@@ -17,7 +17,6 @@ import { useToast } from "@/components/ui/use-toast";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import {
-  Calendar,
   Clock,
   Notepad,
   Notebook,
@@ -31,6 +30,7 @@ import EditAppointmentButton from "@/components/appointments/EditAppointmentButt
 import DeleteAppointmentButton from "@/components/appointments/DeleteAppointmentButton";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
+import CalendarIcon from "@/components/CalendarIcon";
 
 interface ApptCardProps {
   appt: {
@@ -199,10 +199,8 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
               <ApptSheetStatus status={props.appt.status} />
             </div>
           </SheetDescription>
-          <div className="flex items-center justify-start space-x-2 pt-6">
-            <div className="rounded-xl p-2.5 border-2 bg-white border-neutrals-6">
-              <Calendar weight="regular" className="w-7 h-7 text-neutrals-7" />
-            </div>
+          <div className="flex items-center justify-start space-x-3 pt-6">
+            <CalendarIcon month={getMonth(month).slice(0, 3)} day={date} />
             <div>
               <p className="font-medium text-neutrals-13 text-lg tracking-tight">{`${getDay(
                 day
