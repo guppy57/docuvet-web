@@ -7,7 +7,6 @@ import {
   deleteAppointmentType,
   editAppointmentType,
 } from "@/lib/appointment_types";
-import { getSections } from "@/lib/sections";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -56,6 +55,7 @@ interface Section {
 }
 
 interface SingleTypeProps {
+  numberOfTypes: number;
   allSections: any[];
   isAdmin: boolean;
   typeId: number;
@@ -125,6 +125,13 @@ export default function SingleType(props: SingleTypeProps) {
   });
 
   const handleDelete = () => {
+    if (props.numberOfTypes === 1) {
+      toast({
+        title: "You can't delete the last appointment type!",
+        description: "You need at least one appointment type in your clinic.",
+      });
+      return;
+    }
     deleteType.mutate();
   };
 

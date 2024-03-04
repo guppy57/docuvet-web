@@ -87,6 +87,7 @@ export default function AppointmentTypesManager(
               return (
                 <TabsContent key={type.id} value={index.toString()}>
                   <SingleType
+                    numberOfTypes={data.appointment_types.length}
                     allSections={sectionsQuery.data.sections}
                     isAdmin={props.isAdmin}
                     typeId={type.id}

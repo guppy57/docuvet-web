@@ -30,7 +30,6 @@ import { createAppointmentType } from "@/lib/appointment_types";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
-import { getSections } from "@/lib/sections";
 
 interface NewTypeButtonProps {
   invalidate: () => void;
@@ -58,10 +57,8 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
       const type: any = {
         title: data.title,
         additional_description: data.additional_description,
-        sections: data.sections.map((id) => parseInt(id)),
+        section_ids: data.sections.map((id) => parseInt(id)),
       };
-
-      console.log(type);
 
       return await createAppointmentType(cookies.kreative_id_key, type);
     },
