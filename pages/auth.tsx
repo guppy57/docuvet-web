@@ -43,7 +43,7 @@ export default function AuthPage() {
         // we then know they need to onboard
         if (data.veterinarian === null) {
           router.push("/onboarding/clinic");
-        } else if (data.veterinarian.title === "Member") {
+        } else if (data.veterinarian.title === "New Member") {
           router.push("/onboarding_member/your-profile");
         } else {
           router.push("/dash/appointments");
