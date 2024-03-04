@@ -11,7 +11,7 @@ const nextConfig = {
         source: "/",
         destination: "/dash/appointments",
         permanent: true,
-      }
+      },
     ];
   },
   reactStrictMode: true,
@@ -35,7 +35,6 @@ const nextConfig = {
 
 module.exports = nextConfig;
 
-
 // Injected content via Sentry wizard below
 
 const { withSentryConfig } = require("@sentry/nextjs");
@@ -49,7 +48,7 @@ module.exports = withSentryConfig(
     // Suppresses source map uploading logs during build
     silent: true,
     org: "kreative",
-    project: "javascript-nextjs",
+    project: "kreativedocuvet-com",
   },
   {
     // For all available options, see:
