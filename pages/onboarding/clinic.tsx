@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
@@ -92,6 +92,16 @@ export default function OnboardingIndex() {
     { id: "Step 4", name: "Team members", status: "upcoming" },
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
+
+  useEffect(() => {
+    if (!account.roles) return;
+
+    for (let i = 0; i < account.roles.length; i++) {
+      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
+        router.push("/dash/appointments");
+      }
+    }
+  }, [account, router]);
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {

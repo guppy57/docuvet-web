@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
@@ -7,9 +7,12 @@ import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
 import AppointmentTypesManager from "@/components/appointment_types/AppointmentTypesManager";
+import { accountStore } from "@/stores/account";
+import { useAtom } from "jotai";
 
 export default function ApptTypesOnboarding() {
   const router = useRouter();
+  const [account] = useAtom(accountStore);
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
@@ -17,6 +20,17 @@ export default function ApptTypesOnboarding() {
     { id: "Step 4", name: "Team members", status: "upcoming" },
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
+
+  useEffect(() => {
+    if (!account.roles) return;
+
+    for (let i = 0; i < account.roles.length; i++) {
+      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
+        router.push("/dash/appointments");
+      }
+    }
+  }, [account, router]);
+
   return (
     <div>
       <Authenticate permissions={["DOCUVET_ORG_ADMIN"]}>

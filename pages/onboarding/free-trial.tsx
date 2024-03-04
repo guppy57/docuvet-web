@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { useAtom } from "jotai";
 import { useQuery } from "@tanstack/react-query";
@@ -25,6 +25,16 @@ export default function FreeTrialOnboarding() {
     { id: "Step 4", name: "Team members", status: "complete" },
     { id: "Step 5", name: "Free trial 🎉", status: "current" },
   ]);
+
+  useEffect(() => {
+    if (!account.roles) return;
+
+    for (let i = 0; i < account.roles.length; i++) {
+      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
+        router.push("/dash/appointments");
+      }
+    }
+  }, [account, router]);
 
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["providers_count"],
