@@ -1,4 +1,4 @@
-export async function getFields(kreative_id_key: string) {
+export async function getFields(key: string) {
   const requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/fields`
 
   const response = await fetch(requestUrl, {
@@ -6,7 +6,7 @@ export async function getFields(kreative_id_key: string) {
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
-      "Kreative-Id-Key": kreative_id_key,
+      "Kreative-Id-Key": key,
     },
   });
 

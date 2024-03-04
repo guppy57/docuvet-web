@@ -7,7 +7,6 @@ import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import Error from "@/components/Error";
 import ApptPageSkeleton from "@/components/appointments/ApptPageSkeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import RecordManager from "@/components/appointments/RecordManager";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { getAppointmentById } from "@/lib/appointments";

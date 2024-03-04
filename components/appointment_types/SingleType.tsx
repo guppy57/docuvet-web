@@ -7,7 +7,7 @@ import {
   deleteAppointmentType,
   editAppointmentType,
 } from "@/lib/appointment_types";
-import { getFields } from "@/lib/fields";
+import { getSections } from "@/lib/sections";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -24,7 +24,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -42,31 +41,37 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
 } from "@/components/ui/dialog2";
 
 interface Field {
-  id: number;
+  field_id: number;
   title: string;
-  description: string;
-  category: string;
+  species: string[];
+}
+
+interface Section {
+  section_id: number;
+  title: string;
+  fields: Field[];
 }
 
 interface SingleTypeProps {
+  allSections: any[];
   isAdmin: boolean;
   typeId: number;
   title: string;
   additional_description: string;
   clinic_id: number;
-  fields: Field[];
+  created_at: string;
+  sections: Section[];
 }
 
 const FormSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
   additional_description: z.string().optional(),
   // these are technically the 'categories' but i didn't want to change them right now
-  fields: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: "You have to select at least one field.",
+  sections: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You have to select at least one section.",
   }),
 });
 
@@ -75,39 +80,6 @@ export default function SingleType(props: SingleTypeProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-
-  const fieldsQuery = useQuery({
-    queryKey: ["fields"],
-    queryFn: async () => {
-      return await getFields(cookies.kreative_id_key);
-    },
-  });
-
-  // returns grouped and sorted CATEGORIES from the db.Field table
-  function getCategoriesFromFields(): any {
-    const values: any[] = [];
-    const fields = fieldsQuery.data.fields;
-    const groupedByCategories = _.groupBy(fields, "category");
-    const sortedCategories = _.sortBy(
-      Object.keys(groupedByCategories),
-      (item) => item.toLowerCase()
-    );
-
-    sortedCategories.map((category) => {
-      values.push({ id: category, label: category });
-    });
-
-    return { values, groupedByCategories };
-  }
-
-  // returns grouped and sorted CATEGORIES for the Appointment Type
-  function getGroups(): any {
-    const groupedFields = _.groupBy(props.fields, "category");
-    const sortedKeys = _.sortBy(Object.keys(groupedFields), (item) =>
-      item.toLowerCase()
-    );
-    return { sortedKeys, groupedFields };
-  }
 
   const deleteType = useMutation({
     mutationFn: async () => {
@@ -127,21 +99,10 @@ export default function SingleType(props: SingleTypeProps) {
 
   const editType = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
-      const field_ids: number[] = [];
-
-      data.fields.map((field) => {
-        // get a list of field_ids for the category
-        const category = getCategoriesFromFields().groupedByCategories[field];
-        category.map((item: any) => {
-          field_ids.push(item.id);
-        });
-      });
-
       const type = {
-        title: data.title || props.title,
-        additional_description:
-          data.additional_description || props.additional_description,
-        field_ids,
+        title: data.title!,
+        additional_description: data.additional_description!,
+        section_ids: data.sections.map((section: string) => parseInt(section)),
       };
 
       return await editAppointmentType(
@@ -172,7 +133,9 @@ export default function SingleType(props: SingleTypeProps) {
     defaultValues: {
       title: props.title,
       additional_description: props.additional_description,
-      fields: getGroups().sortedKeys,
+      sections: props.sections.map((section: Section) =>
+        section.section_id.toString()
+      ),
     },
   });
 
@@ -243,16 +206,40 @@ export default function SingleType(props: SingleTypeProps) {
         <h2 className="text-2xl text-center font-bold tracking-tight">
           {props.title}
         </h2>
-        {getGroups().sortedKeys.map((key: any) => (
-          <div key={key} className="py-4">
-            <p className="text-lg font-bold text-brand-forrest">{key}</p>
+        {props.sections.map((section: Section) => (
+          <div key={section.section_id} className="py-4">
+            <p className="text-lg font-bold text-brand-forrest">
+              {section.title}
+            </p>
             <p className="flex flex-wrap">
               <span className="text-md font-bold mr-1.5">Includes: </span>
-              {getGroups().groupedFields[key].map((field: any) => (
-                <span key={field.id} className="text-md mr-1.5">
-                  {field.title},
-                </span>
-              ))}
+              {section.fields.map((field: Field, index: number) => {
+                if (field.species.length === 10) {
+                  return (
+                    <span key={field.field_id} className="text-md mr-1.5">
+                      {field.title}
+                      {index === section.fields.length - 1 ? "." : ","}
+                    </span>
+                  );
+                } else {
+                  return (
+                    <span key={field.field_id} className="text-md mr-1.5">
+                      {field.title}{" "}
+                      <span className="font-medium italic text-brand-seafoam">
+                        (
+                        {field.species.map((species: string, index: number) => (
+                          <span key={species}>
+                            <span>{species}</span>
+                            {index === field.species.length - 1 ? " " : ","}
+                          </span>
+                        ))}{" "}
+                        only)
+                      </span>
+                      {index === section.fields.length - 1 ? "." : ","}
+                    </span>
+                  );
+                }
+              })}
             </p>
           </div>
         ))}
@@ -290,53 +277,52 @@ export default function SingleType(props: SingleTypeProps) {
             />
             <FormField
               control={form.control}
-              name="fields"
+              name="sections"
               render={() => (
                 <FormItem>
                   <div className="mb-4">
                     <FormLabel className="text-base">Sections</FormLabel>
                   </div>
-                  {getCategoriesFromFields().values.map(
-                    (item: { id: number; label: string }) => (
-                      <FormField
-                        key={item.id}
-                        control={form.control}
-                        name="fields"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={item.id}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(
-                                    item.id.toString()
-                                  )}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([
-                                          ...field.value,
-                                          item.id,
-                                        ])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) =>
-                                              value !== item.id.toString()
-                                          )
-                                        );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {item.label}
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    )
-                  )}
+                  {props.allSections.map((section: any) => (
+                    <FormField
+                      key={section.id}
+                      control={form.control}
+                      name={`sections`}
+                      render={({ field }) => {
+                        return (
+                          <FormItem
+                            key={section.id}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value?.includes(
+                                  section.id.toString()
+                                )}
+                                onCheckedChange={(checked) => {
+                                  console.log(checked);
+                                  return checked
+                                    ? field.onChange([
+                                        ...field.value,
+                                        section.id.toString(),
+                                      ])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                          (value) =>
+                                            value !== section.id.toString()
+                                        )
+                                      );
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              {section.title}
+                            </FormLabel>
+                          </FormItem>
+                        );
+                      }}
+                    />
+                  ))}
                   <FormMessage />
                 </FormItem>
               )}

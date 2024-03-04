@@ -13,6 +13,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs3";
 import { motion } from "framer-motion";
+import { getSections } from "@/lib/sections";
 
 interface AppointmentTypesManagerProps {
   isAdmin: boolean;
@@ -30,6 +31,15 @@ export default function AppointmentTypesManager(
     },
   });
 
+  const sectionsQuery = useQuery({
+    queryKey: ["sections"],
+    queryFn: async () => {
+      const data = await getSections(cookies.kreative_id_key);
+      console.log(data);
+      return data;
+    },
+  });
+
   return (
     <Tabs defaultValue={"0"} className="block w-full">
       <div className="grid grid-cols-3 gap-4">
@@ -38,12 +48,16 @@ export default function AppointmentTypesManager(
             <span className="font-regular text-neutrals-10">
               Appointment Types
             </span>
-            {props.isAdmin && (
-              <NewApptTypeButton invalidate={() => {}} isSubscribed={true} />
+            {props.isAdmin && sectionsQuery.data && (
+              <NewApptTypeButton
+                invalidate={() => {}}
+                isSubscribed={true}
+                allSections={sectionsQuery.data.sections}
+              />
             )}
           </div>
           {isLoading && <TypesListSkeleton />}
-          {isSuccess && data && (
+          {isSuccess && data && sectionsQuery.data && (
             <TabsList
               dir="vertical"
               className="space-y-2 flex flex-col items-start"
@@ -68,23 +82,33 @@ export default function AppointmentTypesManager(
         <div className="col-span-2 pl-4 -mt-4">
           {isLoading && <SingleApptSkeleton />}
           {isSuccess &&
+            sectionsQuery.isSuccess &&
             data.appointment_types.map((type: any, index: number) => {
               return (
                 <TabsContent key={type.id} value={index.toString()}>
                   <SingleType
+                    allSections={sectionsQuery.data.sections}
                     isAdmin={props.isAdmin}
                     typeId={type.id}
                     title={type.title}
                     additional_description={type.additional_description}
                     clinic_id={type.clinic_id}
-                    fields={type.appointment_type_fields.map((field: any) => {
-                      return {
-                        id: field.id,
-                        title: field.field_info.title,
-                        description: field.field_info.additional_description,
-                        category: field.field_info.category,
-                      };
-                    })}
+                    created_at={type.created_at}
+                    sections={type.appointment_type_sections.map(
+                      (section: any) => {
+                        return {
+                          section_id: section.section_id,
+                          title: section.section.title,
+                          fields: section.section.fields.map((field: any) => {
+                            return {
+                              field_id: field.id,
+                              title: field.title,
+                              species: field.species_names,
+                            };
+                          }),
+                        };
+                      }
+                    )}
                   />
                 </TabsContent>
               );

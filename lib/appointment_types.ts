@@ -1,7 +1,7 @@
 interface ApptTypeData {
   title: string;
   additional_description: string;
-  field_ids: number[];
+  section_ids: number[];
 }
 
 export async function getAppointmentTypes(key: string) {

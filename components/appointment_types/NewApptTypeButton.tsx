@@ -30,19 +30,20 @@ import { createAppointmentType } from "@/lib/appointment_types";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
-import { getFields } from "@/lib/fields";
+import { getSections } from "@/lib/sections";
 
 interface NewTypeButtonProps {
   invalidate: () => void;
   isSubscribed: boolean;
+  allSections: any[];
 }
 
 const FormSchema = z.object({
   title: z.string().min(1, { message: "Title is required." }),
   additional_description: z.string().optional(),
   // these are technically the 'categories' but i didn't want to change them right now
-  fields: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: "You have to select at least one field.",
+  sections: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You have to select at least one section.",
   }),
 });
 
@@ -52,46 +53,12 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const fieldsQuery = useQuery({
-    queryKey: ["fields"],
-    queryFn: async () => {
-      return await getFields(cookies.kreative_id_key);
-    },
-  });
-
-  // returns grouped and sorted CATEGORIES from the db.Field table
-  function getCategoriesFromFields(): any {
-    const values: any[] = [];
-    const fields = fieldsQuery.data.fields;
-    const groupedByCategories = _.groupBy(fields, "category");
-    const sortedCategories = _.sortBy(
-      Object.keys(groupedByCategories),
-      (item) => item.toLowerCase()
-    );
-
-    sortedCategories.map((category) => {
-      values.push({ id: category, label: category });
-    });
-
-    return { values, groupedByCategories };
-  }
-
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
-      const field_ids: number[] = [];
-
-      data.fields.map((field) => {
-        // get a list of field_ids for the category
-        const category = getCategoriesFromFields().groupedByCategories[field];
-        category.map((item: any) => {
-          field_ids.push(item.id);
-        });
-      });
-
       const type: any = {
         title: data.title,
         additional_description: data.additional_description,
-        field_ids,
+        sections: data.sections.map((id) => parseInt(id)),
       };
 
       console.log(type);
@@ -117,7 +84,7 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
     defaultValues: {
       title: "",
       additional_description: "",
-      fields: [],
+      sections: [],
     },
   });
 
@@ -178,53 +145,52 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
             />
             <FormField
               control={form.control}
-              name="fields"
+              name="sections"
               render={() => (
                 <FormItem>
                   <div className="mb-4">
                     <FormLabel className="text-base">Sections</FormLabel>
                   </div>
-                  {getCategoriesFromFields().values.map(
-                    (item: { id: number; label: string }) => (
-                      <FormField
-                        key={item.id}
-                        control={form.control}
-                        name="fields"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={item.id}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(
-                                    item.id.toString()
-                                  )}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([
-                                          ...field.value,
-                                          item.id,
-                                        ])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) =>
-                                              value !== item.id.toString()
-                                          )
-                                        );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {item.label}
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    )
-                  )}
+                  {props.allSections.map((section: any) => (
+                    <FormField
+                      key={section.id}
+                      control={form.control}
+                      name={`sections`}
+                      render={({ field }) => {
+                        return (
+                          <FormItem
+                            key={section.id}
+                            className="flex flex-row items-start space-x-3 space-y-0"
+                          >
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value?.includes(
+                                  section.id.toString()
+                                )}
+                                onCheckedChange={(checked) => {
+                                  console.log(checked);
+                                  return checked
+                                    ? field.onChange([
+                                        ...field.value,
+                                        section.id.toString(),
+                                      ])
+                                    : field.onChange(
+                                        field.value?.filter(
+                                          (value) =>
+                                            value !== section.id.toString()
+                                        )
+                                      );
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              {section.title}
+                            </FormLabel>
+                          </FormItem>
+                        );
+                      }}
+                    />
+                  ))}
                   <FormMessage />
                 </FormItem>
               )}
