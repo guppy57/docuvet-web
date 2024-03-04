@@ -57,10 +57,7 @@ export default function TeamSection(props: TeamSectionProps) {
 
       let users: any[] = [];
 
-      console.log(data);
-
       data.users.forEach((user: IAccount) => {
-        console.log(user);
         const labels: any[] = [];
         let userIsAdmin = false;
         let userRole = "nonprovider";
@@ -68,7 +65,7 @@ export default function TeamSection(props: TeamSectionProps) {
         user.roles.forEach((role: IAccountRole) => {
           if (role.rid === "DOCUVET_ORG_ADMIN") {
             userIsAdmin = true;
-            labels.push({
+            labels.unshift({
               icon: (
                 <CrownSimple className="h-4 w-4 text-[#CA7428]" weight="bold" />
               ),
@@ -93,7 +90,7 @@ export default function TeamSection(props: TeamSectionProps) {
           }
         });
 
-        users.push({
+        const newUser = {
           ksn: user.ksn,
           avatar_url: user.profilePicture,
           mainText: `${user.firstName} ${user.lastName}`,
@@ -101,7 +98,10 @@ export default function TeamSection(props: TeamSectionProps) {
           labels,
           userIsAdmin,
           userRole,
-        });
+        };
+
+        if (user.ksn === account.ksn) users.unshift(newUser);
+        else users.push(newUser);
       });
 
       return users;
@@ -109,7 +109,7 @@ export default function TeamSection(props: TeamSectionProps) {
   });
 
   const removeMember = useMutation({
-    mutationFn: ({ ksn, email }: { ksn: number; email: string; }) => {
+    mutationFn: ({ ksn, email }: { ksn: number; email: string }) => {
       return removeUser({ ksn, email, key: cookies.kreative_id_key });
     },
     onError: (error) => {
