@@ -39,7 +39,7 @@ function Label(props: LabelProps): JSX.Element {
 function TableItem(props: TableItemProps): JSX.Element {
   return (
     <div
-      className={`py-2 px-4 flex justify-start items-center space-x-3 ${
+      className={`py-2 px-4 flex justify-start items-center space-x-2 ${
         props.onClick ? "hover:cursor-pointer" : ""
       }`}
       onClick={props.onClick}
@@ -47,12 +47,12 @@ function TableItem(props: TableItemProps): JSX.Element {
       <Image
         src={props.avatar_url}
         alt={`${props.mainText} avatar`}
-        className="h-10 w-10 rounded-full mr-1"
+        className="h-8 w-8 rounded-full mr-1"
         width={24}
         height={24}
       />
       <div className="flex items-center space-x-2 flex-wrap">
-        <h3 className="text-neutrals-13 font-medium text-lg tracking-tight">
+        <h3 className="text-neutrals-13 font-medium text-[16px] tracking-tight">
           {props.mainText}
         </h3>
         <p className="text-neutrals-8 text-md">{props.supportingText}</p>
