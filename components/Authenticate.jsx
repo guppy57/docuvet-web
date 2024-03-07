@@ -117,6 +117,14 @@ export default function Authenticate({ children, permissions }) {
               // we set the account data in the global state so that the application can access it anywhere
               setAccount(account);
 
+              // send identify event to segment
+              global?.analytics?.identify(account.ksn, {
+                email: account.email,
+                firstName: account.firstName,
+                lastName: account.lastName,
+                roles: account.roles,
+              });
+
               // once all operations are completed, we set authenticated to true
               setAuthenticated(true);
             }

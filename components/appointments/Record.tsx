@@ -66,6 +66,13 @@ export default function Record(props: RecordProps) {
     const text = document.getElementById("medical_record")?.innerText;
     navigator.clipboard.writeText(text!);
 
+    // @ts-ignore
+    global?.analytics?.track("record_copied_to_clipboard", { 
+      appointmentId: props.appointment_id,
+      patientId: props.patient_id,
+      appointmentType: props.appointment_type,
+    });
+
     toast({
       title: "Copied to clipboard",
       description: "The medical record has been copied to your clipboard.",
