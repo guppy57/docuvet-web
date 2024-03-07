@@ -5,6 +5,9 @@ import { DataTable } from "./data-table";
 import { useQuery } from "@tanstack/react-query";
 import { getCustomers } from "@/lib/customers";
 import { useCookies } from "react-cookie";
+import PatientManager from "@/components/patients/PatientManager";
+import SectionDivider from "@/components/SectionDivider";
+import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import TableSkeleton from "@/components/TableSkeleton";
 import {
   Sheet,
@@ -30,8 +33,8 @@ export default function CustomersTable() {
     },
   });
 
-  function handleRowClick(row: ICustomer) {
-    console.log(row);
+  function handleRowClick(customer: ICustomer) {
+    setCustomer(customer);
     setOpen(true);
   }
 
@@ -48,11 +51,24 @@ export default function CustomersTable() {
             />
             <SheetContent side="right" className="w-[600px]">
               <SheetHeader>
-                <SheetTitle className="text-2xl font-bold mt-4">
-                  Customer sheet
-                </SheetTitle>
-                <SheetDescription>This is my description</SheetDescription>
+                <div className="flex items-center space-x-3 mt-6">
+                  <CustomerAvatar
+                    className="h-12 w-12"
+                    iconInt={customer?.avatar_bg_int!}
+                    customerInitials={`${customer?.first_name!.charAt(
+                      0
+                    )}${customer?.last_name!.charAt(0)}`}
+                  />
+                  <div className="flex flex-col justify-center">
+                    <p className="text-2xl font-medium tracking-tight">{`${customer?.first_name} ${customer?.last_name}`}</p>
+                    <p className="text-sm font-medium text-neutrals-8">
+                      {customer?.email}
+                    </p>
+                  </div>
+                </div>
               </SheetHeader>
+              <div className="border-t border-neutrals-5 my-6" />
+              <PatientManager customerId={parseInt(customer?.id!)} />
             </SheetContent>
           </Sheet>
         </div>
