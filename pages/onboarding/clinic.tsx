@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
@@ -22,6 +22,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import {
@@ -31,7 +32,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { getSpecies } from "@/lib/species";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -56,19 +60,9 @@ const formSchema = z.object({
   country: z.string().min(2, {
     message: "Country must be at least 2 characters long",
   }),
-  specialty: z.enum(
-    [
-      "equine",
-      "small_animal",
-      "production_animal",
-      "exotic",
-      "small_large_mix",
-      "everything",
-    ],
-    {
-      required_error: "Please select a speciality for your clinic",
-    }
-  ),
+  species: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You have to select at least one species.",
+  }),
   title: z.string().min(2, {
     message: "Title must be at least 2 characters long",
   }),
@@ -103,6 +97,13 @@ export default function OnboardingIndex() {
     }
   }, [account, router]);
 
+  const species = useQuery({
+    queryKey: ["species"],
+    queryFn: async () => {
+      return await getSpecies({ key: cookies.kreative_id_key });
+    },
+  });
+
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
       const response = await createClinicOnboarding({
@@ -121,6 +122,18 @@ export default function OnboardingIndex() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      clinicSize: "",
+      address1: "",
+      address2: "",
+      city: "",
+      state: "",
+      zip: "",
+      country: "",
+      species: [],
+      title: "",
+    },
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -131,7 +144,7 @@ export default function OnboardingIndex() {
     <div>
       <Authenticate permissions={["DOCUVET_BASE"]}>
         <Navbar gradientStyle="2" />
-        <Container>
+        <Container className="mb-24">
           <Steps steps={steps} />
           <div className="mb-4">
             <span className="text-brand-forrest px-4 py-[6px] rounded-full border border-brand-forrest">
@@ -284,36 +297,82 @@ export default function OnboardingIndex() {
                     />
                     <FormField
                       control={form.control}
-                      name="specialty"
-                      render={({ field }) => (
+                      name="species"
+                      render={() => (
                         <FormItem>
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select your clinic's speciality..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="equine">Equine</SelectItem>
-                              <SelectItem value="small_animal">
-                                Small animal
-                              </SelectItem>
-                              <SelectItem value="production_animal">
-                                Production animal
-                              </SelectItem>
-                              <SelectItem value="exotic">Exotic</SelectItem>
-                              <SelectItem value="small_large_mix">
-                                Small/Large mix
-                              </SelectItem>
-                              <SelectItem value="everything">
-                                We see everything!
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
+                          <div className="mb-4 pt-2 font-medium text-brand-forrest">
+                            Which species do you serve?
+                          </div>
+                          {species.isLoading && (
+                            <div className="grid grid-cols-2">
+                              <div className="space-y-2">
+                                {Array.from({ length: 5 }).map((_, i) => (
+                                  <div
+                                    key={i}
+                                    className="flex items-center justify-start"
+                                  >
+                                    <Skeleton className="w-4 h-4 mr-2" />
+                                    <Skeleton className="w-[65%] h-4" />
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="space-y-2">
+                                {Array.from({ length: 5 }).map((_, i) => (
+                                  <div
+                                    key={i}
+                                    className="flex items-center justify-start"
+                                  >
+                                    <Skeleton className="w-4 h-4 mr-2" />
+                                    <Skeleton className="w-[65%] h-4" />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-3 gap-2">
+                            {species.isSuccess &&
+                              species.data &&
+                              species.data.species.map((species: any) => (
+                                <FormField
+                                  key={species.id}
+                                  control={form.control}
+                                  name="species"
+                                  render={({ field }) => {
+                                    return (
+                                      <FormItem
+                                        key={species.id}
+                                        className="flex flex-row items-start space-x-3 space-y-0"
+                                      >
+                                        <FormControl>
+                                          <Checkbox
+                                            checked={field.value?.includes(
+                                              species.id.toString()
+                                            )}
+                                            onCheckedChange={(checked) => {
+                                              return checked
+                                                ? field.onChange([
+                                                    ...field.value,
+                                                    species.id.toString(),
+                                                  ])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                      (value) =>
+                                                        value !==
+                                                        species.id.toString()
+                                                    )
+                                                  );
+                                            }}
+                                          />
+                                        </FormControl>
+                                        <FormLabel className="font-normal">
+                                          {species.name}
+                                        </FormLabel>
+                                      </FormItem>
+                                    );
+                                  }}
+                                />
+                              ))}
+                          </div>
                         </FormItem>
                       )}
                     />
