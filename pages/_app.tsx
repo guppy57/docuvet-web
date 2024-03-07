@@ -1,9 +1,11 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
+import Script from "next/script";
 import localFont from "next/font/local";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/toaster";
+import * as snippet from "@segment/snippet";
 
 const queryClient = new QueryClient();
 
@@ -103,6 +105,19 @@ const satoshi = localFont({
   variable: "--font-satoshi",
 });
 
+function renderSnippet() {
+  const opts = {
+    apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
+    page: false,
+  };
+
+  if (process.env.NODE_ENV === "development") {
+    return snippet.max(opts);
+  }
+
+  return snippet.min(opts);
+}
+
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <div>
@@ -112,6 +127,10 @@ export default function App({ Component, pageProps }: AppProps) {
             font-family: ${satoshi.style.fontFamily};
           }
         `}</style>
+        <Script
+          id="segment-script"
+          dangerouslySetInnerHTML={{ __html: renderSnippet() }}
+        />
         <Component {...pageProps} />
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
