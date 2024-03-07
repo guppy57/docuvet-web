@@ -1,12 +1,21 @@
-export async function getPatients({ key }: { key: string }) {
+interface GetPatientsProps {
+  key: string;
+  customerId?: number;
+}
+
+export async function getPatients(props: GetPatientsProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/patients`;
+
+  if (props.customerId) {
+    requestUrl += `?customer_id=${props.customerId}`;
+  }
 
   const response = await fetch(requestUrl, {
     method: 'GET',
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
-      "Kreative-Id-Key": key,
+      "Kreative-Id-Key": props.key,
     },
   });
 
