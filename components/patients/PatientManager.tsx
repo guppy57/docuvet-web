@@ -1,22 +1,78 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, DotsThree } from "@phosphor-icons/react/dist/ssr";
-import { useQuery } from "@tanstack/react-query";
+import {
+  Plus,
+  PencilSimpleLine,
+  TrashSimple,
+} from "@phosphor-icons/react/dist/ssr";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPatients } from "@/lib/patients";
 import { useCookies } from "react-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuLabel,
-  DropdownMenuContent,
-} from "@/components/ui/dropdown-menu";
 import PatientAvatar from "./PatientAvatar";
 import NewPatientDialog from "./NewPatientDialog";
 import IPatient from "@/types/IPatient";
+import EditPatientDialog from "./EditPatientDialog";
+import DeletePatientDialog from "./DeletePatientDialog";
 
 interface PatientManager {
   customerId: number;
+}
+
+interface PatientItemProps {
+  customerId: number;
+  patient: IPatient;
+  handleEdit?: () => void;
+}
+
+function PatientItem(props: PatientItemProps) {
+  const queryClient = useQueryClient();
+
+  function handleDelete() {
+    queryClient.invalidateQueries({ queryKey: ["patients", props.customerId] });
+  }
+
+  return (
+    <div
+      key={props.patient.id}
+      className="flex items-center justify-between p-2 bg-white"
+    >
+      <div className="flex items-center">
+        <PatientAvatar
+          iconInt={props.patient.icon_int}
+          speciesName={props.patient.species.name}
+        />
+        <p className="ml-2 text-neutrals-13 text-md font-medium">
+          {props.patient.name}
+        </p>
+      </div>
+      <div className="flex items-center space-x-1">
+        <EditPatientDialog
+          customerId={props.customerId}
+          patientName={props.patient.name}
+          patientId={props.patient.id}
+          speciesId={props.patient.species.id.toString()}
+          bg={"bg-white/60"}
+        >
+          <Button size="icon" variant="ghost">
+            <PencilSimpleLine weight="bold" className="h-4 w-4" />
+          </Button>
+        </EditPatientDialog>
+        <DeletePatientDialog
+          patientId={props.patient.id}
+          parentCallback={handleDelete}
+        >
+          <Button
+            size="icon"
+            variant="ghost"
+            className="hover:bg-red-100 hover:text-red-500 text-red-600"
+          >
+            <TrashSimple weight="bold" className="h-4 w-4" />
+          </Button>
+        </DeletePatientDialog>
+      </div>
+    </div>
+  );
 }
 
 export default function PatientManager(props: PatientManager) {
@@ -39,7 +95,7 @@ export default function PatientManager(props: PatientManager) {
           Patients
         </p>
         <NewPatientDialog customerId={props.customerId} bg="bg-white/60">
-          <Button size="icon" variant="ghost">
+          <Button size="icon" variant="ghost" className="focus:ring-0">
             <Plus weight="bold" className="h-4 w-4" />
           </Button>
         </NewPatientDialog>
@@ -60,44 +116,21 @@ export default function PatientManager(props: PatientManager) {
           </div>
         </div>
       )}
-      {isSuccess && data.patients.length === 0 && (
+      {isSuccess && data.patients?.length === 0 && (
         <div>
           <p className="text-neutrals-13 text-md font-medium text-center italic">
             No patients for this customer 👀
           </p>
         </div>
       )}
-      {isSuccess && data.patients.length > 0 && (
+      {isSuccess && data.patients?.length > 0 && (
         <div className="rounded-xl border border-neutrals-5 divide-y-2 overflow-hidden">
           {data?.patients.map((patient: IPatient) => (
-            <div
+            <PatientItem
               key={patient.id}
-              className="flex items-center justify-between p-2 bg-white"
-            >
-              <div className="flex items-center">
-                <PatientAvatar
-                  iconInt={patient.icon_int}
-                  speciesName={patient.species.name}
-                />
-                <p className="ml-2 text-neutrals-13 text-md font-medium">
-                  {patient.name}
-                </p>
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="icon" variant="ghost">
-                    <DotsThree weight="bold" className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Manage patient</DropdownMenuLabel>
-                  <DropdownMenuItem>Edit patient</DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <span className="text-red-600 font-medium">Remove patient</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
+              customerId={props.customerId}
+              patient={patient}
+            />
           ))}
         </div>
       )}

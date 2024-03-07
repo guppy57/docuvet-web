@@ -1,0 +1,72 @@
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { useCookies } from "react-cookie";
+import { deletePatient } from "@/lib/patients";
+import { useToast } from "@/components/ui/use-toast";
+
+interface DeletePatientDialogProps {
+  patientId: number;
+  parentCallback: (arg: boolean) => void;
+  children: React.ReactNode;
+}
+
+export default function DeletePatientDialog(
+  props: DeletePatientDialogProps
+): JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const [cookies] = useCookies(["kreative_id_key"]);
+  const { toast } = useToast();
+
+  async function handleDelete() {
+    await deletePatient({
+      key: cookies.kreative_id_key,
+      id: props.patientId,
+    });
+    setIsOpen(false);
+    toast({
+      title: "Patient deleted 🔥",
+      description: "The patient has been successfully deleted.",
+    });
+    props.parentCallback(true);
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{props.children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <p className="font-bold tracking-tight text-2xl">Are you sure?</p>
+        </DialogHeader>
+        <p className="text-md">
+          Deleting this patient will remove them for all users across your
+          clinic.{" "}
+          <span className="text-red-600 font-medium">
+            This action is irreversible.
+          </span>
+        </p>
+        <DialogFooter className="flex items-center gap-2">
+          <DialogClose asChild>
+            <Button className="w-1/2 text-md" type="button" variant="secondary">
+              Nevermind
+            </Button>
+          </DialogClose>
+          <Button
+            variant={"destructive"}
+            className="w-1/2 text-md"
+            onClick={handleDelete}
+          >
+            Yes, delete
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

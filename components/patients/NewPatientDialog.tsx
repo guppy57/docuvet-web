@@ -114,7 +114,6 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
       });
     },
     onSuccess: (data: any) => {
-      console.log(data);
       queryClient.invalidateQueries({ queryKey: ["patients"] }).then(() => {
         if (props.parentCallback) {
           props.parentCallback(data.patient.id);

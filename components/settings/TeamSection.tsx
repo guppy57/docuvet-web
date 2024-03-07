@@ -138,13 +138,11 @@ export default function TeamSection(props: TeamSectionProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Manage user</DropdownMenuLabel>
-
             <DropdownMenuItem>
               <DialogTrigger className="w-full flex justify-start">
                 <div>Edit roles</div>
               </DialogTrigger>
             </DropdownMenuItem>
-
             {props.isSelf ? null : (
               <DropdownMenuItem
                 onClick={() => {
