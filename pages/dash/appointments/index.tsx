@@ -43,7 +43,7 @@ export default function Appointments() {
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="appointments" gradientType="regular" />
-      <div className="pb-24">
+      <div className="pb-24 min-h-screen">
         <Container>
           <PageHeader>
             <WelcomeMessage

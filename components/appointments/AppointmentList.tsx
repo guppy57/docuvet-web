@@ -60,16 +60,12 @@ export default function AppointmentList({
     isFetchingNextPage,
     isLoading,
   } = useInfiniteQuery({
-    queryKey: ["appointments"],
+    queryKey: ["appointments", direction],
     queryFn: async ({ pageParam }) => {
       return fetchPage(pageParam);
     },
-    getNextPageParam: (lastPage: any, pages: any) => {
-      const min_start_time = lastPage?.min_start_time;
-      const max_start_time = lastPage?.max_start_time;
-
+    getNextPageParam: (lastPage: any) => {
       if (lastPage?.appointments.length <= 0) return undefined;
-
       return lastPage?.cursor;
     },
     initialPageParam: 0,
@@ -83,7 +79,7 @@ export default function AppointmentList({
         event.target.scrollingElement;
 
       // if the user is at the bottom of the page and react-query is not fetching
-      if (!fetching && scrollHeight - scrollTop <= clientHeight - 500) {
+      if (!fetching && scrollHeight - scrollTop <= clientHeight + 2500) {
         fetching = true;
         console.log("fetching next page");
         if (hasNextPage || true) await fetchNextPage();

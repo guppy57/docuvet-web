@@ -63,6 +63,9 @@ export default function AppointmentMap({
     "date_info.dateString"
   );
   let groupKeys = Object.keys(groupedAppointments);
+
+  // TODO: sort the groupKeys based on the direction here instead of assuming the appointments come in chronological order
+
   if (direction === "past") groupKeys = _.reverse(groupKeys);
 
   return (

@@ -25,7 +25,7 @@ export async function getAppointments({
   const end = end_time.toISOString();
 
   let requestUrl =
-    `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/appointments?start_time=${start}&end_time=${end}`;
+    `${process.env.NEXT_PUBLIC_API_URL}/api/appointments?start_time=${start}&end_time=${end}`;
 
   const response = await fetch(requestUrl, {
     method: 'GET',
