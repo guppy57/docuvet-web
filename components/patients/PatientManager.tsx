@@ -49,9 +49,7 @@ function PatientItem(props: PatientItemProps) {
       <div className="flex items-center space-x-1">
         <EditPatientDialog
           customerId={props.customerId}
-          patientName={props.patient.name}
           patientId={props.patient.id}
-          speciesId={props.patient.species.id.toString()}
           bg={"bg-white/60"}
         >
           <Button size="icon" variant="ghost">

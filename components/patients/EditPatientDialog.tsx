@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -60,9 +60,7 @@ interface EditPatientDialogProps {
   triggerStyles?: string;
   parentCallback?: (patient: IPatient) => void;
   customerId?: number;
-  patientName: string;
   patientId: number;
-  speciesId: string;
   bg?: string;
 }
 
@@ -84,6 +82,39 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [_customer, setCustomer] = useState<number>();
   const { toast } = useToast();
+  const [patient, setPatient] = useState<IPatient | null>(null);
+
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      name: patient?.name,
+      species_id: patient?.species.id.toString(),
+      customer_id: props.customerId || undefined,
+    },
+  });
+
+  const getPatientFromCache = useCallback(async () => {
+    const data: any = await queryClient.getQueryData([
+      "patients",
+      props.customerId,
+    ]);
+
+    // return the object that has the same patient_id in the data array
+    return data.patients.find(
+      (patient: IPatient) => patient.id === props.patientId
+    );
+  }, [props, queryClient]);
+
+  useEffect(() => {
+    getPatientFromCache().then((data: IPatient) => {
+      setPatient(data);
+      form.reset({
+        name: data?.name,
+        species_id: data?.species.id.toString(),
+        customer_id: props.customerId,
+      });
+    });
+  }, [getPatientFromCache, form, props.customerId, props.patientId]);
 
   const customersQuery = useQuery({
     queryKey: ["customers"],
@@ -125,7 +156,7 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
         }
 
         toast({
-          title: `${props.patientName} has been updated! 🎉`,
+          title: `${patient?.name} has been updated! 🎉`,
           description: "Everyone at your clinic will see the changes.",
         });
         setOpen(false);
@@ -133,15 +164,6 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
           form.reset();
         }, 300);
       });
-    },
-  });
-
-  const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
-    defaultValues: {
-      name: props.patientName,
-      species_id: props.speciesId,
-      customer_id: props.customerId || undefined,
     },
   });
 
@@ -176,6 +198,10 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
         >
           <DialogHeader>
             <DialogTitle>Edit this patient</DialogTitle>
+            <p className="text-neutrals-8 text-sm">
+              Note, this will update the patient for all users across your
+              clinic.
+            </p>
             <DialogClose />
           </DialogHeader>
           <Form {...form}>
