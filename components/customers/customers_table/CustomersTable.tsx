@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import ICustomer from "@/types/ICustomer";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
@@ -30,11 +30,6 @@ export default function CustomersTable() {
       return customers;
     },
   });
-
-  useEffect(() => {
-    if (!customer) return;
-    setCustomer(customer);
-  }, [data, customer]);
 
   function handleRowClick(customer: ICustomer) {
     console.log("row clicked");
