@@ -26,6 +26,7 @@ import {
   MagnifyingGlass,
 } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";
+import NewCustomerDialog from "../NewCustomerDialog";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -79,15 +80,17 @@ export function DataTable<TData, TValue>({
           }
           className="w-full bg-white/65 rounded-lg"
         />
-        <Button
-          size={"sm"}
-          variant="default"
-          onClick={() => console.log("clicked")}
-          animated
-        >
-          <Plus weight="bold" className="h-auto w-4 mr-2" />
-          Add customer
-        </Button>
+        <NewCustomerDialog>
+          <Button
+            size={"sm"}
+            variant="default"
+            onClick={() => console.log("clicked")}
+            animated
+          >
+            <Plus weight="bold" className="h-auto w-4 mr-2" />
+            Add customer
+          </Button>
+        </NewCustomerDialog>
       </div>
       <div className="border border-neutrals-4 rounded-xl overflow-hidden">
         <Table>
