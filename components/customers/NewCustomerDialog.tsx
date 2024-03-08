@@ -28,7 +28,7 @@ import { motion } from "framer-motion";
 
 interface NewCustomerDialogProps {
   children: React.ReactNode;
-  parentCallback: (customerId: number) => void;
+  parentCallback?: (customerId: number) => void;
 }
 
 const FormSchema = z.object({
@@ -54,7 +54,7 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["customers"] }).then(() => {
-        props.parentCallback(data.customer.id);
+        if (props.parentCallback) props.parentCallback(data.customer.id);
         toast({
           title: "New Customer created! 🎉",
           description: "You can now select them for appointments.",

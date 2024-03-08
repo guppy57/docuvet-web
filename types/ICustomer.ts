@@ -1,7 +1,7 @@
 import IClinic from './IClinic';
 
 interface ICustomer {
-  id: string;
+  id: number;
   ksn?: number;
   clinic_id: string;
   first_name: string;
