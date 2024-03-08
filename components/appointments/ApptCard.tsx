@@ -291,10 +291,10 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
                 >
                   <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-seafoam-50">
+                    <div className="p-2 rounded-lg bg-red-100">
                       <TrashSimple
                         weight="bold"
-                        className="w-6 h-6 text-brand-forrest"
+                        className="w-6 h-6 text-red-500"
                       />
                     </div>
                     <p className="font-medium text-neutrals-13">
@@ -325,51 +325,80 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           )}
           {props.appt.status === "Completed" && (
             <div>
-              <Link href={`/dash/appointments/${props.appt.id}?tab=transcript`}>
-                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
-                  <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-seafoam-50">
-                      <Notepad
-                        weight="bold"
-                        className="w-6 h-6 text-brand-forrest"
-                      />
+              <motion.div
+                whileHover={{
+                  scale: 0.97,
+                  transition: { duration: 0.1 },
+                }}
+                whileTap={{ scale: 0.92 }}
+                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+              >
+                <Link
+                  href={`/dash/appointments/${props.appt.id}?tab=transcript`}
+                >
+                  <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <Notepad
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        View transcript
+                      </p>
                     </div>
-                    <p className="font-medium text-neutrals-13">
-                      View transcript
-                    </p>
                   </div>
-                </div>
-              </Link>
-              <Link href={`/dash/appointments/${props.appt.id}?tab=record`}>
-                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
-                  <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-seafoam-50">
-                      <Notebook
-                        weight="bold"
-                        className="w-6 h-6 text-brand-forrest"
-                      />
+                </Link>
+              </motion.div>
+              <motion.div
+                whileHover={{
+                  scale: 0.97,
+                  transition: { duration: 0.1 },
+                }}
+                whileTap={{ scale: 0.92 }}
+                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+              >
+                <Link href={`/dash/appointments/${props.appt.id}?tab=record`}>
+                  <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <Notebook
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        View medical record
+                      </p>
                     </div>
-                    <p className="font-medium text-neutrals-13">
-                      View medical record
-                    </p>
                   </div>
-                </div>
-              </Link>
-              <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
-                <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
-                  <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-seafoam-50">
-                      <EnvelopeSimple
-                        weight="bold"
-                        className="w-6 h-6 text-brand-forrest"
-                      />
+                </Link>
+              </motion.div>
+              <motion.div
+                whileHover={{
+                  scale: 0.97,
+                  transition: { duration: 0.1 },
+                }}
+                whileTap={{ scale: 0.92 }}
+                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+              >
+                <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
+                  <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <EnvelopeSimple
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        View client-facing email
+                      </p>
                     </div>
-                    <p className="font-medium text-neutrals-13">
-                      View client-facing email
-                    </p>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </motion.div>
             </div>
           )}
         </SheetHeader>
