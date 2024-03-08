@@ -51,6 +51,7 @@ function PatientItem(props: PatientItemProps) {
           customerId={props.customerId}
           patientId={props.patient.id}
           bg={"bg-white/60"}
+          useCustomerIdQuery={true}
         >
           <Button size="icon" variant="ghost">
             <PencilSimpleLine weight="bold" className="h-4 w-4" />

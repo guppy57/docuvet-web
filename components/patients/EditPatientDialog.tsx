@@ -62,6 +62,7 @@ interface EditPatientDialogProps {
   customerId?: number;
   patientId: number;
   bg?: string;
+  useCustomerIdQuery?: boolean;
 }
 
 const FormSchema = z.object({
@@ -94,10 +95,16 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
   });
 
   const getPatientFromCache = useCallback(async () => {
-    const data: any = await queryClient.getQueryData([
-      "patients",
-      props.customerId,
-    ]);
+    let data: any;
+
+    if (props.useCustomerIdQuery) {
+      data = await queryClient.getQueryData([
+        "patients",
+        props.customerId,
+      ]);
+    } else {
+      data = await queryClient.getQueryData(["patients"]);
+    }
 
     // return the object that has the same patient_id in the data array
     return data.patients.find(

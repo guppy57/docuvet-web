@@ -32,7 +32,6 @@ export default function CustomersTable() {
   });
 
   function handleRowClick(customer: ICustomer) {
-    console.log("row clicked");
     setFname(customer.first_name);
     setLname(customer.last_name);
     setEmail(customer.email);
