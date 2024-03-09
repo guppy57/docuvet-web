@@ -2,6 +2,10 @@ import _ from "lodash";
 import ApptCard from "./ApptCard";
 import getMonth from "@/lib/getMonth";
 import getDay from "@/lib/getDay";
+import { useCookies } from "react-cookie";
+import { useQuery } from "@tanstack/react-query";
+import { getProviders, getAccountList } from "@/lib/users";
+import ApptCardSkeleton from "./ApptCardSkeleton";
 
 function TransformedDateString({
   dateString,
@@ -12,7 +16,6 @@ function TransformedDateString({
   const day = date.getDay();
   const _date = date.getDate();
   const month = date.getMonth();
-
   const actualDay = getDay(day);
   const actualMonth = getMonth(month);
 
@@ -27,6 +30,10 @@ function TransformedDateString({
   );
 }
 
+function compareDates(a: string, b: string) {
+  return new Date(a).getTime() - new Date(b).getTime();
+}
+
 export default function AppointmentMap({
   page,
   direction,
@@ -39,6 +46,15 @@ export default function AppointmentMap({
   const yesterday = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   yesterday.setDate(yesterday.getDate() - 1);
+  const [cookies] = useCookies(["kreative_id_key"]);
+
+  const { data, isLoading, isSuccess } = useQuery({
+    queryKey: ["providers"],
+    queryFn: async () => {
+      const data = await getProviders({ key: cookies.kreative_id_key });
+      return _.keyBy(data.providers, "ksn");
+    },
+  });
 
   page.appointments?.forEach((appointment: any) => {
     const start_time = new Date(appointment.start_time);
@@ -62,11 +78,15 @@ export default function AppointmentMap({
     page.appointments,
     "date_info.dateString"
   );
-  let groupKeys = Object.keys(groupedAppointments);
+
+  let groupKeys = Object.keys(groupedAppointments).sort(compareDates);
 
   // TODO: sort the groupKeys based on the direction here instead of assuming the appointments come in chronological order
 
-  if (direction === "past") groupKeys = _.reverse(groupKeys);
+  if (direction === "past") {
+    groupKeys = _.reverse(groupKeys);
+    console.log(groupKeys);
+  }
 
   return (
     <div className="space-y-12">
@@ -99,26 +119,35 @@ export default function AppointmentMap({
             )}
           </h2>
           <div className="space-y-10">
-            {groupedAppointments[key].map((appointment: any) => (
-              <ApptCard
-                key={appointment.id}
-                appt={{
-                  id: appointment.id,
-                  title:
-                    appointment.appointment_patients[0].appointment_type.title,
-                  isoStartTime: appointment.start_time,
-                  isoEndTime: appointment.end_time,
-                  status: appointment.status,
-                }}
-                appointmentPatients={appointment.appointment_patients}
-                customer={{
-                  id: appointment.customer.id,
-                  firstName: appointment.customer.first_name,
-                  lastName: appointment.customer.last_name,
-                  avatar_bg_int: appointment.customer.avatar_bg_int,
-                }}
-              />
-            ))}
+            {groupedAppointments[key].map((appointment: any) => {
+              if (isLoading) {
+                return <ApptCardSkeleton key={appointment.id} />;
+              }
+              if (isSuccess) {
+                return (
+                  <ApptCard
+                    key={appointment.id}
+                    appt={{
+                      id: appointment.id,
+                      title:
+                        appointment.appointment_patients[0].appointment_type
+                          .title,
+                      isoStartTime: appointment.start_time,
+                      isoEndTime: appointment.end_time,
+                      status: appointment.status,
+                    }}
+                    appointmentPatients={appointment.appointment_patients}
+                    customer={{
+                      id: appointment.customer.id,
+                      firstName: appointment.customer.first_name,
+                      lastName: appointment.customer.last_name,
+                      avatar_bg_int: appointment.customer.avatar_bg_int,
+                    }}
+                    provider={data[appointment.veterinarian_id]}
+                  />
+                );
+              }
+            })}
           </div>
         </div>
       ))}

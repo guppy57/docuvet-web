@@ -1,5 +1,5 @@
 import AppointmentMap from "./AppointmentMap";
-import ApptTimelineItem from "@/components/appointments/ApptCardSkeleton";
+import ApptCardSkeleton from "@/components/appointments/ApptCardSkeleton";
 import { useCookies } from "react-cookie";
 import { getAppointments } from "@/lib/appointments";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -7,16 +7,18 @@ import { useEffect } from "react";
 
 interface ApptListProps {
   direction: "upcoming" | "past";
+  providerFilter: number;
 }
 
 export default function AppointmentList({
   direction,
+  providerFilter,
 }: ApptListProps): JSX.Element {
   const [cookies] = useCookies(["kreative_id_key"]);
 
   // this acts as the limit for the number of days forward we go to fetch records
   // for pagination / infinite query
-  const daysIncrement = 4;
+  const daysIncrement = process.env.NEXT_PUBLIC_ENV === "development" ? 3 : 7;
 
   const fetchPage = async (pageParam: number) => {
     let start_time = new Date(); // today
@@ -31,12 +33,14 @@ export default function AppointmentList({
       end_time.setDate(start_time.getDate() + daysIncrement);
     } else if (direction === "past") {
       start_time.setDate(
-        start_time.getDate() - pageParam * (daysIncrement + 1)
+        start_time.getDate() - pageParam * (daysIncrement + 1) - 1
       );
       end_time.setDate(start_time.getDate() - daysIncrement);
       const temp = start_time;
       start_time = end_time;
       end_time = temp;
+      start_time.setHours(0, 0, 0, 0);
+      end_time.setHours(23, 59, 59, 999);
     }
 
     const response = await getAppointments({
@@ -47,7 +51,14 @@ export default function AppointmentList({
 
     console.log(response);
 
-    const data = { appointments: response.appointments, cursor: pageParam + 1 };
+    const data = {
+      appointments: response.appointments,
+      startTime: start_time,
+      endTime: end_time,
+      maxStartTime: response.max_start_time,
+      maxEndTime: response.max_end_time,
+      cursor: pageParam + 1,
+    };
 
     return data;
   };
@@ -196,7 +207,7 @@ export default function AppointmentList({
         {isLoading &&
           [...Array(5)].map((_, i) => (
             <div key={i} className="pb-12">
-              <ApptTimelineItem />
+              <ApptCardSkeleton />
             </div>
           ))}
       </div>

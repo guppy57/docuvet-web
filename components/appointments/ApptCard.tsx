@@ -31,6 +31,7 @@ import DeleteAppointmentButton from "@/components/appointments/DeleteAppointment
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import CalendarIcon from "@/components/CalendarIcon";
+import IAccount from "@/types/IAccount";
 
 interface ApptCardProps {
   appt: {
@@ -47,6 +48,14 @@ interface ApptCardProps {
     lastName: string;
     avatar_bg_int: number;
   };
+  provider: IAccount;
+}
+
+function getFormattedMinutes(minutes: number): string {
+  if (minutes < 10) {
+    return `0${minutes}`;
+  }
+  return minutes.toString();
 }
 
 export default function ApptCard(props: ApptCardProps): JSX.Element {
@@ -64,7 +73,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
   const day = new Date(props.appt.isoStartTime).getDay();
   const ampm = hours >= 12 ? "pm" : "am";
   const hours12 = hours > 12 ? hours - 12 : hours;
-  const time = `${hours12}:${minutes} ${ampm}`;
+  const time = `${hours12}:${getFormattedMinutes(minutes)} ${ampm}`;
 
   // customer initials for avatar fallback
   const customerInitials = `${props.customer.firstName[0]}${props.customer.lastName[0]}`;
@@ -134,48 +143,70 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                 </div>
               </div>
             </div>
-            <div className="flex space-x-3 items-center text-lg">
-              <p className="text-neutrals-7">with</p>
-              <div className="flex space-x-2 items-center">
-                <Avatar className="w-6 h-6 text-sm">
-                  <AvatarImage
-                    src={`/customers/avatars/${props.customer.avatar_bg_int.toString()}.png`}
-                    alt={`${props.customer.firstName} ${props.customer.lastName} avatar photo`}
-                  />
-                  <AvatarFallback>{customerInitials}</AvatarFallback>
-                </Avatar>
-                <p className="text-neutrals-13 font-medium tracking-tight">
-                  {props.customer.firstName} {props.customer.lastName}
-                </p>
-              </div>
-              <p className="text-neutrals-7">for</p>
-              {props.appointmentPatients.length > 1 ? (
-                <div className="flex -space-x-2 items-center">
-                  {props.appointmentPatients.map(
-                    (appointmentPatient, index) => (
-                      <PatientAvatar
-                        key={index}
-                        speciesName={appointmentPatient.patient.species.name}
-                        iconInt={appointmentPatient.patient.icon_int}
-                      />
-                    )
-                  )}
-                </div>
-              ) : (
+            <div className="space-y-1">
+              <div className="flex space-x-3 items-center text-lg">
+                <p className="text-neutrals-7">with</p>
                 <div className="flex space-x-2 items-center">
-                  <PatientAvatar
-                    speciesName={
-                      props.appointmentPatients[0].patient.species.name
-                    }
-                    iconInt={
-                      props.appointmentPatients[0].patient.species.icon_int
-                    }
+                  <CustomerAvatar
+                    customerInitials={customerInitials}
+                    iconInt={props.customer.avatar_bg_int}
                   />
                   <p className="text-neutrals-13 font-medium tracking-tight">
-                    {props.appointmentPatients[0].patient.name}
+                    {props.customer.firstName} {props.customer.lastName}
                   </p>
                 </div>
-              )}
+                <p className="text-neutrals-7">for</p>
+                {props.appointmentPatients.length > 1 ? (
+                  <div className="flex -space-x-2 items-center">
+                    {props.appointmentPatients.map(
+                      (appointmentPatient, index) => (
+                        <PatientAvatar
+                          key={index}
+                          speciesName={appointmentPatient.patient.species.name}
+                          iconInt={appointmentPatient.patient.icon_int}
+                        />
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex space-x-2 items-center">
+                    <PatientAvatar
+                      speciesName={
+                        props.appointmentPatients[0].patient.species.name
+                      }
+                      iconInt={
+                        props.appointmentPatients[0].patient.species.icon_int
+                      }
+                    />
+                    <p className="text-neutrals-13 font-medium tracking-tight">
+                      {props.appointmentPatients[0].patient.name}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="flex space-x-3 items-center text-lg">
+                <p className="text-neutrals-7">provided by</p>
+                <div className="flex space-x-2 items-center">
+                  <Avatar className="h-5 w-5 text-sm">
+                    <AvatarImage
+                      src={props.provider.profilePicture}
+                      alt={`${props.provider.firstName} ${props.provider.lastName} avatar photo`}
+                    />
+                    <AvatarFallback>
+                      {props.provider.firstName.charAt(0)}
+                      {props.provider.lastName.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <p className="text-neutrals-13 font-medium tracking-tight">
+                    {props.provider.prefix === "Dr." && (
+                      <span className="font-medium text-neutrals-13">
+                        {props.provider.prefix}{" "}
+                      </span>
+                    )}
+                    {props.provider.firstName} {props.provider.lastName}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -251,6 +282,33 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+          <div className="pt-3 pb-3">
+            <p className="text-lg text-brand-forrest tracking-tight font-medium pb-3">
+              Provider
+            </p>
+            <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3">
+              <Avatar className="h-6 w-6 text-sm">
+                <AvatarImage
+                  src={props.provider.profilePicture}
+                  alt={`${props.provider.firstName} ${props.provider.lastName} avatar photo`}
+                />
+                <AvatarFallback>
+                  {props.provider.firstName.charAt(0)}
+                  {props.provider.lastName.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="text-md tracking-tight font-medium text-neutrals-13">
+                  {props.provider.prefix === "Dr." && (
+                    <span className="font-medium text-neutrals-13">
+                      {props.provider.prefix}{" "}
+                    </span>
+                  )}
+                  {props.provider.firstName} {props.provider.lastName}
+                </p>
+              </div>
             </div>
           </div>
           <div className="border-t border-neutrals-5 pb-3" />

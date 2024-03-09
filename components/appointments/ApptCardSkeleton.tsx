@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function ApptTimelineItem(): JSX.Element {
+export default function ApptCardSkeleton(): JSX.Element {
   return (
     <div className="grid grid-cols-12">
       <div className="col-span-2">
