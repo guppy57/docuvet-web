@@ -32,6 +32,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import CalendarIcon from "@/components/CalendarIcon";
 import IAccount from "@/types/IAccount";
+import { providerFilterStore } from "@/stores/providerFilter";
+import { useAtom } from "jotai";
 
 interface ApptCardProps {
   appt: {
@@ -60,6 +62,7 @@ function getFormattedMinutes(minutes: number): string {
 
 export default function ApptCard(props: ApptCardProps): JSX.Element {
   const queryClient = useQueryClient();
+  const [providerFilter] = useAtom(providerFilterStore);
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   let title = props.appt.title;
@@ -184,29 +187,31 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   </div>
                 )}
               </div>
-              <div className="flex space-x-3 items-center text-lg">
-                <p className="text-neutrals-7">provided by</p>
-                <div className="flex space-x-2 items-center">
-                  <Avatar className="h-5 w-5 text-sm">
-                    <AvatarImage
-                      src={props.provider.profilePicture}
-                      alt={`${props.provider.firstName} ${props.provider.lastName} avatar photo`}
-                    />
-                    <AvatarFallback>
-                      {props.provider.firstName.charAt(0)}
-                      {props.provider.lastName.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <p className="text-neutrals-13 font-medium tracking-tight">
-                    {props.provider.prefix === "Dr." && (
-                      <span className="font-medium text-neutrals-13">
-                        {props.provider.prefix}{" "}
-                      </span>
-                    )}
-                    {props.provider.firstName} {props.provider.lastName}
-                  </p>
+              {providerFilter.filterValue === "all" && (
+                <div className="flex space-x-3 items-center text-lg">
+                  <p className="text-neutrals-7">provided by</p>
+                  <div className="flex space-x-2 items-center">
+                    <Avatar className="h-5 w-5 text-sm">
+                      <AvatarImage
+                        src={props.provider.profilePicture}
+                        alt={`${props.provider.firstName} ${props.provider.lastName} avatar photo`}
+                      />
+                      <AvatarFallback>
+                        {props.provider.firstName.charAt(0)}
+                        {props.provider.lastName.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <p className="text-neutrals-13 font-medium tracking-tight">
+                      {props.provider.prefix === "Dr." && (
+                        <span className="font-medium text-neutrals-13">
+                          {props.provider.prefix}{" "}
+                        </span>
+                      )}
+                      {props.provider.firstName} {props.provider.lastName}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

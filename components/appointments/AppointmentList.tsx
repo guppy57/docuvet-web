@@ -1,13 +1,13 @@
 import AppointmentMap from "./AppointmentMap";
 import ApptCardSkeleton from "@/components/appointments/ApptCardSkeleton";
 import { useCookies } from "react-cookie";
-import { getAppointments } from "@/lib/appointments";
+import { getAppointments, getAppointmentsByUser } from "@/lib/appointments";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 interface ApptListProps {
   direction: "upcoming" | "past";
-  providerFilter: number;
+  providerFilter: string;
 }
 
 export default function AppointmentList({
@@ -43,13 +43,22 @@ export default function AppointmentList({
       end_time.setHours(23, 59, 59, 999);
     }
 
-    const response = await getAppointments({
-      start_time,
-      end_time,
-      key: cookies.kreative_id_key,
-    });
+    let response;
 
-    console.log(response);
+    if (providerFilter === "all") {
+      response = await getAppointments({
+        start_time,
+        end_time,
+        key: cookies.kreative_id_key,
+      });
+    } else {
+      response = await getAppointmentsByUser({
+        start_time,
+        end_time,
+        key: cookies.kreative_id_key,
+        user_id: parseInt(providerFilter),
+      });
+    }
 
     const data = {
       appointments: response.appointments,
@@ -71,7 +80,7 @@ export default function AppointmentList({
     isFetchingNextPage,
     isLoading,
   } = useInfiniteQuery({
-    queryKey: ["appointments", direction],
+    queryKey: ["appointments", direction, providerFilter],
     queryFn: async ({ pageParam }) => {
       return fetchPage(pageParam);
     },
@@ -193,7 +202,7 @@ export default function AppointmentList({
             </svg>
 
             <p className="text-xl font-medium tracking-tight text-gray-500 text-center w-3/4 sm:w-1/2 pt-6">
-              There are no appointments. Add a new one or take the day off :)
+              There are no appointments. Add a new one or take the day off!
             </p>
           </div>
         )}

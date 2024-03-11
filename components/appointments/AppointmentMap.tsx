@@ -4,7 +4,7 @@ import getMonth from "@/lib/getMonth";
 import getDay from "@/lib/getDay";
 import { useCookies } from "react-cookie";
 import { useQuery } from "@tanstack/react-query";
-import { getProviders, getAccountList } from "@/lib/users";
+import { getProviders } from "@/lib/users";
 import ApptCardSkeleton from "./ApptCardSkeleton";
 
 function TransformedDateString({
@@ -40,7 +40,7 @@ export default function AppointmentMap({
 }: {
   page: any;
   direction: string;
-}): JSX.Element {
+}) {
   const today = new Date();
   const tomorrow = new Date();
   const yesterday = new Date();
@@ -48,7 +48,7 @@ export default function AppointmentMap({
   yesterday.setDate(yesterday.getDate() - 1);
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data } = useQuery({
     queryKey: ["providers"],
     queryFn: async () => {
       const data = await getProviders({ key: cookies.kreative_id_key });
@@ -88,69 +88,78 @@ export default function AppointmentMap({
     console.log(groupKeys);
   }
 
-  return (
-    <div className="space-y-12">
-      {groupKeys.map((key) => (
-        <div key={key}>
-          <h2 className="text-xl mt-8 mb-6">
-            {new Date(today.toDateString()).toString() == key ? (
-              <span className="space-x-2">
-                <span className="text-neutrals-13 font-medium">Today</span>
-                <span className="text-neutrals-8 font-regular">
-                  {getDay(today.getDay())}
-                </span>
-              </span>
-            ) : new Date(tomorrow.toDateString()).toString() == key ? (
-              <span className="space-x-2">
-                <span className="text-neutrals-13 font-medium">Tomorrow</span>
-                <span className="text-neutrals-8 font-regular">
-                  {getDay(tomorrow.getDay())}
-                </span>
-              </span>
-            ) : new Date(yesterday.toDateString()).toString() == key ? (
-              <span className="space-x-2">
-                <span className="text-neutrals-13 font-medium">Yesterday</span>
-                <span className="text-neutrals-8 font-regular">
-                  {getDay(yesterday.getDay())}
-                </span>
-              </span>
-            ) : (
-              <TransformedDateString dateString={key} />
-            )}
-          </h2>
-          <div className="space-y-10">
-            {groupedAppointments[key].map((appointment: any) => {
-              if (isLoading) {
-                return <ApptCardSkeleton key={appointment.id} />;
-              }
-              if (isSuccess) {
-                return (
-                  <ApptCard
-                    key={appointment.id}
-                    appt={{
-                      id: appointment.id,
-                      title:
-                        appointment.appointment_patients[0].appointment_type
-                          .title,
-                      isoStartTime: appointment.start_time,
-                      isoEndTime: appointment.end_time,
-                      status: appointment.status,
-                    }}
-                    appointmentPatients={appointment.appointment_patients}
-                    customer={{
-                      id: appointment.customer.id,
-                      firstName: appointment.customer.first_name,
-                      lastName: appointment.customer.last_name,
-                      avatar_bg_int: appointment.customer.avatar_bg_int,
-                    }}
-                    provider={data[appointment.veterinarian_id]}
-                  />
-                );
-              }
-            })}
+  if (!data) {
+    return (
+      <div>
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="pb-12">
+            <ApptCardSkeleton />
           </div>
-        </div>
-      ))}
-    </div>
-  );
+        ))}
+      </div>
+    );
+  }
+
+  if (data) {
+    return (
+      <div className="space-y-12">
+        {groupKeys.map((key) => (
+          <div key={key}>
+            <h2 className="text-xl mt-8 mb-6">
+              {new Date(today.toDateString()).toString() == key ? (
+                <span className="space-x-2">
+                  <span className="text-neutrals-13 font-medium">Today</span>
+                  <span className="text-neutrals-8 font-regular">
+                    {getDay(today.getDay())}
+                  </span>
+                </span>
+              ) : new Date(tomorrow.toDateString()).toString() == key ? (
+                <span className="space-x-2">
+                  <span className="text-neutrals-13 font-medium">Tomorrow</span>
+                  <span className="text-neutrals-8 font-regular">
+                    {getDay(tomorrow.getDay())}
+                  </span>
+                </span>
+              ) : new Date(yesterday.toDateString()).toString() == key ? (
+                <span className="space-x-2">
+                  <span className="text-neutrals-13 font-medium">
+                    Yesterday
+                  </span>
+                  <span className="text-neutrals-8 font-regular">
+                    {getDay(yesterday.getDay())}
+                  </span>
+                </span>
+              ) : (
+                <TransformedDateString dateString={key} />
+              )}
+            </h2>
+            <div className="space-y-10">
+              {groupedAppointments[key].map((appointment: any) => (
+                <ApptCard
+                  key={appointment.id}
+                  appt={{
+                    id: appointment.id,
+                    title:
+                      appointment.appointment_patients[0].appointment_type
+                        .title,
+                    isoStartTime: appointment.start_time,
+                    isoEndTime: appointment.end_time,
+                    status: appointment.status,
+                  }}
+                  appointmentPatients={appointment.appointment_patients}
+                  customer={{
+                    id: appointment.customer.id,
+                    firstName: appointment.customer.first_name,
+                    lastName: appointment.customer.last_name,
+                    avatar_bg_int: appointment.customer.avatar_bg_int,
+                  }}
+                  provider={data[appointment.veterinarian_id]}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 }
