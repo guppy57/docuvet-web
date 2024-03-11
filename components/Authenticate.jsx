@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 
 // the identifier for kreative id, either test or prod version
 const AIDN = process.env.NEXT_PUBLIC_AIDN;
@@ -21,6 +22,7 @@ export default function Authenticate({ children, permissions }) {
   ]);
   // global state for the account data
   const [_account, setAccount] = useAtom(accountStore);
+  const [userRoles, setUserRoles] = useAtom(userRolesStore);
 
   // in every Kreative application, this sort of function has to take place before
   // the actual business logic occurs, as there needs to be an authenticated user
@@ -83,21 +85,37 @@ export default function Authenticate({ children, permissions }) {
           .json((response) => {
             const account = response.data.account;
             const keychain = response.data.keychain;
-            const userPermissions = account.roles;
+            const roles = account.roles;
             // checks if the user has the same permissions as required by the application
             // in other Kreative applications this will have to be manually configured based on number of permissions
 
             let authorized = false;
 
-            // this is ineffecient, but it works for now, as Kreative grows, this will have to be changed
-            for (let i = 0; i < userPermissions.length; i++) {
-              for (let j = 0; j < permissions.length; j++) {
-                if (userPermissions[i].rid === permissions[j]) {
-                  authorized = true;
+            let rolesToSet = {};
+
+            roles.forEach((role) => {
+              if (permissions[0] === role.rid) authorized = true;
+
+              switch (role.rid) {
+                case "DOCUVET_SUBSCRIBER":
+                  rolesToSet["isSubscribed"] = true;
                   break;
-                }
+                case "DOCUVET_ORG_ADMIN":
+                  rolesToSet["isAdmin"] = true;
+                  break;
+                case "DOCUVET_BASE":
+                  rolesToSet["hasBase"] = true;
+                  break;
+                case "DOCUVET_PROVIDER":
+                  rolesToSet["isProvider"] = true;
+                  break;
+                case "DOCUVET_NONPROVIDER":
+                  rolesToSet["isProvider"] = false;
+                  break;
               }
-            }
+            });
+
+            setUserRoles(rolesToSet);
 
             if (!authorized) {
               // user does not have the correct permissions to continue

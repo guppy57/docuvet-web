@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
+import { DevTools } from "jotai-devtools";
 import Script from "next/script";
 import localFont from "next/font/local";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -133,6 +134,7 @@ export default function App({ Component, pageProps }: AppProps) {
         />
         <Component {...pageProps} />
         <ReactQueryDevtools initialIsOpen={false} />
+        <DevTools />
       </QueryClientProvider>
       <Toaster />
     </div>
