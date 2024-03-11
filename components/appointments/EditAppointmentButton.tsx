@@ -68,6 +68,7 @@ import NewPatientDialog from "@/components/patients/NewPatientDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import PatientAvatar from "../patients/PatientAvatar";
 import IAccount from "@/types/IAccount";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -433,49 +434,53 @@ export default function EditAppointmentButton(
                                     </Button>
                                   </NewCustomerDialog>
                                 </div>
-                                <CommandEmpty>No customer found.</CommandEmpty>
-                                <CommandGroup>
-                                  {cleanedCustomers.map((customer: any) => {
-                                    return (
-                                      <CommandItem
-                                        value={customer.value}
-                                        key={customer.value}
-                                        className="mb-1.5"
-                                        onSelect={() => {
-                                          form.setValue(
-                                            "customer",
-                                            customer.value
-                                          );
-                                          setSelectedPatients([]);
-                                          setSelectTypes({});
-                                          setCustomer(customer.value);
-                                          setPopOpen(false);
-                                        }}
-                                      >
-                                        <Check
-                                          className={cn(
-                                            "mr-2 h-4 w-4",
-                                            customer.value === field.value
-                                              ? "opacity-100"
-                                              : "opacity-0"
-                                          )}
-                                        />
-                                        <span className="flex items-center space-x-2">
-                                          <CustomerAvatar
-                                            iconInt={customer.icon}
-                                            className="w-5 h-5"
+                                <ScrollArea>
+                                  <CommandEmpty>
+                                    No customer found.
+                                  </CommandEmpty>
+                                  <CommandGroup>
+                                    {cleanedCustomers.map((customer: any) => {
+                                      return (
+                                        <CommandItem
+                                          value={customer.value}
+                                          key={customer.value}
+                                          className="mb-1.5"
+                                          onSelect={() => {
+                                            form.setValue(
+                                              "customer",
+                                              customer.value
+                                            );
+                                            setSelectedPatients([]);
+                                            setSelectTypes({});
+                                            setCustomer(customer.value);
+                                            setPopOpen(false);
+                                          }}
+                                        >
+                                          <Check
+                                            className={cn(
+                                              "mr-2 h-4 w-4",
+                                              customer.value === field.value
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                            )}
                                           />
-                                          <span className="font-medium">
-                                            {customer.name}
+                                          <span className="flex items-center space-x-2">
+                                            <CustomerAvatar
+                                              iconInt={customer.icon}
+                                              className="w-5 h-5"
+                                            />
+                                            <span className="font-medium">
+                                              {customer.name}
+                                            </span>
+                                            <span className="text-neutrals-7 text-[13px]">
+                                              {customer.email}
+                                            </span>
                                           </span>
-                                          <span className="text-neutrals-7 text-[13px]">
-                                            {customer.email}
-                                          </span>
-                                        </span>
-                                      </CommandItem>
-                                    );
-                                  })}
-                                </CommandGroup>
+                                        </CommandItem>
+                                      );
+                                    })}
+                                  </CommandGroup>
+                                </ScrollArea>
                               </Command>
                             </PopoverContent>
                           </Popover>
