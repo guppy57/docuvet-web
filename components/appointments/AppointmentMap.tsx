@@ -140,8 +140,7 @@ export default function AppointmentMap({
                   appt={{
                     id: appointment.id,
                     title:
-                      appointment.appointment_patients[0].appointment_type
-                        .title,
+                      appointment.appointment_patients[0].appointment_type.title,
                     isoStartTime: appointment.start_time,
                     isoEndTime: appointment.end_time,
                     status: appointment.status,

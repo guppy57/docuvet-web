@@ -4,6 +4,7 @@ import { useCookies } from "react-cookie";
 import { getAppointments, getAppointmentsByUser } from "@/lib/appointments";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { motion } from "framer-motion";
 
 interface ApptListProps {
   direction: "upcoming" | "past";
@@ -209,8 +210,18 @@ export default function AppointmentList({
       </ul>
       <div className="pt-6">
         {isFetchingNextPage && (
-          <p className="py-12 text-lg font-medium text-center">
-            Loading more appointmentss..
+          <p className="py-12 text-lg font-medium text-center flex items-center justify-center">
+            <span className="mr-2">Loading more appointments</span>
+            <motion.span
+              className="flex items-center w-5 h-5 border-2 border-white border-t-neutrals-13 rounded-full"
+              animate={{ rotate: 360 }}
+              transition={{
+                duration: 1,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              role="status"
+            />
           </p>
         )}
         {isLoading &&
