@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/toaster";
 import * as snippet from "@segment/snippet";
+import { IntercomProvider } from "@/components/IntercomProvider";
 
 const queryClient = new QueryClient();
 
@@ -121,7 +122,7 @@ function renderSnippet() {
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
-    <div>
+    <IntercomProvider>
       <QueryClientProvider client={queryClient}>
         <style jsx global>{`
           html {
@@ -137,6 +138,6 @@ export default function App({ Component, pageProps }: AppProps) {
         <DevTools />
       </QueryClientProvider>
       <Toaster />
-    </div>
+    </IntercomProvider>
   );
 }

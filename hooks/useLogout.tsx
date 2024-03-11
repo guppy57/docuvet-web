@@ -3,6 +3,7 @@ import axios from "axios";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import IAccount from "@/types/IAccount";
+import { shutdown } from "@/lib/intercom";
 
 const AIDN = process.env.NEXT_PUBLIC_AIDN;
 
@@ -37,6 +38,9 @@ function useLogout() {
 
           // resets the global account data store
           setAccount({} as IAccount);
+
+          // shuts down the intercom session and clears the cookie
+          shutdown();
 
           // redirects the user to the logout confirmation page
           window.location.href = "/logged-out";

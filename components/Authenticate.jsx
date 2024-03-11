@@ -4,6 +4,7 @@ import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { userRolesStore } from "@/stores/userRoles";
+import { intercomStore } from "@/stores/intercom";
 
 // the identifier for kreative id, either test or prod version
 const AIDN = process.env.NEXT_PUBLIC_AIDN;
@@ -23,6 +24,7 @@ export default function Authenticate({ children, permissions }) {
   // global state for the account data
   const [_account, setAccount] = useAtom(accountStore);
   const [userRoles, setUserRoles] = useAtom(userRolesStore);
+  const [intercom, setIntercom] = useAtom(intercomStore);
 
   // in every Kreative application, this sort of function has to take place before
   // the actual business logic occurs, as there needs to be an authenticated user
@@ -85,12 +87,12 @@ export default function Authenticate({ children, permissions }) {
           .json((response) => {
             const account = response.data.account;
             const keychain = response.data.keychain;
+            const userHash = response.data.docuvetIntercomHash;
             const roles = account.roles;
             // checks if the user has the same permissions as required by the application
             // in other Kreative applications this will have to be manually configured based on number of permissions
 
             let authorized = false;
-
             let rolesToSet = {};
 
             roles.forEach((role) => {
@@ -116,6 +118,7 @@ export default function Authenticate({ children, permissions }) {
             });
 
             setUserRoles(rolesToSet);
+            setIntercom({ userHash });
 
             if (!authorized) {
               // user does not have the correct permissions to continue
