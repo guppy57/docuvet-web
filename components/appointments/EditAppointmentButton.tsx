@@ -67,6 +67,7 @@ import NewCustomerDialog from "@/components/customers/NewCustomerDialog";
 import NewPatientDialog from "@/components/patients/NewPatientDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import PatientAvatar from "../patients/PatientAvatar";
+import IAccount from "@/types/IAccount";
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -85,6 +86,7 @@ interface EditAppointmentButtonProps {
   selected_patient_ids: number[];
   selected_types: any[];
   appointment_id: number;
+  provider_id: number;
   children: React.ReactNode;
 }
 
@@ -103,6 +105,9 @@ export default function EditAppointmentButton(
     props.selected_patient_ids
   );
   const [selectTypes, setSelectTypes] = useState<any>(props.selected_types);
+  const [selectedProvider, setSelectedProvider] = useState(
+    props.provider_id.toString()
+  );
   const [error, setError] = useState<string>("");
   const [showError, setShowError] = useState<boolean>(false);
   const [startTime, setStartTime] = useState<any>(props.start_time);
@@ -128,6 +133,9 @@ export default function EditAppointmentButton(
       return await getAppointmentTypes(cookies.kreative_id_key);
     },
   });
+
+  // @ts-ignore
+  const providers: any[] = queryClient.getQueryData(["providersList"]);
 
   const filteredPatients = useMemo(() => {
     const cleaned: any[] = [];
@@ -218,6 +226,12 @@ export default function EditAppointmentButton(
       return;
     }
 
+    if (selectedProvider === "") {
+      setError("Please select a provider for this appointment.");
+      setShowError(true);
+      return;
+    }
+
     // format the data correctly
     const appointment_patients: any[] = selectedPatients.map(
       (patient: number) => {
@@ -231,7 +245,7 @@ export default function EditAppointmentButton(
     const appointment = {
       key: cookies.kreative_id_key,
       appointment_id: props.appointment_id,
-      provider_id: account.ksn,
+      provider_id: parseInt(selectedProvider),
       start_time: new_start_time.toISOString(),
       end_time: new_end_time ? new_end_time.toISOString() : undefined,
       customer_id: data.customer,
@@ -258,9 +272,7 @@ export default function EditAppointmentButton(
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        {props.children}
-      </DialogTrigger>
+      <DialogTrigger asChild>{props.children}</DialogTrigger>
       <DialogPortal>
         <DialogOverlay className="bg-white/60" />
         <DialogContent>
@@ -591,6 +603,37 @@ export default function EditAppointmentButton(
                           </div>
                         );
                       })}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-6">
+                      <p className="font-medium text-brand-forrest flex items-center">
+                        Provider for this visit
+                        <ArrowRight
+                          className="h-4 w-4 ml-2 -mb-0.5"
+                          weight="bold"
+                        />
+                      </p>
+                      {providers && (
+                        <Select
+                          defaultValue={props.provider_id.toString()}
+                          onValueChange={(value) => {
+                            setSelectedProvider(value);
+                          }}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select provider..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {providers.map((provider: IAccount) => (
+                              <SelectItem
+                                key={provider.ksn}
+                                value={provider.ksn.toString()}
+                              >
+                                {provider.firstName} {provider.lastName}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                     </div>
                     <div className={showError ? "block" : "hidden"}>
                       <p className="text-red-500 font-medium pt-6 pb-3">

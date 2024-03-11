@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { cn, isStartAfterEndTime } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +56,7 @@ import {
 import { motion } from "framer-motion";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 import { TimePicker } from "@/components/ui/time-picker/time-picker";
 import { getCustomers } from "@/lib/customers";
 import { getPatients } from "@/lib/patients";
@@ -65,7 +66,7 @@ import NewCustomerDialog from "@/components/customers/NewCustomerDialog";
 import NewPatientDialog from "@/components/patients/NewPatientDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import PatientAvatar from "@/components/patients/PatientAvatar";
-import { getProviders } from "@/lib/users";
+import IAccount from "@/types/IAccount";
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -79,6 +80,7 @@ const FormSchema = z.object({
 export default function NewAppointmentButton() {
   const queryClient = useQueryClient();
   const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const { toast } = useToast();
   const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
@@ -87,6 +89,9 @@ export default function NewAppointmentButton() {
   const [_customer, setCustomer] = useState<number | null>();
   const [selectedPatients, setSelectedPatients] = useState<number[]>([]);
   const [selectTypes, setSelectTypes] = useState<any>({});
+  const [selectedProvider, setSelectedProvider] = useState(
+    userRoles.isProvider ? account.ksn.toString() : ""
+  );
   const [error, setError] = useState<string>("");
   const [showError, setShowError] = useState<boolean>(false);
   const [startTime, setStartTime] = useState<any>(undefined);
@@ -113,13 +118,8 @@ export default function NewAppointmentButton() {
     },
   });
 
-  const providers = queryClient.ensureQueryData({
-    queryKey: ["providersList"],
-    queryFn: async () => {
-      const data = await getProviders({ key: cookies.kreative_id_key });
-      return data.providers;
-    },
-  });
+  // @ts-ignore
+  const providers: any[] = queryClient.getQueryData(["providersList"]);
 
   const filteredPatients = useMemo(() => {
     const cleaned: any[] = [];
@@ -204,6 +204,12 @@ export default function NewAppointmentButton() {
       return;
     }
 
+    if (selectedProvider === "") {
+      setError("Please select a provider for this appointment.");
+      setShowError(true);
+      return;
+    }
+
     // format the data correctly
     const appointment_patients: any[] = selectedPatients.map(
       (patient: number) => {
@@ -218,7 +224,7 @@ export default function NewAppointmentButton() {
 
     const appointment = {
       key: cookies.kreative_id_key,
-      provider_id: account.ksn, // TODO: change to form field
+      provider_id: parseInt(selectedProvider),
       start_time: new_start_time.toISOString(),
       end_time: new_end_time ? new_end_time.toISOString() : undefined,
       customer_id: data.customer,
@@ -481,7 +487,7 @@ export default function NewAppointmentButton() {
                         </Button>
                       </NewPatientDialog>
                     </div>
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                       {filteredPatients.map((patient: any) => {
                         return (
                           <div
@@ -573,33 +579,47 @@ export default function NewAppointmentButton() {
                         );
                       })}
                     </div>
+                    <div className="grid grid-cols-2 gap-2 pt-6">
+                      <p className="font-medium text-brand-forrest flex items-center">
+                        Provider for this visit
+                        <ArrowRight
+                          className="h-4 w-4 ml-2 -mb-0.5"
+                          weight="bold"
+                        />
+                      </p>
+                      {providers && (
+                        <Select
+                          defaultValue={
+                            userRoles.isProvider
+                              ? account.ksn.toString()
+                              : undefined
+                          }
+                          onValueChange={(value) => {
+                            setSelectedProvider(value);
+                          }}
+                        >
+                          <SelectTrigger className="w-[200px] bg-white">
+                            <SelectValue placeholder="Select provider..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {providers.map((provider: IAccount) => (
+                              <SelectItem
+                                key={provider.ksn}
+                                value={provider.ksn.toString()}
+                              >
+                                {provider.firstName} {provider.lastName}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
                     <div className={showError ? "block" : "hidden"}>
                       <p className="text-red-500 font-medium pt-6 pb-3">
                         {error}
                       </p>
                     </div>
-                    {providers && (
-                      <Select
-                        defaultValue={account.ksn.toString()}
-                        onValueChange={(value) => {
-                          console.log(value)
-                        }}
-                      >
-                        <SelectTrigger className="w-[200px] bg-white">
-                          <SelectValue placeholder="Theme" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {providers.data?.map((provider: IAccount) => (
-                            <SelectItem
-                              key={provider.ksn}
-                              value={provider.ksn.toString()}
-                            >
-                              {provider.firstName} {provider.lastName}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
+
                     <DialogFooter className="mt-8">
                       <Button
                         type="submit"

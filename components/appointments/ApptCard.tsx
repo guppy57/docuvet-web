@@ -116,6 +116,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
     selected_patient_ids: selectedPatients,
     selected_types: selectedTypes,
     appointment_id: props.appt.id,
+    provider_id: props.provider.ksn,
   };
 
   function deleteCallback(arg: boolean) {
