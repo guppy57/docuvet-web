@@ -9,6 +9,13 @@ interface getAppointmentByIdProps {
   key: string,
 }
 
+interface GetAppointmentsByUserProps {
+  start_time: Date,
+  end_time: Date,
+  key: string,
+  user_id: number,
+}
+
 interface getAppointmentRecordForPatientProps {
   appointment_id: number,
   patient_id: number,
@@ -33,6 +40,26 @@ export async function getAppointments({
       "Content-Type": "application/json",
       "Accept": "application/json",
       "Kreative-Id-Key": key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+export async function getAppointmentsByUser(props: GetAppointmentsByUserProps): Promise<any> {
+  const start = props.start_time.toISOString();
+  const end = props.end_time.toISOString();
+
+  let requestUrl =
+    `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.user_id}/appointments?start_time=${start}&end_time=${end}&user_id=${props.user_id}`;
+
+  const response = await fetch(requestUrl, {
+    method: 'GET',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
     },
   });
 
