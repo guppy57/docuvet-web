@@ -9,10 +9,12 @@ import Navbar from "@/components/onboarding/Navbar";
 import TeamSection from "@/components/settings/TeamSection";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 
 export default function TeamOnboarding() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
@@ -22,14 +24,9 @@ export default function TeamOnboarding() {
   ]);
 
   useEffect(() => {
-    if (!account.roles) return;
-
-    for (let i = 0; i < account.roles.length; i++) {
-      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
-        router.push("/dash/appointments");
-      }
-    }
-  }, [account, router]);
+    if (!userRoles) return;
+    if (userRoles.isSubscribed) router.push("/dash/appointments");
+  }, [userRoles, router]);
 
   return (
     <div>

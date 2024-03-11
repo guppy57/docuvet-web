@@ -8,6 +8,7 @@ import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 import { useCookies } from "react-cookie";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -43,25 +44,13 @@ const formSchema = z.object({
 export default function OnboardingMemberIndex() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const [cookies] = useCookies(["kreative_id_key"]);
-  const [role, setRole] = useState("");
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Your profile", status: "complete" },
     { id: "Step 3", name: "Appt types", status: "current" },
   ]);
-
-  useEffect(() => {
-    if (!account.roles) return;
-
-    account.roles.forEach((role) => {
-      if (role.rid === "DOCUVET_PROVIDER") {
-        setRole("provider");
-      } else if (role.rid === "DOCUVET_NONPROVIDER") {
-        setRole("nonprovider");
-      }
-    });
-  }, [account]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -163,7 +152,7 @@ export default function OnboardingMemberIndex() {
                   />
                 </div>
                 <div className="col-span-1">
-                  <Select value={role} disabled>
+                  <Select value={userRoles.isProvider ? "provider" : "nonprovider"} disabled>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Are you a provider or nonprovider?" />

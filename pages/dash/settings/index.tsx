@@ -15,10 +15,11 @@ import ApptTypesContent from "@/components/settings/ApptTypesContent";
 import BillingContent from "@/components/settings/BillingContent";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 
 export default function Settings() {
   const [account] = useAtom(accountStore);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userRoles] = useAtom(userRolesStore);
   const [tab, setTab] = useState("profile");
   const router = useRouter();
 
@@ -26,19 +27,7 @@ export default function Settings() {
     if (router.query.tab) {
       setTab(router.query.tab as string);
     }
-
-    if (!account.roles) return;
-
-    for (let i = 0; i < account.roles.length; i++) {
-      if (account.roles[i].rid === "DOCUVET_ORG_ADMIN") {
-        setIsAdmin(true);
-        break;
-      }
-    }
-
-    console.log(account.roles);
-    console.log(isAdmin);
-  }, [account, router, isAdmin]);
+  }, [router]);
 
   return (
     <Authenticate permissions={["DOCUVET_BASE"]}>
@@ -62,13 +51,13 @@ export default function Settings() {
             <YourProfileContent />
           </TabsContent>
           <TabsContent value="clinic" className="pb-16 pt-9">
-            <ClinicContent isAdmin={isAdmin} />
+            <ClinicContent isAdmin={userRoles.isAdmin} />
           </TabsContent>
           <TabsContent value="appt_types" className="pb-16 pt-9">
-            <ApptTypesContent isAdmin={isAdmin} />
+            <ApptTypesContent isAdmin={userRoles.isAdmin} />
           </TabsContent>
           <TabsContent value="billing" className="pb-16 pt-9">
-            <BillingContent isAdmin={isAdmin} userEmail={account.email} />
+            <BillingContent isAdmin={userRoles.isAdmin} userEmail={account.email} />
           </TabsContent>
         </Container>
       </Tabs>

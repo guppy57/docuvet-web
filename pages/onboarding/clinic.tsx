@@ -9,6 +9,7 @@ import SectionDivider from "@/components/SectionDivider";
 import Navbar from "@/components/onboarding/Navbar";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
 import { z } from "zod";
@@ -77,6 +78,7 @@ const formSchema = z.object({
 export default function OnboardingIndex() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const [clinic, setClinic] = useAtom(clinicStore);
   const [cookies] = useCookies(["kreative_id_key"]);
   const [steps] = useState([
@@ -88,14 +90,9 @@ export default function OnboardingIndex() {
   ]);
 
   useEffect(() => {
-    if (!account.roles) return;
-
-    for (let i = 0; i < account.roles.length; i++) {
-      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
-        router.push("/dash/appointments");
-      }
-    }
-  }, [account, router]);
+    if (!userRoles) return;
+    if (userRoles.isSubscribed) router.push("/dash/appointments");
+  }, [userRoles, router]);
 
   const species = useQuery({
     queryKey: ["species"],

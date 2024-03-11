@@ -7,12 +7,12 @@ import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
 import AppointmentTypesManager from "@/components/appointment_types/AppointmentTypesManager";
-import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 import { useAtom } from "jotai";
 
 export default function ApptTypesOnboarding() {
   const router = useRouter();
-  const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
@@ -22,14 +22,9 @@ export default function ApptTypesOnboarding() {
   ]);
 
   useEffect(() => {
-    if (!account.roles) return;
-
-    for (let i = 0; i < account.roles.length; i++) {
-      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
-        router.push("/dash/appointments");
-      }
-    }
-  }, [account, router]);
+    if (!userRoles) return;
+    if (userRoles.isSubscribed) router.push("/dash/appointments");
+  }, [userRoles, router]);
 
   return (
     <div>

@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { useAtom } from "jotai";
 import { useQuery } from "@tanstack/react-query";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 import { useCookies } from "react-cookie";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
@@ -17,6 +18,7 @@ import TrialCardSkeleton from "@/components/onboarding/TrialCardSkeleton";
 export default function FreeTrialOnboarding() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const [cookies] = useCookies(["kreative_id_key"]);
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
@@ -27,14 +29,9 @@ export default function FreeTrialOnboarding() {
   ]);
 
   useEffect(() => {
-    if (!account.roles) return;
-
-    for (let i = 0; i < account.roles.length; i++) {
-      if (account.roles[i].rid === "DOCUVET_SUBSCRIBER") {
-        router.push("/dash/appointments");
-      }
-    }
-  }, [account, router]);
+    if (!userRoles) return;
+    if (userRoles.isSubscribed) router.push("/dash/appointments");
+  }, [userRoles, router]);
 
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["providers_count"],

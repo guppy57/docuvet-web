@@ -65,6 +65,7 @@ import NewCustomerDialog from "@/components/customers/NewCustomerDialog";
 import NewPatientDialog from "@/components/patients/NewPatientDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import PatientAvatar from "@/components/patients/PatientAvatar";
+import { getProviders } from "@/lib/users";
 
 const FormSchema = z.object({
   start_date: z.date({
@@ -109,6 +110,14 @@ export default function NewAppointmentButton() {
     queryKey: ["appointment_types"],
     queryFn: async () => {
       return await getAppointmentTypes(cookies.kreative_id_key);
+    },
+  });
+
+  const providers = queryClient.ensureQueryData({
+    queryKey: ["providersList"],
+    queryFn: async () => {
+      const data = await getProviders({ key: cookies.kreative_id_key });
+      return data.providers;
     },
   });
 
@@ -157,12 +166,6 @@ export default function NewAppointmentButton() {
     // clean any displayed errors
     setShowError(false);
     setError("");
-
-    console.log(selectTypes);
-    console.log(selectedPatients);
-    console.log(data);
-    console.log(startTime);
-    console.log(endTime);
 
     // create a start_time with the date object and the time object we have
     const new_start_time = new Date(data.start_date);
@@ -215,7 +218,7 @@ export default function NewAppointmentButton() {
 
     const appointment = {
       key: cookies.kreative_id_key,
-      provider_id: account.ksn,
+      provider_id: account.ksn, // TODO: change to form field
       start_time: new_start_time.toISOString(),
       end_time: new_end_time ? new_end_time.toISOString() : undefined,
       customer_id: data.customer,
@@ -575,6 +578,28 @@ export default function NewAppointmentButton() {
                         {error}
                       </p>
                     </div>
+                    {providers && (
+                      <Select
+                        defaultValue={account.ksn.toString()}
+                        onValueChange={(value) => {
+                          console.log(value)
+                        }}
+                      >
+                        <SelectTrigger className="w-[200px] bg-white">
+                          <SelectValue placeholder="Theme" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {providers.data?.map((provider: IAccount) => (
+                            <SelectItem
+                              key={provider.ksn}
+                              value={provider.ksn.toString()}
+                            >
+                              {provider.firstName} {provider.lastName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
                     <DialogFooter className="mt-8">
                       <Button
                         type="submit"
