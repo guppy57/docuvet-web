@@ -12,7 +12,7 @@ import {
 export const IntercomProvider = ({
   children,
 }: {
-  children: React.ReactElement;
+  children: React.ReactNode;
 }) => {
   const router = useRouter();
   const [account] = useAtom(accountStore);
