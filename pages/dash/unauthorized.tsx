@@ -32,7 +32,7 @@ export default function UnauthorizedPage() {
               </span>
             </p>
             <Button variant={"secondary"} className="mt-6 flex items-center">
-              <Link href="/dash/settings/billing">Go to settings</Link>
+              <Link href="/dash/settings?tab=billing">Go to settings</Link>
               <ArrowRight className="-mb-0.5 ml-2" weight="bold" />
             </Button>
           </div>
