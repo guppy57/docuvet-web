@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import SectionDivider from "../SectionDivider";
-import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLineUpRight, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { getSubscription } from "@/lib/stripe";
 import { useCookies } from "react-cookie";
@@ -29,7 +30,7 @@ export default function BillingContent(props: BillingContentProps) {
   function handleGoToStripe() {
     window.open(
       `https://billing.stripe.com/p/login/8wM2aY2962uz1EIdQQ?prefilled_email=${props.userEmail}`,
-      "_blank"
+      "_blank",
     );
   }
 
@@ -40,7 +41,7 @@ export default function BillingContent(props: BillingContentProps) {
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
             Your subscriptions
           </h2>
-          <p className="text-sm text-neutrals-10 tracking-tight">
+          <p className="text-neutrals-10 text-sm tracking-tight">
             These are your active subscriptions and will all be billed in the
             same billing cycle for your clinic. You can update or cancel your
             subscription at any time.
@@ -66,12 +67,12 @@ export default function BillingContent(props: BillingContentProps) {
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
             Manage your subscription
           </h2>
-          <p className="text-md text-neutrals-10 tracking-tight mb-6">
+          <p className="text-md text-neutrals-10 mb-6 tracking-tight">
             We leverage Stripe&apos;s enterprise-ready and trusted platform to
             manage our customer&apos;s billing information and subscriptions.
             You can manage that information on Stripe.
           </p>
-          <div className="flex justify-start">
+          <div className="flex justify-start gap-3">
             <Button
               variant="default"
               className="flex items-center justify-center"
@@ -79,12 +80,22 @@ export default function BillingContent(props: BillingContentProps) {
               disabled={!props.isAdmin}
               animated
             >
-              Go to Stripe
+              Manage with Stripe
               <ArrowLineUpRight
                 weight="bold"
-                className="ml-2 -mb-0.5 h-4 w-4"
+                className="-mb-0.5 ml-2 h-4 w-4"
               />
             </Button>
+            <Link href="/cancel-plan">
+              <Button
+                variant="secondary"
+                className="flex items-center justify-center"
+                disabled={!props.isAdmin}
+                animated
+              >
+                Cancel your plan
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
