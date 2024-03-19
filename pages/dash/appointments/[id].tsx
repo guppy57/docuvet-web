@@ -81,9 +81,9 @@ function Page(): JSX.Element | undefined {
                 </Container>
               </div>
               <Container className="mt-6">
-                {/* <TabsContent value="transcript">
+                <TabsContent value="transcript">
                   <div>Transcript</div>
-                </TabsContent> */}
+                </TabsContent>
                 <TabsContent value="record">
                   <RecordManager
                     appointment_id={data?.id}
