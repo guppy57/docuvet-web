@@ -57,7 +57,11 @@ export default function Settings() {
             <ApptTypesContent isAdmin={userRoles.isAdmin} />
           </TabsContent>
           <TabsContent value="billing" className="pb-16 pt-9">
-            <BillingContent isAdmin={userRoles.isAdmin} userEmail={account.email} />
+            <BillingContent
+              isAdmin={userRoles.isAdmin}
+              isSubscribed={userRoles.isSubscribed}
+              userEmail={account.email}
+            />
           </TabsContent>
         </Container>
       </Tabs>

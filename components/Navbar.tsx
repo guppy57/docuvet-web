@@ -25,7 +25,6 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
 import {
-  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -131,14 +130,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-      <div className="sticky backdrop-blur-lg z-10 animated">
+      <div className="animated sticky z-10 backdrop-blur-lg">
         {props.gradientType === "fullPageGreen" && (
           <div className="background-gradient-green animated" />
         )}
         {props.gradientType === "regular" && (
           <div className="background-gradient animated" />
         )}
-        <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
+        <nav className="relative z-[200] flex w-[100%] items-center justify-between p-4">
           <Link href="/dash/appointments">
             <motion.div
               className="flex items-center"
@@ -149,14 +148,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               whileTap={{ scale: 0.92 }}
             >
               <Link href="/dash/appointments">
-                <DocuVetBlackTypograhicLogo className="w-32 h-auto hidden lg:block" />
-                <DocuVetBlackIconologo className="w-4 mr-8 h-auto block lg:hidden" />
+                <DocuVetBlackTypograhicLogo className="hidden h-auto w-32 lg:block" />
+                <DocuVetBlackIconologo className="mr-8 block h-auto w-4 lg:hidden" />
               </Link>
             </motion.div>
           </Link>
           <div className="nav-width">
             <div>
-              <div className="flex justify-start items-baseline space-x-4">
+              <div className="flex items-baseline justify-start space-x-4">
                 <motion.div
                   whileHover={{
                     scale: 0.97,
@@ -167,14 +166,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <Link
                     href="/dash/appointments"
                     className={
-                      "flex space-x-1 items-center " +
+                      "flex items-center space-x-1 " +
                       (props.activeLink === "appointments"
                         ? ""
                         : "opacity-[50%]")
                     }
                   >
-                    <House weight="bold" className="w-6 sm:w-5 h-auto" />
-                    <p className="text-sm font-medium hidden sm:block">
+                    <House weight="bold" className="h-auto w-6 sm:w-5" />
+                    <p className="hidden text-sm font-medium sm:block">
                       Appointments
                     </p>
                   </Link>
@@ -189,12 +188,12 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <Link
                     href="/dash/customers"
                     className={
-                      "flex space-x-1 items-center " +
+                      "flex items-center space-x-1 " +
                       (props.activeLink === "customers" ? "" : "opacity-[50%]")
                     }
                   >
-                    <AddressBook weight="bold" className="w-6 sm:w-5 h-auto" />
-                    <p className="text-sm font-medium hidden sm:block">
+                    <AddressBook weight="bold" className="h-auto w-6 sm:w-5" />
+                    <p className="hidden text-sm font-medium sm:block">
                       Customers
                     </p>
                   </Link>
@@ -209,12 +208,12 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <Link
                     href="/dash/patients"
                     className={
-                      "flex space-x-1 items-center " +
+                      "flex items-center space-x-1 " +
                       (props.activeLink === "patients" ? "" : "opacity-[50%]")
                     }
                   >
-                    <Stethoscope weight="bold" className="w-6 sm:w-5 h-auto" />
-                    <p className="text-sm font-medium hidden sm:block">
+                    <Stethoscope weight="bold" className="h-auto w-6 sm:w-5" />
+                    <p className="hidden text-sm font-medium sm:block">
                       Patients
                     </p>
                   </Link>
@@ -229,12 +228,12 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <Link
                     href="/dash/settings"
                     className={
-                      "flex space-x-1 items-center " +
+                      "flex items-center space-x-1 " +
                       (props.activeLink === "settings" ? "" : "opacity-[50%]")
                     }
                   >
-                    <GearSix weight="bold" className="w-6 sm:w-5 h-auto" />
-                    <p className="text-sm font-medium hidden sm:block">
+                    <GearSix weight="bold" className="h-auto w-6 sm:w-5" />
+                    <p className="hidden text-sm font-medium sm:block">
                       Settings
                     </p>
                   </Link>
@@ -242,7 +241,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               </div>
             </div>
             <TooltipProvider>
-              <div className="flex justify-end items-center space-x-2">
+              <div className="flex items-center justify-end space-x-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div
@@ -264,8 +263,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       </motion.div>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent className="py-1 px-2 bg-white/70 backdrop-blur-sm border-none">
-                    <p className="text-sm text-neutrals-9 font-medium">
+                  <TooltipContent className="border-none bg-white/70 px-2 py-1 backdrop-blur-sm">
+                    <p className="text-neutrals-9 text-sm font-medium">
                       Search
                     </p>
                   </TooltipContent>
@@ -289,13 +288,13 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         </motion.div>
                       </PopoverTrigger>
                     </TooltipTrigger>
-                    <TooltipContent className="py-1 px-2 bg-white/70 backdrop-blur-sm border-none">
-                      <p className="text-sm text-neutrals-9 font-medium">
+                    <TooltipContent className="border-none bg-white/70 px-2 py-1 backdrop-blur-sm">
+                      <p className="text-neutrals-9 text-sm font-medium">
                         Notifications
                       </p>
                     </TooltipContent>
-                    <PopoverContent className="min-w-72 mt-1">
-                      <p className="text-sm text-neutrals-9 font-medium">
+                    <PopoverContent className="mt-1 min-w-72">
+                      <p className="text-neutrals-9 text-sm font-medium">
                         Notifications
                       </p>
                     </PopoverContent>
@@ -317,64 +316,64 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                             alt="Profile Picture"
                             width={48}
                             height={48}
-                            className="rounded-full w-6 h-auto"
+                            className="h-auto w-6 rounded-full"
                           />
                         </motion.div>
                       </PopoverTrigger>
                     </TooltipTrigger>
                     <TooltipContent
                       align="end"
-                      className="py-1 px-2 bg-white/70 backdrop-blur-sm border-none"
+                      className="border-none bg-white/70 px-2 py-1 backdrop-blur-sm"
                     >
-                      <p className="text-sm text-neutrals-9 font-medium">
+                      <p className="text-neutrals-9 text-sm font-medium">
                         Your profile
                       </p>
                     </TooltipContent>
-                    <PopoverContent className="max-w-64 mt-1">
+                    <PopoverContent className="mt-1 max-w-64">
                       <div>
-                        <div className="flex space-x-2 align-top items-start border-b-2 border-neutrals-4 pb-2">
+                        <div className="border-neutrals-4 flex items-start space-x-2 border-b-2 pb-2 align-top">
                           <Image
                             src={account?.profilePicture}
                             alt="Profile Picture"
                             width={32}
                             height={32}
-                            className="rounded-full w-5 h-5"
+                            className="h-5 w-5 rounded-full"
                           />
                           <div>
-                            <p className="text-sm text-neutrals-13 font-bold">
+                            <p className="text-neutrals-13 text-sm font-bold">
                               {account.prefix === "Dr." ? "Dr. " : ""}
                               {account.firstName + " " + account.lastName}
                             </p>
-                            <p className="text-sm text-neutrals-9">
+                            <p className="text-neutrals-9 text-sm">
                               {clinic.name}
                             </p>
                           </div>
                         </div>
-                        <div className="pt-2 pb-4 flex flex-col space-y-2 border-b-2 border-neutrals-4">
+                        <div className="border-neutrals-4 flex flex-col space-y-2 border-b-2 pb-4 pt-2">
                           <Link
                             href="/dash/settings"
-                            className="text-sm font-medium cursor-default"
+                            className="cursor-default text-sm font-medium"
                           >
-                            <span className="hover:underline cursor-pointer">
+                            <span className="cursor-pointer hover:underline">
                               View your profile
                             </span>
                           </Link>
                           <div
                             onClick={(e) => handleLogout(e)}
-                            className="text-sm font-medium cursor-default"
+                            className="cursor-default text-sm font-medium"
                           >
-                            <span className="hover:underline cursor-pointer">
+                            <span className="cursor-pointer hover:underline">
                               Logout
                             </span>
                           </div>
                         </div>
-                        <div className="pt-2 flex flex-col space-y-2">
-                          <p className="text-xs text-neutrals-8">Resources</p>
+                        <div className="flex flex-col space-y-2 pt-2">
+                          <p className="text-neutrals-8 text-xs">Resources</p>
                           <Link
                             href="https://support.kreativeusa.com/docuvet"
                             target="_blank"
                             rel="noreferrer"
-                            className="text-sm font-medium hover:underline flex items-end"
+                            className="flex items-end text-sm font-medium hover:underline"
                           >
                             Get support
                             <ArrowUpRight
@@ -400,7 +399,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                             href="https://kreativedocuvet.com"
                             target="_blank"
                             rel="noreferrer"
-                            className="text-sm font-medium hover:underline flex items-end"
+                            className="flex items-end text-sm font-medium hover:underline"
                           >
                             DocuVet homepage
                             <ArrowUpRight
