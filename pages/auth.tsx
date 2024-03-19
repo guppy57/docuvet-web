@@ -45,7 +45,7 @@ export default function AuthPage() {
           router.push("/onboarding/clinic");
         } else if (data.veterinarian.title === "New Member") {
           router.push("/onboarding_member/your-profile");
-        } else if (!data.veterinarian.isSubscribed) {
+        } else if (!data.is_subscriber) {
           router.push("/dash/settings");
         } else {
           router.push("/dash/appointments");
