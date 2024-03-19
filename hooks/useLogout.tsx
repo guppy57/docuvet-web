@@ -43,7 +43,7 @@ function useLogout() {
           shutdown();
 
           // redirects the user to the logout confirmation page
-          window.location.href = "/logged-out";
+          window.location.href = "https://kreativedocuvet.com";
         }
       })
       .catch((error) => {
