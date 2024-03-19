@@ -55,10 +55,9 @@ export default function ConfirmCancellation(props: ConfirmCancellationProps) {
           status={data.status}
           daysLeft={data.daysLeft}
           trialEndHuman={data.trialEndHuman}
+          periodEndHuman={data.periodEndHuman}
+          duringCancellation
         />
-      )}
-      {isSuccess && data !== null && (
-        <div>No active subscription</div>
       )}
       <div className="flex items-center justify-end space-x-3 pt-12">
         <Button variant={"ghost"} disabled={!isSuccess} onClick={handleCancel}>

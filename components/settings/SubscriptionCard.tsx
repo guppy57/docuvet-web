@@ -8,6 +8,7 @@ interface SubscriptionCardProps {
   daysLeft?: number;
   trialEndHuman?: string;
   periodEndHuman?: string;
+  duringCancellation?: boolean;
 }
 
 // possible status codes: incomplete, incomplete_expired, trialing, active, past_due, canceled, or unpaid
@@ -63,7 +64,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
         </div>
         <SubscriptionPill status={props.status} plan_type={props.plan_type} />
       </div>
-      {props.status === "active" && (
+      {props.status === "active" && !props.duringCancellation && (
         <p className="text-sm text-neutrals-10">
           {`Your subscription is billed ${props.plan_type} at `}
           <span className="font-bold">{`$${props.price * props.quantity}/${
@@ -73,6 +74,21 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
           <span className="font-bold">{`${props.quantity} provider(s). `}</span>
           <span className="text-sm text-neutrals-10">
             Your next billing date is{" "}
+            <span className="font-bold">{props.periodEndHuman}.</span>
+          </span>
+        </p>
+      )}
+      {props.status === "active" && props.duringCancellation && (
+        <p className="text-lg text-neutrals-10">
+          {`Your current subscription you are about to cancel is billed ${props.plan_type} at `}
+          <span className="font-bold">{`$${props.price * props.quantity}/${
+            props.plan_type === "monthly" ? "month" : "year"
+          } `}</span>
+          for{" "}
+          <span className="font-bold">{`${props.quantity} provider(s). `}</span>
+          <span className="text-lg text-neutrals-10">
+            Even after you cancel, your service will be active until your
+            current billing period end date at{" "}
             <span className="font-bold">{props.periodEndHuman}.</span>
           </span>
         </p>
