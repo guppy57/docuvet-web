@@ -97,15 +97,37 @@ export async function createCustomerPortalSession(props: KeyProps) {
 }
 
 interface CheckoutSessionProps {
-  
-  "price_id": "price_1Oj3dHBq1IbftJFfJKqtjaHz",
-  "quantity": 2,
-  "email": "hello@kreativedocuvet.co",
-  "collect_payment_method": "if_required"
+  key: string;
+  priceId: string;
+  quantity: number;
+  email: string;
+  trialDays?: number;
 }
 
 export async function createCheckoutSession(props: CheckoutSessionProps) {
-  const envUrl = process.env.NEXT_PUBLIC_ENV === "development" ? "http://localhost:3000" : "https://docuvet.kreativeusa.com"; 
-  const callbackUrl = `${envUrl}/dash/settings?tab=billing`;
+  const envUrl = process.env.NEXT_PUBLIC_ENV === "development" ? "http://localhost:3000" : "https://docuvet.kreativeusa.com";
+  const callbackUrl = `${envUrl}/subscription-created?`;
+  const paymentMethod = "if_required";
+
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/create-checkout-session`;
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      price_id: props.priceId,
+      quantity: props.quantity,
+      email: props.email,
+      callback_url: callbackUrl,
+      collect_payment_method: paymentMethod,
+      trial_days: props.trialDays ? props.trialDays : null,
+    }),
+  });
+
+  const data = await response.json();
+  return data;
 }
