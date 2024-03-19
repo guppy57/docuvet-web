@@ -395,12 +395,12 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   transition: { duration: 0.1 },
                 }}
                 whileTap={{ scale: 0.92 }}
-                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
               >
                 <Link
                   href={`/dash/appointments/${props.appt.id}?tab=transcript`}
                 >
-                  <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
+                  <div className="flex justify-between items-center">
                     <div className="flex justify-start items-center space-x-2.5">
                       <div className="p-2 rounded-lg bg-seafoam-50">
                         <Notepad
@@ -421,10 +421,10 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   transition: { duration: 0.1 },
                 }}
                 whileTap={{ scale: 0.92 }}
-                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
               >
                 <Link href={`/dash/appointments/${props.appt.id}?tab=record`}>
-                  <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white mb-3">
+                  <div className="flex justify-between items-center">
                     <div className="flex justify-start items-center space-x-2.5">
                       <div className="p-2 rounded-lg bg-seafoam-50">
                         <Notebook
@@ -448,7 +448,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                 className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
               >
                 <Link href={`/dash/appointments/${props.appt.id}?tab=email`}>
-                  <div className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white">
+                  <div className="flex justify-between items-center">
                     <div className="flex justify-start items-center space-x-2.5">
                       <div className="p-2 rounded-lg bg-seafoam-50">
                         <EnvelopeSimple
