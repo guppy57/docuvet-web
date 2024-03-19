@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { getSubscription } from "@/lib/stripe";
+import { getSubscription, cancelSubscription } from "@/lib/stripe";
 import { useCookies } from "react-cookie";
 import SubscriptionCard from "@/components/settings/SubscriptionCard";
 import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
+import { motion } from "framer-motion";
 
 interface ConfirmCancellationProps {
   setStep: (step: number) => void;
@@ -13,6 +15,7 @@ interface ConfirmCancellationProps {
 export default function ConfirmCancellation(props: ConfirmCancellationProps) {
   const router = useRouter();
   const [cookies] = useCookies(["kreative_id_key"]);
+  const [loading, setLoading] = useState(false);
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["subscription"],
@@ -31,7 +34,11 @@ export default function ConfirmCancellation(props: ConfirmCancellationProps) {
 
   async function handleCancel() {
     console.log("cancelling...");
-    props.setStep(3);
+    cancelSubscription({
+      key: cookies.kreative_id_key,
+    }).then(() => {
+      props.setStep(3);
+    });
   }
 
   return (
@@ -61,7 +68,25 @@ export default function ConfirmCancellation(props: ConfirmCancellationProps) {
       )}
       <div className="flex items-center justify-end space-x-3 pt-12">
         <Button variant={"ghost"} disabled={!isSuccess} onClick={handleCancel}>
-          Yes, cancel my plan
+          {loading ? (
+            <div className="flex items-center justify-center space-x-3">
+              <motion.span
+                className="border-t-brand-forrest flex h-5 w-5 items-center rounded-full border-2 border-white"
+                animate={{ rotate: 360 }}
+                transition={{
+                  duration: 1,
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+                role="status"
+              />
+              <span>Cancelling...</span>
+            </div>
+          ) : (
+            <span className="flex items-center space-x-2">
+              Yes, cancel my plan
+            </span>
+          )}
         </Button>
         <Button onClick={handleExit}>No, take me back</Button>
       </div>

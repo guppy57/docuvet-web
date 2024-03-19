@@ -1,4 +1,4 @@
-interface getSubscriptionProps {
+interface KeyProps {
   key: string;
 }
 
@@ -7,7 +7,7 @@ interface CreateSubscriptionProps {
   frequency: string;
 }
 
-export async function getSubscription(props: getSubscriptionProps) {
+export async function getSubscription(props: KeyProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/subscription`;
 
   const response = await fetch(requestUrl, {
@@ -65,4 +65,17 @@ export async function createSubscription(props: CreateSubscriptionProps) {
 
   const data = await response.json();
   return data;
+}
+
+export async function cancelSubscription(props: KeyProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/subscription`;
+
+  return await fetch(requestUrl, {
+    method: 'DELETE',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
 }
