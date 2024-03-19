@@ -57,6 +57,7 @@ export default function Authenticate({ children, permissions }) {
           .unauthorized((error) => {
             // unauthorized exception, meaning that the keychain is expired
             // relocates to signin page with the callback for 'Kreative ID Test'
+            console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
             window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}`;
@@ -65,6 +66,7 @@ export default function Authenticate({ children, permissions }) {
             // aidn given is not the same as the one on the keychain
             // this is a weird error that would even happen, so we will just reauthenticate the user
             // relocates to signin page with the callback for 'Kreative ID Test'
+            console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
             window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}`;
@@ -72,14 +74,15 @@ export default function Authenticate({ children, permissions }) {
           .internalError((error) => {
             // since there is something on the server side that isn't working reauthenticating wont work
             // instead we will redirect the user to an auth error page
+            console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
-            console.log(error);
             window.location.href = `https://id.kreativeusa.comerror?cause=ise&aidn=${AIDN}&message=${error.message}`;
           })
           .notFound((error) => {
             // the keychain does not exist, meaning that the user has never signed in
             // relocates to signin page with the callback for 'Kreative ID Test'
+            console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
             window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}`;
@@ -124,8 +127,6 @@ export default function Authenticate({ children, permissions }) {
               // user does not have the correct permissions to continue
               // we can't just say the user isn't authenticated, because they are, they just don't have the correct permissions
               // FOR NOW we will handle the error by redirecting the user to the error page with a query param for the error
-              removeCookie("kreative_id_key");
-              removeCookie("keychain_id");
               window.location.href = `/dash/unauthorized`;
             } else {
               // since we can't add headers, since we are executing this on the client side, we will just setup new cookies
