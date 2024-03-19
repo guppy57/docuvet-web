@@ -10,6 +10,7 @@ import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton
 
 interface BillingContentProps {
   isAdmin: boolean;
+  isSubscribed: boolean;
   userEmail: string;
 }
 
@@ -30,7 +31,7 @@ export default function BillingContent(props: BillingContentProps) {
   function handleGoToStripe() {
     window.open(
       `https://billing.stripe.com/p/login/8wM2aY2962uz1EIdQQ?prefilled_email=${props.userEmail}`,
-      "_blank",
+      "_blank"
     );
   }
 
@@ -39,7 +40,7 @@ export default function BillingContent(props: BillingContentProps) {
       <div className="grid grid-cols-3 gap-8">
         <div className="col-span-1">
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
-            Your subscriptions
+            Your subscription
           </h2>
           <p className="text-neutrals-10 text-sm tracking-tight">
             These are your active subscriptions and will all be billed in the
@@ -49,7 +50,7 @@ export default function BillingContent(props: BillingContentProps) {
         </div>
         <div className="col-span-2">
           {isLoading && <SubscriptionCardSkeleton />}
-          {isSuccess && (
+          {isSuccess && data && (
             <SubscriptionCard
               plan_type={data.plan_type}
               price={data.price}
@@ -57,8 +58,10 @@ export default function BillingContent(props: BillingContentProps) {
               status={data.status}
               daysLeft={data.daysLeft}
               trialEndHuman={data.trialEndHuman}
+              periodEndHuman={data.periodEndHuman}
             />
           )}
+          {isSuccess && !data && <div>Not found</div>}
         </div>
       </div>
       <SectionDivider />
@@ -86,7 +89,10 @@ export default function BillingContent(props: BillingContentProps) {
                 className="-mb-0.5 ml-2 h-4 w-4"
               />
             </Button>
-            <Link href="/cancel-plan">
+            <Link
+              href="/cancel-plan"
+              className={props.isSubscribed ? "block" : "hidden"}
+            >
               <Button
                 variant="secondary"
                 className="flex items-center justify-center"

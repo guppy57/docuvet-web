@@ -25,6 +25,7 @@ export async function getSubscription(props: getSubscriptionProps) {
   const status = data.subscription.status;
   const trialEnd = data.subscription.trial_end;
   const trialStart = data.subscription.trial_start;
+  const periodEnd = data.subscription.current_period_end;
 
   // calculate days left on the trial
   const today = new Date();
@@ -35,6 +36,8 @@ export async function getSubscription(props: getSubscriptionProps) {
   // create a human readable date for the trial end
   const trialEndHuman = trialEndDate.toLocaleDateString("en-US");
 
+  // create human readable date for the period end
+  const periodEndHuman = new Date(periodEnd * 1000).toLocaleDateString("en-US");
 
   return {
     plan_type: interval === "year" ? "annually" : "monthly",
@@ -42,7 +45,8 @@ export async function getSubscription(props: getSubscriptionProps) {
     quantity,
     status,
     daysLeft,
-    trialEndHuman
+    trialEndHuman,
+    periodEndHuman,
   };
 }
 

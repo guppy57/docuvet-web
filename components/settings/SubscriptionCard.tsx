@@ -7,6 +7,7 @@ interface SubscriptionCardProps {
   status: string;
   daysLeft?: number;
   trialEndHuman?: string;
+  periodEndHuman?: string;
 }
 
 // possible status codes: incomplete, incomplete_expired, trialing, active, past_due, canceled, or unpaid
@@ -69,7 +70,11 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             props.plan_type === "monthly" ? "month" : "year"
           } `}</span>
           for{" "}
-          <span className="font-bold">{`${props.quantity} provider(s).`}</span>
+          <span className="font-bold">{`${props.quantity} provider(s). `}</span>
+          <span className="text-sm text-neutrals-10">
+            Your next billing date is{" "}
+            <span className="font-bold">{props.periodEndHuman}.</span>
+          </span>
         </p>
       )}
       {props.status === "canceled" && (
