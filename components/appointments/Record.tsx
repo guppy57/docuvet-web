@@ -62,12 +62,24 @@ export default function Record(props: RecordProps) {
     return { sortedKeys, groupedFields };
   }
 
+  function getGroupedRecords() {
+    const groupedRecords = _.groupBy(data.records, "field.section_id");
+    return groupedRecords;
+  }
+
+  function getSortedSections(): any[] {
+    const sortedSections = _.sortBy(data.sections, (item) =>
+      item.title.toLowerCase()
+    );
+    return sortedSections;
+  }
+
   function handleCopy() {
     const text = document.getElementById("medical_record")?.innerText;
     navigator.clipboard.writeText(text!);
 
     // @ts-ignore
-    global?.analytics?.track("record_copied_to_clipboard", { 
+    global?.analytics?.track("record_copied_to_clipboard", {
       appointmentId: props.appointment_id,
       patientId: props.patient_id,
       appointmentType: props.appointment_type,
@@ -111,36 +123,33 @@ export default function Record(props: RecordProps) {
             {props.appointment_type}
           </h2>
           <div className="space-y-6" id="medical_record">
-            {getCategorizedFields().sortedKeys.map((key: any) => {
+            {getSortedSections().map((section: any) => {
               return (
-                <div key={key}>
+                <div key={section.id}>
                   <h3 className="text-brand-forrest font-bold text-lg tracking-tight mb-2">
-                    {key}
+                    {section.title}
                   </h3>
                   <div className="space-y-2">
-                    {getCategorizedFields().groupedFields[key].map(
-                      (field: any) => {
-                        return (
-                          <div key={field.title}>
-                            {getCategorizedFields().groupedFields[key].length >
-                            1 ? (
-                              <p className="text-neutrals-13 font-medium">
-                                {field.title}
-                              </p>
-                            ) : null}
-                            <p className="text-neutrals-10 font-regular whitespace-pre-line">
-                              {field.value === "NA" ? (
-                                <span className="italic font-neutrals-7">
-                                  Not mentioned
-                                </span>
-                              ) : (
-                                <span>{field.value}</span>
-                              )}
+                    {getGroupedRecords()[section.id].map((field: any) => {
+                      return (
+                        <div key={field.title}>
+                          {getGroupedRecords()[section.id].length > 1 ? (
+                            <p className="text-neutrals-13 font-medium">
+                              {field.field.title}
                             </p>
-                          </div>
-                        );
-                      }
-                    )}
+                          ) : null}
+                          <p className="text-neutrals-10 font-regular whitespace-pre-line">
+                            {field.value === "NA" ? (
+                              <span className="italic font-neutrals-7">
+                                Not mentioned
+                              </span>
+                            ) : (
+                              <span>{field.value}</span>
+                            )}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );
