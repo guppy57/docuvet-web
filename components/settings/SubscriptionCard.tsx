@@ -1,4 +1,7 @@
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { createCustomerPortalSession } from "@/lib/stripe";
+import { useCookies } from "react-cookie";
 
 interface SubscriptionCardProps {
   plan_type: string;
@@ -9,21 +12,15 @@ interface SubscriptionCardProps {
   trialEndHuman?: string;
   periodEndHuman?: string;
   duringCancellation?: boolean;
+  isAdmin?: boolean;
 }
 
-// possible status codes: incomplete, incomplete_expired, trialing, active, past_due, canceled, or unpaid
-
+// possible status codes: incomplete, incomplete_expired, trialing, active, past_due, canceled, paused, or unpaid
 function SubscriptionPill(props: { status: string; plan_type: string }) {
   if (props.status === "active") {
     return (
       <span className="text-[10px] py-1 px-4 rounded-full bg-seafoam-100 text-seafoam-900 font-bold">
         {props.plan_type === "monthly" ? "MONTHLY" : "ANNUAL"}
-      </span>
-    );
-  } else if (props.status === "canceled") {
-    return (
-      <span className="text-[10px] py-1 px-4 rounded-full bg-neutrals-4 text-neutrals-13 font-bold">
-        CANCELLED
       </span>
     );
   } else if (props.status === "trialing") {
@@ -33,6 +30,12 @@ function SubscriptionPill(props: { status: string; plan_type: string }) {
       </span>
     );
   } else if (props.status === "past_due" || props.status === "unpaid") {
+    return (
+      <span className="text-[10px] py-1 px-4 rounded-full bg-red-100 text-red-900 font-bold">
+        {props.status.toUpperCase().replace("_", " ")}
+      </span>
+    );
+  } else if (props.status === "paused") {
     return (
       <span className="text-[10px] py-1 px-4 rounded-full bg-red-100 text-red-900 font-bold">
         {props.status.toUpperCase().replace("_", " ")}
@@ -48,6 +51,15 @@ function SubscriptionPill(props: { status: string; plan_type: string }) {
 }
 
 export default function SubscriptionCard(props: SubscriptionCardProps) {
+  const [cookies] = useCookies(["kreative_id_key"]);
+
+  async function handlePausedSubscription() {
+    const session = await createCustomerPortalSession({
+      key: cookies.kreative_id_key,
+    });
+    window.location.href = session.url;
+  }
+
   return (
     <div className="p-6 border-2 border-neutrals-4 rounded-xl bg-white shadow-sm">
       <div className="flex justify-between items-center mb-3">
@@ -93,11 +105,24 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
           </span>
         </p>
       )}
-      {props.status === "canceled" && (
-        <p className="text-sm text-neutrals-10">
-          You are currently unsubscribed to Kreative DocuVet either because your
-          subscription was paused or cancelled.
-        </p>
+      {props.status === "paused" && (
+        <div>
+          <p className="text-md text-neutrals-10 pb-3">
+            You&apos;re free trial has ended and your subscription has been
+            paused since no payment method has been added before the trial end
+            date. If you&apos;d like to reactivate your service, please add a
+            payment method.
+          </p>
+          <Button
+            size="default"
+            className="w-full"
+            onClick={handlePausedSubscription}
+            disabled={!props.isAdmin}
+            animated
+          >
+            Add a payment method
+          </Button>
+        </div>
       )}
       {props.status === "trialing" && (
         <p className="text-sm text-neutrals-10">

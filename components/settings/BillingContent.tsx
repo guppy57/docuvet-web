@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import SectionDivider from "../SectionDivider";
-import { ArrowLineUpRight, XCircle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
-import { getSubscription } from "@/lib/stripe";
+import { getSubscription, createCustomerPortalSession } from "@/lib/stripe";
 import { useCookies } from "react-cookie";
 import SubscriptionCard from "@/components/settings/SubscriptionCard";
 import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
+import NewSubscriptionCard from "@/components/settings/NewSubscriptionCard";
 
 interface BillingContentProps {
   isAdmin: boolean;
@@ -28,11 +29,11 @@ export default function BillingContent(props: BillingContentProps) {
     },
   });
 
-  function handleGoToStripe() {
-    window.open(
-      `https://billing.stripe.com/p/login/8wM2aY2962uz1EIdQQ?prefilled_email=${props.userEmail}`,
-      "_blank"
-    );
+  async function handleGoToStripe() {
+    const session = await createCustomerPortalSession({
+      key: cookies.kreative_id_key,
+    });
+    window.location.href = session.url;
   }
 
   return (
@@ -50,7 +51,7 @@ export default function BillingContent(props: BillingContentProps) {
         </div>
         <div className="col-span-2">
           {isLoading && <SubscriptionCardSkeleton />}
-          {isSuccess && data && (
+          {isSuccess && data && data.status !== "canceled" && (
             <SubscriptionCard
               plan_type={data.plan_type}
               price={data.price}
@@ -59,7 +60,11 @@ export default function BillingContent(props: BillingContentProps) {
               daysLeft={data.daysLeft}
               trialEndHuman={data.trialEndHuman}
               periodEndHuman={data.periodEndHuman}
+              isAdmin={props.isAdmin}
             />
+          )}
+          {isSuccess && data && data.status === "canceled" && (
+            <NewSubscriptionCard />
           )}
           {isSuccess && !data && <div>Not found</div>}
         </div>

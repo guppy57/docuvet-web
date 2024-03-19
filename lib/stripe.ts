@@ -79,3 +79,33 @@ export async function cancelSubscription(props: KeyProps) {
     },
   });
 }
+
+export async function createCustomerPortalSession(props: KeyProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/create-customer-portal-session`;
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+interface CheckoutSessionProps {
+  
+  "price_id": "price_1Oj3dHBq1IbftJFfJKqtjaHz",
+  "quantity": 2,
+  "email": "hello@kreativedocuvet.co",
+  "collect_payment_method": "if_required"
+}
+
+export async function createCheckoutSession(props: CheckoutSessionProps) {
+  const envUrl = process.env.NEXT_PUBLIC_ENV === "development" ? "http://localhost:3000" : "https://docuvet.kreativeusa.com"; 
+  const callbackUrl = `${envUrl}/dash/settings?tab=billing`;
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/stripe/create-checkout-session`;
+}
