@@ -52,9 +52,18 @@ export default function OffboardingSurvey(props: OffboardingSurveyProps) {
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    console.log("submitting form...");
-    console.log(data);
-    // TODO: put the data somewhere
+    await fetch('/api/collect-exit-survey', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ksn: account?.ksn,
+        reasons: data.reasons,
+        feedback: data.feedback,
+      }),
+    });
+
     props.setStep(2);
   }
 
