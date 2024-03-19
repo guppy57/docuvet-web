@@ -96,26 +96,31 @@ export default function Authenticate({ children, permissions }) {
             // in other Kreative applications this will have to be manually configured based on number of permissions
 
             let authorized = false;
-            let rolesToSet = {};
+            let rolesToSet = {
+              isSubscribed: false,
+              isAdmin: false,
+              hasBase: false,
+              isProvider: false,
+            };
 
             roles.forEach((role) => {
               if (permissions[0] === role.rid) authorized = true;
 
               switch (role.rid) {
                 case "DOCUVET_SUBSCRIBER":
-                  rolesToSet["isSubscribed"] = true;
+                  rolesToSet.isSubscribed = true;
                   break;
                 case "DOCUVET_ORG_ADMIN":
-                  rolesToSet["isAdmin"] = true;
+                  rolesToSet.isAdmin = true;
                   break;
                 case "DOCUVET_BASE":
-                  rolesToSet["hasBase"] = true;
+                  rolesToSet.hasBase = true;
                   break;
                 case "DOCUVET_PROVIDER":
-                  rolesToSet["isProvider"] = true;
+                  rolesToSet.isProvider = true;
                   break;
                 case "DOCUVET_NONPROVIDER":
-                  rolesToSet["isProvider"] = false;
+                  rolesToSet.isProvider = false;
                   break;
               }
             });

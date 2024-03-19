@@ -51,6 +51,7 @@ const addressFormSchema = z.object({
 
 interface ClinicContentProps {
   isAdmin: boolean;
+  isSubscribed: boolean;
 }
 
 export default function ClinicContent(props: ClinicContentProps) {
@@ -370,7 +371,7 @@ export default function ClinicContent(props: ClinicContentProps) {
         </div>
       </div>
       <SectionDivider />
-      <TeamSection isAdmin={props.isAdmin} isSubscribed={true} />
+      <TeamSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
     </Container>
   );
 }

@@ -40,6 +40,7 @@ interface DropdownMenuProps {
   role: string;
   isAdmin: boolean;
   name: string;
+  isSubscribed: boolean;
 }
 
 export default function TeamSection(props: TeamSectionProps) {
@@ -217,6 +218,7 @@ export default function TeamSection(props: TeamSectionProps) {
               name: user.mainText,
               role: user.userRole,
               isAdmin: user.userIsAdmin,
+              isSubscribed: props.isSubscribed,
             }),
           }))}
         />
