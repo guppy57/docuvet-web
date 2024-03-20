@@ -4,15 +4,14 @@ interface GetTranscriptProps {
   key: string;
 }
 
-export async function getTranscript(props: GetTranscriptProps) {
-  const response = await fetch(
-    `${process.env.REACT_APP_API_URL}/appointments/${props.appointmentId}/transcript?patient_id=${props.patientId}`,
-    {
+export async function getTranscript({ appointmentId, patientId, key }: GetTranscriptProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/transcripts?appointment_id=${appointmentId}&patient_id=${patientId}`;
+  const response = await fetch(requestUrl, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Kreative-Id-Key": props.key,
+        "Kreative-Id-Key": key,
       },
     }
   );

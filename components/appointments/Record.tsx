@@ -36,32 +36,6 @@ export default function Record(props: RecordProps) {
     },
   });
 
-  function getCategorizedFields(): any {
-    // transform data.records into easier objects to categorize
-    const sections: any[] = [];
-
-    data.records.forEach((field: any) => {
-      sections.push({
-        field_id: field.field.id,
-        title: field.field.title,
-        value: field.value,
-        category: field.field.category,
-      });
-    });
-
-    console.log(sections);
-
-    // use lodash to group and sort
-    const groupedFields = _.groupBy(sections, "category");
-    const sortedKeys = _.sortBy(Object.keys(groupedFields), (item) =>
-      item.toLowerCase()
-    );
-
-    console.log(groupedFields);
-
-    return { sortedKeys, groupedFields };
-  }
-
   function getGroupedRecords() {
     const groupedRecords = _.groupBy(data.records, "field.section_id");
     return groupedRecords;

@@ -18,7 +18,7 @@ export default function CustomerAvatar(props: CustomerAvatarProps) {
         src={`/customers/avatars/${icon.toString()}.png`}
         alt={`${fallback} avatar photo`}
       />
-      <AvatarFallback>{fallback}</AvatarFallback>
+      <AvatarFallback delayMs={300}>{fallback}</AvatarFallback>
     </Avatar>
   );
 }

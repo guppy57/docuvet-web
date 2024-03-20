@@ -8,6 +8,7 @@ import Container from "@/components/Container";
 import Error from "@/components/Error";
 import ApptPageSkeleton from "@/components/appointments/ApptPageSkeleton";
 import RecordManager from "@/components/appointments/RecordManager";
+import TranscriptManager from "@/components/appointments/TranscriptManager";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { getAppointmentById } from "@/lib/appointments";
 import {
@@ -74,7 +75,7 @@ function Page(): JSX.Element | undefined {
               <div className="border-b-2 border-b-black/10 w-full pt-0">
                 <Container>
                   <TabsList className="space-x-4 pt-6">
-                    {/* <TabsTrigger value="transcript">Transcript</TabsTrigger> */}
+                    <TabsTrigger value="transcript">Transcript</TabsTrigger>
                     <TabsTrigger value="record">Medical record</TabsTrigger>
                     {/* <TabsTrigger value="email">Email</TabsTrigger> */}
                   </TabsList>
@@ -82,7 +83,20 @@ function Page(): JSX.Element | undefined {
               </div>
               <Container className="mt-6">
                 <TabsContent value="transcript">
-                  <div>Transcript</div>
+                  <TranscriptManager
+                    appointment_id={data?.id}
+                    patient_ids={data.appointment_patients.map(
+                      (patient: any) => {
+                        return {
+                          id: patient.patient.id,
+                          name: patient.patient.name,
+                          icon_int: patient.patient.icon_int,
+                          species_name: patient.patient.species.name,
+                          appointment_type: patient.appointment_type.title,
+                        };
+                      }
+                    )}
+                  />
                 </TabsContent>
                 <TabsContent value="record">
                   <RecordManager

@@ -23,7 +23,7 @@ export default function PatientAvatar(props: PatientAvatarProps) {
         src={`/patients/${speciesName.toLowerCase()}/${speciesName.toLowerCase()}_${icon.toString()}.svg`}
         alt={`${speciesName} avatar photo`}
       />
-      <AvatarFallback>{speciesName.slice(0, 1)}</AvatarFallback>
+      <AvatarFallback delayMs={300}>{speciesName.slice(0, 1)}</AvatarFallback>
     </Avatar>
   );
 }
