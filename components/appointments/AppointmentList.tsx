@@ -131,7 +131,7 @@ export default function AppointmentList({
           ))}
         {isSuccess &&
           new Date().getTime() >
-            new Date(data?.pages[0].max_start_time).getTime() && (
+            new Date(data?.pages[0].lastStartTime).getTime() && (
             <div className="flex flex-col justify-center items-center h-96">
               <svg
                 className="w-24 h-auto"
