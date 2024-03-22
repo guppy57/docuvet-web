@@ -212,7 +212,7 @@ export default function AppointmentList({
               </svg>
 
               <p className="text-xl font-medium tracking-tight text-gray-500 text-center w-3/4 sm:w-1/2 pt-6">
-                There are no appointments. Add a new one or take the day off!
+                There are no more appointments. Add a new one or take the day off!
               </p>
             </div>
           )}
