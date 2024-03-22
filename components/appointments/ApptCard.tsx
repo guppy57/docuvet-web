@@ -68,7 +68,7 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
   let title = props.appt.title;
   if (props.appointmentPatients.length > 1) title += " and more";
 
-  // figure out the card information
+  // start time information
   const hours = new Date(props.appt.isoStartTime).getHours();
   const minutes = new Date(props.appt.isoStartTime).getMinutes();
   const date = new Date(props.appt.isoStartTime).getDate();
@@ -77,6 +77,13 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
   const ampm = hours >= 12 ? "pm" : "am";
   const hours12 = hours > 12 ? hours - 12 : hours;
   const time = `${hours12}:${getFormattedMinutes(minutes)} ${ampm}`;
+
+  // end time information
+  const endHours = new Date(props.appt.isoEndTime).getHours();
+  const endMinutes = new Date(props.appt.isoEndTime).getMinutes();
+  const endAmpm = endHours >= 12 ? "pm" : "am";
+  const endHours12 = endHours > 12 ? endHours - 12 : endHours;
+  const endTime = `${endHours12}:${getFormattedMinutes(endMinutes)} ${endAmpm}`;
 
   // customer initials for avatar fallback
   const customerInitials = `${props.customer.firstName[0]}${props.customer.lastName[0]}`;
@@ -243,18 +250,9 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                 day
               )}, ${getMonth(month)} ${date}`}</p>
               <p className="font-medium text-neutrals-8 text-md">
-                {`${new Date(props.appt.isoStartTime).getHours()}:${new Date(
-                  props.appt.isoStartTime
-                ).getMinutes()} ${
-                  new Date(props.appt.isoStartTime).getHours() >= 12
-                    ? "pm"
-                    : "am"
-                } - ${new Date(props.appt.isoEndTime).getHours()}:${new Date(
-                  props.appt.isoEndTime
-                ).getMinutes()} ${
-                  new Date(props.appt.isoEndTime).getHours() >= 12 ? "pm" : "am"
-                }
-                `}
+                {time}
+                {" - "}
+                {endTime}
               </p>
             </div>
           </div>
