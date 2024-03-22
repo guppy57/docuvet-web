@@ -9,6 +9,7 @@ import Error from "@/components/Error";
 import ApptPageSkeleton from "@/components/appointments/ApptPageSkeleton";
 import RecordManager from "@/components/appointments/RecordManager";
 import TranscriptManager from "@/components/appointments/TranscriptManager";
+import Email from "@/components/appointments/Email";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { getAppointmentById } from "@/lib/appointments";
 import {
@@ -77,7 +78,7 @@ function Page(): JSX.Element | undefined {
                   <TabsList className="space-x-4 pt-6">
                     <TabsTrigger value="transcript">Transcript</TabsTrigger>
                     <TabsTrigger value="record">Medical record</TabsTrigger>
-                    {/* <TabsTrigger value="email">Email</TabsTrigger> */}
+                    <TabsTrigger value="email">Email</TabsTrigger>
                   </TabsList>
                 </Container>
               </div>
@@ -114,9 +115,9 @@ function Page(): JSX.Element | undefined {
                     )}
                   />
                 </TabsContent>
-                {/* <TabsContent value="email">
-                  <div>Email</div>
-                </TabsContent> */}
+                <TabsContent value="email">
+                  <Email appointment_id={data?.id} />
+                </TabsContent>
               </Container>
             </Tabs>
           </div>

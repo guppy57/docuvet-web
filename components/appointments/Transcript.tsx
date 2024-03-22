@@ -48,7 +48,7 @@ export default function Transcript(props: TranscriptProps) {
 
   if (isSuccess) {
     return (
-      <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-8 pb-12 px-10">
+      <div className="rounded-xl bg-white border border-neutrals-4 w-full py-8 mb-24 px-10">
         <p className="text-neutrals-13">
           <FormattedText text={data.transcript} />
         </p>
