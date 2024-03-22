@@ -23,7 +23,7 @@ interface RecordContentProps {
 export default function RecordManager(props: RecordContentProps) {
   return (
     <Tabs defaultValue={"0"} className="block w-full">
-      <TabsList dir="vertical" className="space-y-2 flex items-start">
+      <TabsList dir="horizontal" className="flex items-center space-x-3">
         {props.patient_ids.map((patient: Patient, index: number) => (
           <TabsTrigger
             key={patient.id}

@@ -1,4 +1,3 @@
-
 import Transcript from "@/components/appointments/Transcript";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import {
@@ -24,7 +23,7 @@ interface TranscriptManagerProps {
 export default function TranscriptManager(props: TranscriptManagerProps) {
   return (
     <Tabs defaultValue={"0"} className="block w-full">
-      <TabsList dir="vertical" className="space-y-2 flex items-start">
+      <TabsList dir="horizontal" className="space-x-3 flex items-start">
         {props.patient_ids.map((patient: Patient, index: number) => (
           <TabsTrigger
             key={patient.id}
