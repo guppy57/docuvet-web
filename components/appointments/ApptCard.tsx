@@ -224,11 +224,11 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
           </div>
         </div>
       </SheetTrigger>
-      <SheetContent side="right" className="w-[600px]">
+      <SheetContent side="right" className="w-[400px]">
         <SheetHeader>
           <SheetTitle className="text-2xl font-bold mt-4">{title}</SheetTitle>
-          <SheetDescription>
-            <div className="flex space-x-2 items-center text-lg">
+          <SheetDescription className="text-lg">
+            <div className="flex space-x-2 items-center">
               <p className="text-neutrals-7">with</p>
               <div className="flex space-x-1 items-center">
                 <CustomerAvatar
@@ -240,8 +240,8 @@ export default function ApptCard(props: ApptCardProps): JSX.Element {
                   {props.customer.firstName} {props.customer.lastName}
                 </p>
               </div>
-              <ApptSheetStatus status={props.appt.status} />
             </div>
+            <ApptSheetStatus status={props.appt.status} />
           </SheetDescription>
           <div className="flex items-center justify-start space-x-3 pt-6">
             <CalendarIcon month={getMonth(month).slice(0, 3)} day={date} />
