@@ -99,26 +99,32 @@ export default function Record(props: RecordProps) {
           <div className="space-y-6" id="medical_record">
             {getSortedSections().map((section: any) => {
               return (
-                <div key={section.id}>
-                  <h3 className="text-brand-forrest font-bold text-lg tracking-tight mb-2">
+                <div key={section.id} className="pb-3">
+                  <h3 className="text-brand-forrest font-bold text-xl tracking-tight">
                     {section.title}
                   </h3>
                   <div className="space-y-2">
                     {getGroupedRecords()[section.id].map((field: any) => {
                       return (
-                        <div key={field.title}>
-                          {getGroupedRecords()[section.id].length > 1 ? (
-                            <p className="text-neutrals-13 font-medium">
-                              {field.field.title}
-                            </p>
-                          ) : null}
+                        <div key={field.title} className="pb-2">
+                          <p
+                            className={`text-brand-deepocean font-bold mt-2 ${
+                              getGroupedRecords()[section.id].length > 1
+                                ? "block"
+                                : "hidden"
+                            }`}
+                          >
+                            {field.field.title}
+                          </p>
                           <p className="text-neutrals-10 font-regular whitespace-pre-line">
-                            {field.value === "NA" ? (
+                            {field.value.includes("NA") || field.value.includes("N/A") ? (
                               <span className="italic font-neutrals-7">
                                 Not mentioned
                               </span>
                             ) : (
-                              <span>{field.value}</span>
+                              <span>
+                                {field.value.trim().replace(/\*/g, "-")}
+                              </span>
                             )}
                           </p>
                         </div>
