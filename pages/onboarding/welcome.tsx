@@ -48,7 +48,7 @@ export default function WelcomeScreen() {
               <Button
                 size="lg"
                 className="w-full flex items-center text-md"
-                onClick={() => router.push("/dash/appointments")}
+                onClick={() => router.push("/dash/settings?tab=clinic")}
                 animated
                 fullWidth
               >
