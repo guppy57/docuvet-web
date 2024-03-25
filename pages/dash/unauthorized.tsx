@@ -1,3 +1,4 @@
+import { useRouter } from "next/router";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Authenticate from "@/components/Authenticate";
@@ -8,7 +9,13 @@ import Container from "@/components/Container";
 import { ArrowRight, ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
 
 export default function UnauthorizedPage() {
+  const router = useRouter();
   const [account] = useAtom(accountStore);
+
+  function handleRefresh() {
+    console.log("refreshing");
+    router.back();
+  }
 
   return (
     <Authenticate permissions={["DOCUVET_BASE"]}>
@@ -35,19 +42,22 @@ export default function UnauthorizedPage() {
               <Button
                 variant={"default"}
                 className="mt-6 flex items-center"
+                onClick={handleRefresh}
                 animated
               >
-                <Link href={document.referrer}>Try refreshing</Link>
+                Try refreshing
                 <ArrowClockwise className="-mb-0.5 ml-2" weight="bold" />
               </Button>
-              <Button
-                variant={"secondary"}
-                className="mt-6 flex items-center"
-                animated
-              >
-                <Link href="/dash/settings?tab=billing">Go to settings</Link>
-                <ArrowRight className="-mb-0.5 ml-2" weight="bold" />
-              </Button>
+              <Link href="/dash/settings?tab=billing">
+                <Button
+                  variant={"secondary"}
+                  className="mt-6 flex items-center"
+                  animated
+                >
+                  Go to settings
+                  <ArrowRight className="-mb-0.5 ml-2" weight="bold" />
+                </Button>
+              </Link>
             </div>
           </div>
         </main>

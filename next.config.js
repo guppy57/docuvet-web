@@ -12,6 +12,11 @@ const nextConfig = {
         destination: "/dash/appointments",
         permanent: true,
       },
+      {
+        source: "/test/unauthorized-working",
+        destination: "/dash/unauthorized",
+        permanent: true,
+      },
     ];
   },
   reactStrictMode: true,
