@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  experimental: {
+    optimizeUniversalDefaults: true
+  },
   darkMode: ["class"],
   content: [
     "./pages/**/*.{ts,tsx}",

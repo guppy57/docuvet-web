@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import SectionDivider from "../SectionDivider";
@@ -8,6 +9,7 @@ import { useCookies } from "react-cookie";
 import SubscriptionCard from "@/components/settings/SubscriptionCard";
 import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
 import NewSubscriptionCard from "@/components/settings/NewSubscriptionCard";
+import { motion } from "framer-motion";
 
 interface BillingContentProps {
   isAdmin: boolean;
@@ -17,6 +19,7 @@ interface BillingContentProps {
 
 export default function BillingContent(props: BillingContentProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
+  const [spinning, setSpinning] = useState(false);
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["subscription"],
@@ -30,6 +33,7 @@ export default function BillingContent(props: BillingContentProps) {
   });
 
   async function handleGoToStripe() {
+    setSpinning(true);
     const session = await createCustomerPortalSession({
       key: cookies.kreative_id_key,
     });
@@ -88,11 +92,29 @@ export default function BillingContent(props: BillingContentProps) {
               disabled={!props.isAdmin}
               animated
             >
-              Manage with Stripe
-              <ArrowLineUpRight
-                weight="bold"
-                className="-mb-0.5 ml-2 h-4 w-4"
-              />
+              {spinning ? (
+                <div className="flex justify-center items-center space-x-3">
+                  <motion.span
+                    className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    role="status"
+                  />
+                  <span>Launching Stripe</span>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-3">
+                  Manage with Stripe
+                  <ArrowLineUpRight
+                    weight="bold"
+                    className="-mb-0.5 ml-2 h-4 w-4"
+                  />
+                </div>
+              )}
             </Button>
             <Link
               href="/cancel-plan"
