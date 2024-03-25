@@ -5,7 +5,7 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
 
 export default function UnauthorizedPage() {
   const [account] = useAtom(accountStore);
@@ -31,10 +31,24 @@ export default function UnauthorizedPage() {
                 page:
               </span>
             </p>
-            <Button variant={"secondary"} className="mt-6 flex items-center">
-              <Link href="/dash/settings?tab=billing">Go to settings</Link>
-              <ArrowRight className="-mb-0.5 ml-2" weight="bold" />
-            </Button>
+            <div className="flex items-center space-x-3">
+              <Button
+                variant={"default"}
+                className="mt-6 flex items-center"
+                animated
+              >
+                <Link href={document.referrer}>Try refreshing</Link>
+                <ArrowClockwise className="-mb-0.5 ml-2" weight="bold" />
+              </Button>
+              <Button
+                variant={"secondary"}
+                className="mt-6 flex items-center"
+                animated
+              >
+                <Link href="/dash/settings?tab=billing">Go to settings</Link>
+                <ArrowRight className="-mb-0.5 ml-2" weight="bold" />
+              </Button>
+            </div>
           </div>
         </main>
       </Container>
