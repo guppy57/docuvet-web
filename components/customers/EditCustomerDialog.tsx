@@ -36,7 +36,7 @@ interface EditCustomerDialogProps {
 const FormSchema = z.object({
   firstName: z.string().min(1, { message: "First name is required" }),
   lastName: z.string().min(1, { message: "Last name is required" }),
-  email: z.string().email("Invalid email address"),
+  email: z.string().optional(),
 });
 
 export default function EditCustomerDialog(props: EditCustomerDialogProps) {
@@ -79,7 +79,9 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
       return await editCustomer({
         id: props.customerId,
         key: cookies.kreative_id_key,
-        ...data,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email || "",
       });
     },
     onSuccess: (data: any) => {
@@ -113,7 +115,8 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
         <DialogHeader>
           <DialogTitle>Edit this customer</DialogTitle>
           <p className="text-neutrals-8 text-sm">
-            Note, this will update the customer for all users across your clinic.
+            Note, this will update the customer for all users across your
+            clinic.
           </p>
           <DialogClose />
         </DialogHeader>
@@ -152,6 +155,9 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
                 )}
               />
             </div>
+            <p className="font-medium text-sm text-neutrals-8 pt-2">
+              Optional fields
+            </p>
             <FormField
               control={form.control}
               name="email"

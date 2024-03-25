@@ -34,7 +34,7 @@ interface NewCustomerDialogProps {
 const FormSchema = z.object({
   firstName: z.string().min(1, { message: "First name is required" }),
   lastName: z.string().min(1, { message: "Last name is required" }),
-  email: z.string().email("Invalid email address"),
+  email: z.string().optional(),
 });
 
 export default function NewCustomerDialog(props: NewCustomerDialogProps) {
@@ -48,7 +48,7 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
       return await createCustomer({
         firstName: data.firstName,
         lastName: data.lastName,
-        email: data.email,
+        email: data.email || "",
         key: cookies.kreative_id_key,
       });
     },
@@ -72,7 +72,6 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
     defaultValues: {
       firstName: "",
       lastName: "",
-      email: "",
     },
   });
 
@@ -128,6 +127,9 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
                 )}
               />
             </div>
+            <p className="font-medium text-sm text-neutrals-8 pt-2">
+              Optional fields
+            </p>
             <FormField
               control={form.control}
               name="email"
@@ -145,7 +147,13 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
           </form>
         </Form>
         <DialogFooter>
-          <Button type="submit" className="w-full" onClick={form.handleSubmit(onSubmit)} animated fullWidth>
+          <Button
+            type="submit"
+            className="w-full"
+            onClick={form.handleSubmit(onSubmit)}
+            animated
+            fullWidth
+          >
             {form.formState.isSubmitting ? (
               <div className="flex justify-center items-center space-x-3">
                 <motion.span
