@@ -25,7 +25,7 @@ export default function TeamOnboarding() {
 
   useEffect(() => {
     if (!userRoles) return;
-    if (userRoles.isSubscribed) router.push("/dash/appointments");
+    if (userRoles.isSubscribed) router.push("/dash/docustreams");
   }, [userRoles, router]);
 
   return (

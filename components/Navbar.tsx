@@ -18,8 +18,8 @@ import {
 import {
   Bell,
   MagnifyingGlass,
-  House,
-  Stethoscope,
+  CalendarBlank,
+  Microphone,
   AddressBook,
   GearSix,
   ArrowUpRight,
@@ -85,12 +85,28 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           <CommandGroup heading="Quick links">
             <CommandItem
               className={
+                props.activeLink === "docustreams" ? "hidden" : "block"
+              }
+            >
+              <Link href="/dash/docustreams">
+                <div className="flex items-center space-x-2">
+                  <Microphone
+                    weight="bold"
+                    size={18}
+                    className="text-brand-forrest"
+                  />
+                  <p className="text-sm font-medium">DocuStreams</p>
+                </div>
+              </Link>
+            </CommandItem>
+            <CommandItem
+              className={
                 props.activeLink === "appointments" ? "hidden" : "block"
               }
             >
               <Link href="/dash/appointments">
                 <div className="flex items-center space-x-2">
-                  <House
+                  <CalendarBlank
                     weight="bold"
                     size={18}
                     className="text-brand-forrest"
@@ -100,30 +116,16 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               </Link>
             </CommandItem>
             <CommandItem
-              className={props.activeLink === "customers" ? "hidden" : "block"}
+              className={props.activeLink === "directory" ? "hidden" : "block"}
             >
-              <Link href="/dash/customers">
+              <Link href="/dash/directory">
                 <div className="flex items-center space-x-2">
                   <AddressBook
                     weight="bold"
                     size={18}
                     className="text-brand-forrest"
                   />
-                  <p className="text-sm font-medium">Customers</p>
-                </div>
-              </Link>
-            </CommandItem>
-            <CommandItem
-              className={props.activeLink === "patients" ? "hidden" : "block"}
-            >
-              <Link href="/dash/patients">
-                <div className="flex items-center space-x-2">
-                  <Stethoscope
-                    weight="bold"
-                    size={18}
-                    className="text-brand-forrest"
-                  />
-                  <p className="text-sm font-medium">Patients</p>
+                  <p className="text-sm font-medium">Directory</p>
                 </div>
               </Link>
             </CommandItem>
@@ -138,7 +140,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           <div className="background-gradient animated" />
         )}
         <nav className="relative z-[200] flex w-[100%] items-center justify-between p-4">
-          <Link href="/dash/appointments">
+          <Link href="/dash/docustreams">
             <motion.div
               className="flex items-center"
               whileHover={{
@@ -147,7 +149,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               }}
               whileTap={{ scale: 0.92 }}
             >
-              <Link href="/dash/appointments">
+              <Link href="/dash/docustreams">
                 <DocuVetBlackTypograhicLogo className="hidden h-auto w-32 lg:block" />
                 <DocuVetBlackIconologo className="mr-8 block h-auto w-4 lg:hidden" />
               </Link>
@@ -164,6 +166,28 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   whileTap={{ scale: 0.92 }}
                 >
                   <Link
+                    href="/dash/docustreams"
+                    className={
+                      "flex items-center space-x-1 " +
+                      (props.activeLink === "docustreams"
+                        ? ""
+                        : "opacity-[50%]")
+                    }
+                  >
+                    <Microphone weight="bold" className="h-auto w-6 sm:w-5" />
+                    <p className="hidden text-sm font-medium sm:block">
+                      DocuStreams
+                    </p>
+                  </Link>
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                >
+                  <Link
                     href="/dash/appointments"
                     className={
                       "flex items-center space-x-1 " +
@@ -172,7 +196,10 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         : "opacity-[50%]")
                     }
                   >
-                    <House weight="bold" className="h-auto w-6 sm:w-5" />
+                    <CalendarBlank
+                      weight="bold"
+                      className="h-auto w-6 sm:w-5"
+                    />
                     <p className="hidden text-sm font-medium sm:block">
                       Appointments
                     </p>
@@ -186,7 +213,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   whileTap={{ scale: 0.92 }}
                 >
                   <Link
-                    href="/dash/customers"
+                    href="/dash/directory"
                     className={
                       "flex items-center space-x-1 " +
                       (props.activeLink === "customers" ? "" : "opacity-[50%]")
@@ -194,27 +221,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   >
                     <AddressBook weight="bold" className="h-auto w-6 sm:w-5" />
                     <p className="hidden text-sm font-medium sm:block">
-                      Customers
-                    </p>
-                  </Link>
-                </motion.div>
-                <motion.div
-                  whileHover={{
-                    scale: 0.97,
-                    transition: { duration: 0.1 },
-                  }}
-                  whileTap={{ scale: 0.92 }}
-                >
-                  <Link
-                    href="/dash/patients"
-                    className={
-                      "flex items-center space-x-1 " +
-                      (props.activeLink === "patients" ? "" : "opacity-[50%]")
-                    }
-                  >
-                    <Stethoscope weight="bold" className="h-auto w-6 sm:w-5" />
-                    <p className="hidden text-sm font-medium sm:block">
-                      Patients
+                      Directory
                     </p>
                   </Link>
                 </motion.div>
@@ -242,7 +249,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
             </div>
             <TooltipProvider>
               <div className="flex items-center justify-end space-x-2">
-                <Tooltip>
+                {/* <Tooltip>
                   <TooltipTrigger asChild>
                     <div
                       onClick={() => setOpen(true)}
@@ -268,8 +275,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       Search
                     </p>
                   </TooltipContent>
-                </Tooltip>
-                <Tooltip>
+                </Tooltip> */}
+                {/* <Tooltip>
                   <Popover>
                     <TooltipTrigger asChild>
                       <PopoverTrigger>
@@ -299,7 +306,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       </p>
                     </PopoverContent>
                   </Popover>
-                </Tooltip>
+                </Tooltip> */}
                 <Tooltip>
                   <Popover>
                     <TooltipTrigger asChild>
