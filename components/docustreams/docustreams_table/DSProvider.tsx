@@ -17,13 +17,13 @@ export default function DSRowRight({ provider_id }: { provider_id: number }) {
   });
 
   if (isLoading) {
-    return <Skeleton className="w-12 h-4" />;
+    return <Skeleton className="w-12 h-3" />;
   }
 
   if (isSuccess && data) {
     return (
       <div>
-        <div className="flex items-center space-x-2 text-neutrals-7">
+        <div className="flex items-center space-x-2 text-neutrals-8">
           <span>by</span>
           <div className="flex items-center space-x-1.5">
             <Avatar className="h-5 w-5 text-sm">
