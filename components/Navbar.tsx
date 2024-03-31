@@ -150,8 +150,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               whileTap={{ scale: 0.92 }}
             >
               <Link href="/dash/docustreams">
-                <DocuVetBlackTypograhicLogo className="hidden h-auto w-32 lg:block" />
-                <DocuVetBlackIconologo className="mr-8 block h-auto w-4 lg:hidden" />
+                <DocuVetBlackTypograhicLogo className="hidden h-auto w-32 xl:block" />
+                <DocuVetBlackIconologo className="mr-8 block h-auto w-4 xl:hidden" />
               </Link>
             </motion.div>
           </Link>
