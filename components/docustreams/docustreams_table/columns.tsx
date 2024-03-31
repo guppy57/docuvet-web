@@ -293,17 +293,13 @@ export const columns: ColumnDef<IDocuStream>[] = [
                     View transcript
                   </DropdownMenuItem>
                 </Link>
-                <Link
-                  href={`/dash/docustreams/${row.original.id}?tab=transcript`}
-                >
+                <Link href={`/dash/docustreams/${row.original.id}?tab=notes`}>
                   <DropdownMenuItem className="hover:cursor-pointer">
                     <Notepad weight="bold" className="h-5 w-5 mr-2" />
                     View notes
                   </DropdownMenuItem>
                 </Link>
-                <Link
-                  href={`/dash/docustreams/${row.original.id}?tab=transcript`}
-                >
+                <Link href={`/dash/docustreams/${row.original.id}?tab=email`}>
                   <DropdownMenuItem className="hover:cursor-pointer">
                     <EnvelopeSimple weight="bold" className="h-5 w-5 mr-2" />
                     View client email
