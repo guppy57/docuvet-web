@@ -228,17 +228,17 @@ export const columns: ColumnDef<IDocuStream>[] = [
     },
   },
   {
-    accessorKey: "status",
+    accessorKey: "type",
     header: ({ column }) => {
       return (
         <div className="flex items-center justify-end">
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")} // TODO: need sorting by status name in order and not be ASC (that way it goes in progress, generated, ready, complete)
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className=""
           >
-            Status
+            Note type
             <ArrowsDownUp className="ml-2 h-4 w-4" />
           </Button>
         </div>
@@ -247,30 +247,12 @@ export const columns: ColumnDef<IDocuStream>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex flex-col items-end space-y-1">
-          {/* {row.original.status === "In Progress" && (
-            <div className="flex items-center justify-center rounded-full space-x-1.5 text-medicalblue-600">
-              <MicrophoneStage weight="bold" className="h-4 w-4" />
-              <span className="text-[16px] font-bold">In Progress</span>
-            </div>
+          {row.original.appointment_type?.title && (
+            <p className="text-[16px] font-bold text-brand-seafoam">
+              <span className="font-normal text-neutrals-7">for</span>{" "}
+              {row.original.appointment_type?.title}
+            </p>
           )}
-          {row.original.status === "Generating" && (
-            <div className="flex items-center justify-center rounded-full space-x-1.5 text-medicalblue-700">
-              <Brain weight="bold" className="h-4 w-4" />
-              <span className="text-[16px] font-bold">Generating</span>
-            </div>
-          )}
-          {row.original.status === "Ready" && (
-            <div className="flex items-center justify-center rounded-full space-x-1.5 text-seafoam-700">
-              <FlagCheckered weight="bold" className="h-4 w-4" />
-              <span className="text-[16px] font-bold">Ready for review</span>
-            </div>
-          )}
-          {row.original.status === "Completed" && (
-            <div className="flex items-center justify-center rounded-full space-x-1.5 text-[#4DAE2A]">
-              <SealCheck weight="bold" className="h-4 w-4" />
-              <span className="text-[16px] font-bold">Marked complete</span>
-            </div>
-          )} */}
           <DSProvider provider_id={row.original.provider_id} />
         </div>
       );
