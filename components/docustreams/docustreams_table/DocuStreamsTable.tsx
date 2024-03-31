@@ -4,7 +4,7 @@ import { DataTable } from "./data-table";
 import { useQuery } from "@tanstack/react-query";
 import { getDocuStreamsForClinic } from "@/lib/docustreams";
 import { useCookies } from "react-cookie";
-import TableSkeleton from "@/components/TableSkeleton";
+import DSTableSkeleton from "../DSTableSkeleton";
 import {
   ArrowsDownUp,
   MicrophoneStage,
@@ -28,7 +28,7 @@ export default function DocuStreamsTable() {
 
   return (
     <div>
-      {isLoading && <TableSkeleton count={15} />}
+      {isLoading && <DSTableSkeleton />}
       {isSuccess && data && (
         <div>
           <div className="mb-10 mt-6">
