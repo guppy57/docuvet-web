@@ -1,28 +1,14 @@
 import _ from "lodash";
-import { useState } from "react";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
 import { providerFilterStore } from "@/stores/providerFilter";
-import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { getProviders } from "@/lib/users";
-import { Skeleton } from "@/components/ui/skeleton";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
-import NewAppointmentButton from "@/components/appointments/NewAppointmentButton";
-import AppointmentList from "@/components/appointments/AppointmentList";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import IAccount from "@/types/IAccount";
+import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
 
 function WelcomeMessage({
   firstName,
@@ -82,6 +68,7 @@ export default function DocuStreams() {
               </h1>
             )}
           </PageHeader>
+          <DocuStreamsTable />
         </Container>
       </div>
     </Authenticate>

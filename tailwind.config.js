@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   experimental: {
-    optimizeUniversalDefaults: true
+    optimizeUniversalDefaults: true,
   },
   darkMode: ["class"],
   content: [
@@ -29,6 +29,7 @@ module.exports = {
         "brand-seafoam": "#13CA93",
         "brand-medicalblue": "#17CAD6",
         "medicalblue-50": "#e8fafb",
+        "medicalblue-600": "#14B8C2",
         "medicalblue-700": "#108f97",
         "seafoam-50": "#E8FAF4",
         "seafoam-100": "#b6efde",
