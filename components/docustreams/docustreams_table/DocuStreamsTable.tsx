@@ -32,7 +32,7 @@ export default function DocuStreamsTable() {
       {isSuccess && data && (
         <div>
           <div className="mb-10 mt-6">
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-medicalblue-600 mb-6">
+            <div className="flex items-center justify-start rounded-full space-x-1.5 text-neutrals-8 mb-6">
               <MicrophoneStage weight="bold" className="h-6 w-6" />
               <span className="text-xl font-bold">In Progress</span>
             </div>
