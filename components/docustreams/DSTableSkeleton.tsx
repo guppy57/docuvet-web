@@ -16,16 +16,12 @@ function TableSkeleton({ count }: { count: number }) {
               <Skeleton className="h-2 w-40" />
             </div>
           </div>
-          <div className="flex items-center">
-            <div className="flex flex-col items-end space-y-0.5">
-              <Skeleton className="h-3 w-36 mb-1" />
-              <div className="flex items-center space-x-2">
-                <Skeleton className="h-4 w-4 rounded-full" />
-                <Skeleton className="h-3 w-24" />
-              </div>
+          <div className="flex flex-col items-end space-y-0.5">
+            <Skeleton className="h-3 w-36 mb-1" />
+            <div className="flex items-center space-x-2">
+              <Skeleton className="h-4 w-4 rounded-full" />
+              <Skeleton className="h-3 w-24" />
             </div>
-
-            <DotsThree weight="bold" className="w-6 h-auto mx-8" />
           </div>
         </div>
       ))}

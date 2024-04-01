@@ -2,34 +2,7 @@ import Link from "next/link";
 import { ColumnDef } from "@tanstack/react-table";
 import IDocuStream from "@/types/IDocuStream";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  ArrowsDownUp,
-  DotsThree,
-  Headset,
-  Notepad,
-  EnvelopeSimple,
-  TrashSimple,
-  PencilSimpleLine,
-} from "@phosphor-icons/react/dist/ssr";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-  DialogFooter,
-  DialogOverlay,
-  DialogPortal,
-} from "@/components/ui/dialog2";
+import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
 import getMonth from "@/lib/getMonth";
 import DSProvider from "./DSProvider";
 
@@ -266,74 +239,6 @@ export const columns: ColumnDef<IDocuStream>[] = [
           )}
           <DSProvider provider_id={row.original.provider_id} />
         </div>
-      );
-    },
-  },
-  {
-    id: "actions",
-    enableHiding: false,
-    cell: ({ row }) => {
-      return (
-        <Dialog>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <DotsThree weight="bold" className="h-6 w-6" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[200px] font-medium">
-              <DropdownMenuLabel>Manage</DropdownMenuLabel>
-              <DialogTrigger className="w-full">
-                <DropdownMenuItem className="hover:cursor-pointer text-seafoam-700">
-                  <PencilSimpleLine weight="bold" className="h-5 w-5 mr-2" />
-                  Edit DocuStream
-                </DropdownMenuItem>
-              </DialogTrigger>
-              <DropdownMenuItem className="hover:cursor-pointer text-red-600">
-                <TrashSimple weight="bold" className="h-5 w-5 mr-2" />
-                Delete DocuStream
-              </DropdownMenuItem>
-              {row.original.status === "Ready" ||
-              row.original.status === "Completed" ? (
-                <div>
-                  <DropdownMenuSeparator />
-                  <Link
-                    href={`/dash/docustreams/${row.original.id}?tab=transcript`}
-                  >
-                    <DropdownMenuItem className="hover:cursor-pointer">
-                      <Headset weight="bold" className="h-5 w-5 mr-2" />
-                      View transcript
-                    </DropdownMenuItem>
-                  </Link>
-                  <Link href={`/dash/docustreams/${row.original.id}?tab=notes`}>
-                    <DropdownMenuItem className="hover:cursor-pointer">
-                      <Notepad weight="bold" className="h-5 w-5 mr-2" />
-                      View notes
-                    </DropdownMenuItem>
-                  </Link>
-                  <Link href={`/dash/docustreams/${row.original.id}?tab=email`}>
-                    <DropdownMenuItem className="hover:cursor-pointer">
-                      <EnvelopeSimple weight="bold" className="h-5 w-5 mr-2" />
-                      View client email
-                    </DropdownMenuItem>
-                  </Link>
-                </div>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <DialogPortal>
-            <DialogOverlay />
-            <DialogContent
-              className=""
-              onInteractOutside={(e) => {
-                e.preventDefault();
-              }}
-            >
-              Hello
-            </DialogContent>
-          </DialogPortal>
-        </Dialog>
       );
     },
   },

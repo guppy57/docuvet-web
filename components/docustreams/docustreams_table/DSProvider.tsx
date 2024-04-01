@@ -5,7 +5,13 @@ import { useCookies } from "react-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export default function DSRowRight({ provider_id }: { provider_id: number }) {
+export default function DSRowRight({
+  provider_id,
+  className,
+}: {
+  provider_id: number;
+  className?: string;
+}) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
   const { data, isSuccess, isLoading } = useQuery({
@@ -22,7 +28,7 @@ export default function DSRowRight({ provider_id }: { provider_id: number }) {
 
   if (isSuccess && data) {
     return (
-      <div>
+      <div className={className}>
         <div className="flex items-center space-x-2 text-neutrals-8">
           <span>by</span>
           <div className="flex items-center space-x-1.5">
