@@ -2,7 +2,7 @@ import _ from "lodash";
 import { useState } from "react";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDocuStreamsForClinic } from "@/lib/docustreams";
 import { useCookies } from "react-cookie";
 import DSTableSkeleton from "../DSTableSkeleton";
@@ -21,9 +21,11 @@ import getDay from "@/lib/getDay";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import CalendarIcon from "@/components/CalendarIcon";
 import EditDSButton from "../EditDSButton";
+import DeleteDSButton from "../DeleteDSButton";
 import { motion } from "framer-motion";
 
 export default function DocuStreamsTable() {
+  const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
   const [docustream, setDocuStream] = useState<IDocuStream | null>(null);
@@ -44,6 +46,11 @@ export default function DocuStreamsTable() {
 
   function handleEdit(docustream: IDocuStream) {
     setDocuStream(docustream);
+  }
+
+  function handleDelete() {
+    queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+    setOpen(false);
   }
 
   function getFormattedMinutes(minutes: number): string {
@@ -293,7 +300,10 @@ export default function DocuStreamsTable() {
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {docustream?.id && (
               <div className="space-y-3">
-                <EditDSButton docustreamId={docustream?.id} parentCallback={handleEdit}>
+                <EditDSButton
+                  docustreamId={docustream?.id}
+                  parentCallback={handleEdit}
+                >
                   <motion.div
                     whileHover={{
                       scale: 0.97,
@@ -315,26 +325,31 @@ export default function DocuStreamsTable() {
                     </div>
                   </motion.div>
                 </EditDSButton>
-                <motion.div
-                  whileHover={{
-                    scale: 0.97,
-                    transition: { duration: 0.1 },
-                  }}
-                  whileTap={{ scale: 0.92 }}
-                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                <DeleteDSButton
+                  docustreamId={docustream?.id}
+                  parentCallback={handleDelete}
                 >
-                  <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-red-100">
-                      <TrashSimple
-                        weight="bold"
-                        className="w-6 h-6 text-red-500"
-                      />
+                  <motion.div
+                    whileHover={{
+                      scale: 0.97,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                  >
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-red-100">
+                        <TrashSimple
+                          weight="bold"
+                          className="w-6 h-6 text-red-500"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        Delete this DocuStream
+                      </p>
                     </div>
-                    <p className="font-medium text-neutrals-13">
-                      Delete this DocuStream
-                    </p>
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </DeleteDSButton>
               </div>
             )}
           </SheetContent>
