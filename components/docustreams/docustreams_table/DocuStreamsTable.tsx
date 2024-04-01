@@ -1,4 +1,5 @@
 import _ from "lodash";
+import Link from "next/link";
 import { useState } from "react";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
@@ -14,6 +15,9 @@ import {
   Brain,
   PencilSimpleLine,
   TrashSimple,
+  Headphones,
+  Note,
+  EnvelopeSimple,
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
 import getMonth from "@/lib/getMonth";
@@ -252,7 +256,7 @@ export default function DocuStreamsTable() {
                   </linearGradient>
                 </defs>
               </svg>
-              <h2 className="text-2xl font-bold">{docustream?.title}</h2>
+              <h2 className="text-2xl font-bold pt-3">{docustream?.title}</h2>
               <DSProvider
                 provider_id={docustream?.provider_id || 0}
                 className="text-xl"
@@ -298,6 +302,86 @@ export default function DocuStreamsTable() {
               )}
             </SheetHeader>
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
+            {(docustream?.status === "Completed" ||
+              docustream?.status === "Ready") && (
+              <div className="space-y-3">
+                <div>
+                  <Link
+                    href={`/dash/docustreams/${docustream?.id}?tab=transcript`}
+                  >
+                    <motion.div
+                      whileHover={{
+                        scale: 0.97,
+                        transition: { duration: 0.1 },
+                      }}
+                      whileTap={{ scale: 0.92 }}
+                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    >
+                      <div className="flex justify-start items-center space-x-2.5">
+                        <div className="p-2 rounded-lg bg-seafoam-50">
+                          <Headphones
+                            weight="bold"
+                            className="w-6 h-6 text-brand-forrest"
+                          />
+                        </div>
+                        <p className="font-medium text-neutrals-13">
+                          View transcript
+                        </p>
+                      </div>
+                    </motion.div>
+                  </Link>
+                </div>
+                <div>
+                  <Link href={`/dash/docustreams/${docustream?.id}?tab=notes`}>
+                    <motion.div
+                      whileHover={{
+                        scale: 0.97,
+                        transition: { duration: 0.1 },
+                      }}
+                      whileTap={{ scale: 0.92 }}
+                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    >
+                      <div className="flex justify-start items-center space-x-2.5">
+                        <div className="p-2 rounded-lg bg-seafoam-50">
+                          <Note
+                            weight="bold"
+                            className="w-6 h-6 text-brand-forrest"
+                          />
+                        </div>
+                        <p className="font-medium text-neutrals-13">
+                          View AI-powered notes
+                        </p>
+                      </div>
+                    </motion.div>
+                  </Link>
+                </div>
+                <div className="pb-3">
+                  <Link href={`/dash/docustreams/${docustream?.id}?tab=email`}>
+                    <motion.div
+                      whileHover={{
+                        scale: 0.97,
+                        transition: { duration: 0.1 },
+                      }}
+                      whileTap={{ scale: 0.92 }}
+                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    >
+                      <div className="flex justify-start items-center space-x-2.5">
+                        <div className="p-2 rounded-lg bg-seafoam-50">
+                          <EnvelopeSimple
+                            weight="bold"
+                            className="w-6 h-6 text-brand-forrest"
+                          />
+                        </div>
+                        <p className="font-medium text-neutrals-13">
+                          View client-facing email
+                        </p>
+                      </div>
+                    </motion.div>
+                  </Link>
+                </div>
+                <div className="border-t border-neutrals-5 pb-6" />
+              </div>
+            )}
             {docustream?.id && (
               <div className="space-y-3">
                 <EditDSButton
@@ -313,10 +397,10 @@ export default function DocuStreamsTable() {
                     className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
                   >
                     <div className="flex justify-start items-center space-x-2.5">
-                      <div className="p-2 rounded-lg bg-seafoam-50">
+                      <div className="p-2 rounded-lg bg-medicalblue-50">
                         <PencilSimpleLine
                           weight="bold"
-                          className="w-6 h-6 text-brand-forrest"
+                          className="w-6 h-6 text-medicalblue-700"
                         />
                       </div>
                       <p className="font-medium text-neutrals-13">
