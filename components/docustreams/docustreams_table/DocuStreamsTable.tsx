@@ -27,6 +27,7 @@ import CalendarIcon from "@/components/CalendarIcon";
 import EditDSButton from "../EditDSButton";
 import DeleteDSButton from "../DeleteDSButton";
 import { motion } from "framer-motion";
+import PatientAvatar from "@/components/patients/PatientAvatar";
 
 export default function DocuStreamsTable() {
   const queryClient = useQueryClient();
@@ -141,7 +142,7 @@ export default function DocuStreamsTable() {
               <svg
                 viewBox="0 0 33 42"
                 fill="none"
-                className="h-24 w-auto drop-shadow-md"
+                className="h-20 w-auto drop-shadow-md"
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <g filter="url(#filter0_i_1082_906)">
@@ -261,6 +262,14 @@ export default function DocuStreamsTable() {
                 provider_id={docustream?.provider_id || 0}
                 className="text-xl"
               />
+              {docustream?.appointment_type && (
+                <p className="text-neutrals-8 text-xl font-medium">
+                  for{" "}
+                  <span className="text-brand-forrest font-bold">
+                    {docustream?.appointment_type.title}
+                  </span>
+                </p>
+              )}
               {docustream?.start_time && (
                 <div className="flex items-center justify-start space-x-3 pt-6">
                   <CalendarIcon
@@ -301,6 +310,31 @@ export default function DocuStreamsTable() {
                 </div>
               )}
             </SheetHeader>
+            {(docustream?.status === "Completed" ||
+              docustream?.status === "Ready") &&
+              docustream?.inferred_patient_name &&
+              docustream?.inferred_patient_species && (
+                <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
+                  <PatientAvatar
+                    speciesName={
+                      docustream?.inferred_patient_species || "canine"
+                    }
+                    iconInt={2}
+                    className="w-12 h-12"
+                  />
+                  <div>
+                    <p className="text-neutrals-8">Inferred patient</p>
+                    <p className="text-lg tracking-tight font-bold text-neutrals-13">
+                      {docustream?.inferred_patient_name}{" "}
+                      <span className="text-neutrals-7 font-medium">as</span>{" "}
+                      {docustream?.inferred_patient_species
+                        ?.substring(0, 1)
+                        ?.toUpperCase() +
+                        docustream?.inferred_patient_species?.substring(1)}
+                    </p>
+                  </div>
+                </div>
+              )}
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {(docustream?.status === "Completed" ||
               docustream?.status === "Ready") && (
