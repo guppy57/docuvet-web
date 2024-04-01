@@ -20,7 +20,7 @@ import getMonth from "@/lib/getMonth";
 import getDay from "@/lib/getDay";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import CalendarIcon from "@/components/CalendarIcon";
-import SectionDivider from "@/components/SectionDivider";
+import EditDSButton from "../EditDSButton";
 import { motion } from "framer-motion";
 
 export default function DocuStreamsTable() {
@@ -40,6 +40,10 @@ export default function DocuStreamsTable() {
   function handleRowClick(docustream: IDocuStream) {
     setDocuStream(docustream);
     setOpen(true);
+  }
+
+  function handleEdit(docustream: IDocuStream) {
+    setDocuStream(docustream);
   }
 
   function getFormattedMinutes(minutes: number): string {
@@ -287,49 +291,52 @@ export default function DocuStreamsTable() {
               )}
             </SheetHeader>
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
-            <div className="space-y-3">
-              <motion.div
-                whileHover={{
-                  scale: 0.97,
-                  transition: { duration: 0.1 },
-                }}
-                whileTap={{ scale: 0.92 }}
-                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
-              >
-                <div className="flex justify-start items-center space-x-2.5">
-                  <div className="p-2 rounded-lg bg-seafoam-50">
-                    <PencilSimpleLine
-                      weight="bold"
-                      className="w-6 h-6 text-brand-forrest"
-                    />
+            {docustream?.id && (
+              <div className="space-y-3">
+                <EditDSButton docustreamId={docustream?.id} parentCallback={handleEdit}>
+                  <motion.div
+                    whileHover={{
+                      scale: 0.97,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                  >
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <PencilSimpleLine
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        Edit this DocuStream
+                      </p>
+                    </div>
+                  </motion.div>
+                </EditDSButton>
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                >
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-red-100">
+                      <TrashSimple
+                        weight="bold"
+                        className="w-6 h-6 text-red-500"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      Delete this DocuStream
+                    </p>
                   </div>
-                  <p className="font-medium text-neutrals-13">
-                    Edit this DocuStream
-                  </p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                whileHover={{
-                  scale: 0.97,
-                  transition: { duration: 0.1 },
-                }}
-                whileTap={{ scale: 0.92 }}
-                className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
-              >
-                <div className="flex justify-start items-center space-x-2.5">
-                  <div className="p-2 rounded-lg bg-red-100">
-                    <TrashSimple
-                      weight="bold"
-                      className="w-6 h-6 text-red-500"
-                    />
-                  </div>
-                  <p className="font-medium text-neutrals-13">
-                    Delete this DocuStream
-                  </p>
-                </div>
-              </motion.div>
-            </div>
+                </motion.div>
+              </div>
+            )}
           </SheetContent>
         </Sheet>
       )}

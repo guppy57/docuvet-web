@@ -30,7 +30,7 @@ export async function getDocuStreamById(props: { key: string, id: string }) {
   return data;
 }
 
-export async function deleteDocuStream(props: { key: string, id: string }) {
+export async function deleteDocuStream(props: { key: string, id: number }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}`;
 
   const response = await fetch(requestUrl, {
@@ -46,7 +46,7 @@ export async function deleteDocuStream(props: { key: string, id: string }) {
   return data;
 }
 
-export async function updateDocuStream(props: { key: string, id: string, data: any }) {
+export async function updateDocuStream(props: { key: string, id: number, data: any }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}`;
 
   const response = await fetch(requestUrl, {
