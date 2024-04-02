@@ -34,8 +34,8 @@ function Page(): JSX.Element | undefined {
   const tab = router.query.tab || "transcript";
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { isLoading, isError, isSuccess, data, error } = useQuery({
-    queryKey: ["appointment", id],
+  const { isLoading, isError, isSuccess, data } = useQuery({
+    queryKey: ["docustream", id],
     queryFn: async () => {
       const response = await getDocuStreamById({
         id: id!.toString(),
@@ -143,7 +143,22 @@ function Page(): JSX.Element | undefined {
               </div>
               <Container className="mt-6">
                 <TabsContent value="transcript">
-                  <Transcript docustream_id={data.id} />
+                  <Transcript
+                    patientName={
+                      data.patient
+                        ? data.patient.name
+                        : data.inferred_patient_name
+                    }
+                    patientSpecies={
+                      data.patient
+                        ? data.patient.species.name
+                        : data.inferred_patient_species
+                    }
+                    patientIcon={
+                      data.patient ? data.patient.icon_int : 2
+                    }
+                    docustream_id={data.id}
+                  />
                 </TabsContent>
                 <TabsContent value="notes">
                   <p>Notes</p>
