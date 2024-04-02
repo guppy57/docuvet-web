@@ -19,6 +19,7 @@ import {
 import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
 import getMonth from "@/lib/getMonth";
+import Transcript from "@/components/docustreams/Transcript";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -142,7 +143,7 @@ function Page(): JSX.Element | undefined {
               </div>
               <Container className="mt-6">
                 <TabsContent value="transcript">
-                  <p>Transcript</p>
+                  <Transcript docustream_id={data.id} />
                 </TabsContent>
                 <TabsContent value="notes">
                   <p>Notes</p>
@@ -160,7 +161,7 @@ function Page(): JSX.Element | undefined {
   }
 }
 
-export default function SingleAppointmentPage(): JSX.Element {
+export default function SingleDocuStreamPage(): JSX.Element {
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="docustreams" gradientType="regular" />
