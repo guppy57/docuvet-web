@@ -20,6 +20,7 @@ import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
 import getMonth from "@/lib/getMonth";
 import Transcript from "@/components/docustreams/Transcript";
+import Email from "@/components/docustreams/Email";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -164,7 +165,7 @@ function Page(): JSX.Element | undefined {
                   <p>Notes</p>
                 </TabsContent>
                 <TabsContent value="email">
-                  <p>Email</p>
+                  <Email docustream_id={data.id} />
                 </TabsContent>
               </Container>
             </Tabs>
