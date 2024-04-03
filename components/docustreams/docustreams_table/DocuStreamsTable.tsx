@@ -18,6 +18,7 @@ import {
   Headphones,
   Note,
   EnvelopeSimple,
+  ArrowLineLeft
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
 import getMonth from "@/lib/getMonth";
@@ -28,6 +29,7 @@ import EditDSButton from "../EditDSButton";
 import DeleteDSButton from "../DeleteDSButton";
 import { motion } from "framer-motion";
 import PatientAvatar from "@/components/patients/PatientAvatar";
+import StatusChangeButton from "../StatusChangeButton";
 
 export default function DocuStreamsTable() {
   const queryClient = useQueryClient();
@@ -417,57 +419,121 @@ export default function DocuStreamsTable() {
               </div>
             )}
             {docustream?.id && (
-              <div className="space-y-3">
-                <EditDSButton
-                  docustreamId={docustream?.id}
-                  parentCallback={handleEdit}
-                >
-                  <motion.div
-                    whileHover={{
-                      scale: 0.97,
-                      transition: { duration: 0.1 },
-                    }}
-                    whileTap={{ scale: 0.92 }}
-                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+              <div>
+                <div>
+                  {docustream?.status === "Ready" && (
+                    <StatusChangeButton
+                      docustreamId={docustream?.id}
+                      status="Completed"
+                      toastMessage="The DocuStream has been marked as complete."
+                      parentCallback={handleDelete}
+                    >
+                      <motion.div
+                        whileHover={{
+                          scale: 0.97,
+                          transition: { duration: 0.1 },
+                        }}
+                        whileTap={{ scale: 0.92 }}
+                        className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
+                      >
+                        <div className="flex justify-start items-center space-x-2.5">
+                          <div className="p-2 rounded-lg bg-orange-50">
+                            <SealCheck
+                              weight="bold"
+                              className="w-6 h-6 text-yellow-600"
+                            />
+                          </div>
+                          <p className="font-medium text-neutrals-13">
+                            Mark this as complete
+                          </p>
+                        </div>
+                      </motion.div>
+                    </StatusChangeButton>
+                  )}
+                </div>
+                <div>
+                  {docustream?.status === "Completed" && (
+                    <StatusChangeButton
+                      docustreamId={docustream?.id}
+                      status="Ready"
+                      toastMessage="The DocuStream has been moved back to review."
+                      parentCallback={handleDelete}
+                    >
+                      <motion.div
+                        whileHover={{
+                          scale: 0.97,
+                          transition: { duration: 0.1 },
+                        }}
+                        whileTap={{ scale: 0.92 }}
+                        className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
+                      >
+                        <div className="flex justify-start items-center space-x-2.5">
+                          <div className="p-2 rounded-lg bg-orange-50">
+                            <ArrowLineLeft
+                              weight="bold"
+                              className="w-6 h-6 text-yellow-600"
+                            />
+                          </div>
+                          <p className="font-medium text-neutrals-13">
+                            Move back to Ready for review
+                          </p>
+                        </div>
+                      </motion.div>
+                    </StatusChangeButton>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  <EditDSButton
+                    docustreamId={docustream?.id}
+                    parentCallback={handleEdit}
                   >
-                    <div className="flex justify-start items-center space-x-2.5">
-                      <div className="p-2 rounded-lg bg-medicalblue-50">
-                        <PencilSimpleLine
-                          weight="bold"
-                          className="w-6 h-6 text-medicalblue-700"
-                        />
+                    <motion.div
+                      whileHover={{
+                        scale: 0.97,
+                        transition: { duration: 0.1 },
+                      }}
+                      whileTap={{ scale: 0.92 }}
+                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    >
+                      <div className="flex justify-start items-center space-x-2.5">
+                        <div className="p-2 rounded-lg bg-medicalblue-50">
+                          <PencilSimpleLine
+                            weight="bold"
+                            className="w-6 h-6 text-medicalblue-700"
+                          />
+                        </div>
+                        <p className="font-medium text-neutrals-13">
+                          Edit this DocuStream
+                        </p>
                       </div>
-                      <p className="font-medium text-neutrals-13">
-                        Edit this DocuStream
-                      </p>
-                    </div>
-                  </motion.div>
-                </EditDSButton>
-                <DeleteDSButton
-                  docustreamId={docustream?.id}
-                  parentCallback={handleDelete}
-                >
-                  <motion.div
-                    whileHover={{
-                      scale: 0.97,
-                      transition: { duration: 0.1 },
-                    }}
-                    whileTap={{ scale: 0.92 }}
-                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    </motion.div>
+                  </EditDSButton>
+                  <DeleteDSButton
+                    docustreamId={docustream?.id}
+                    parentCallback={handleDelete}
                   >
-                    <div className="flex justify-start items-center space-x-2.5">
-                      <div className="p-2 rounded-lg bg-red-100">
-                        <TrashSimple
-                          weight="bold"
-                          className="w-6 h-6 text-red-500"
-                        />
+                    <motion.div
+                      whileHover={{
+                        scale: 0.97,
+                        transition: { duration: 0.1 },
+                      }}
+                      whileTap={{ scale: 0.92 }}
+                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    >
+                      <div className="flex justify-start items-center space-x-2.5">
+                        <div className="p-2 rounded-lg bg-red-100">
+                          <TrashSimple
+                            weight="bold"
+                            className="w-6 h-6 text-red-500"
+                          />
+                        </div>
+                        <p className="font-medium text-neutrals-13">
+                          Delete this DocuStream
+                        </p>
                       </div>
-                      <p className="font-medium text-neutrals-13">
-                        Delete this DocuStream
-                      </p>
-                    </div>
-                  </motion.div>
-                </DeleteDSButton>
+                    </motion.div>
+                  </DeleteDSButton>
+                </div>
               </div>
             )}
           </SheetContent>

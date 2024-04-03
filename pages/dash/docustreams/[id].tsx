@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCookies } from "react-cookie";
 import Authenticate from "@/components/Authenticate";
@@ -8,7 +8,11 @@ import Container from "@/components/Container";
 import Error from "@/components/Error";
 import ApptPageSkeleton from "@/components/appointments/ApptPageSkeleton";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
-import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
+import {
+  CaretLeft,
+  SealCheck,
+  FlagCheckered,
+} from "@phosphor-icons/react/dist/ssr";
 import { getDocuStreamById } from "@/lib/docustreams";
 import {
   Tabs,
@@ -16,12 +20,15 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs2";
+import { Button } from "@/components/ui/button";
+import StatusChangeButton from "@/components/docustreams/StatusChangeButton";
 import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
 import getMonth from "@/lib/getMonth";
 import Transcript from "@/components/docustreams/Transcript";
 import Email from "@/components/docustreams/Email";
 import Notes from "@/components/docustreams/Notes";
+import { useQueryParam, StringParam, withDefault } from "use-query-params";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -35,6 +42,11 @@ function Page(): JSX.Element | undefined {
   const id = router.query.id;
   const tab = router.query.tab || "transcript";
   const [cookies] = useCookies(["kreative_id_key"]);
+  const queryClient = new QueryClient();
+  const [_tab, setTab] = useQueryParam(
+    "tab",
+    withDefault(StringParam, tab.toString())
+  );
 
   const { isLoading, isError, isSuccess, data } = useQuery({
     queryKey: ["docustream", id],
@@ -47,6 +59,15 @@ function Page(): JSX.Element | undefined {
       return response.docustream;
     },
   });
+
+  function handleStatusChange() {
+    queryClient.invalidateQueries({ queryKey: ["docustream", id] });
+    router.reload();
+  }
+
+  function handleTabChange(tab: string) {
+    setTab(tab);
+  }
 
   if (isLoading) {
     return <ApptPageSkeleton />;
@@ -61,11 +82,9 @@ function Page(): JSX.Element | undefined {
     const hours = start_time.getHours();
     const minutes = start_time.getMinutes();
     const month = start_time.getMonth();
-    const date = start_time.getDate();
     const ampm = hours >= 12 ? "pm" : "am";
     const hours12 = hours > 12 ? hours - 12 : hours;
     const startTime = `${hours12}:${getFormattedMinutes(minutes)} ${ampm}`;
-    const monthDate = getMonth(month).substring(0, 3);
 
     const end_time = data.time_uploaded;
     let endTime, endHours, endMinutes, endAmpm, endHours12, endTimeFormatted;
@@ -94,52 +113,94 @@ function Page(): JSX.Element | undefined {
                 <CaretLeft size={13} weight="bold" />
                 <span>DocuStreams</span>
               </Link>
-              <div className="flex items-center space-x-3">
-                <CalendarIcon
-                  month={getMonth(new Date(data?.start_time).getMonth()).slice(
-                    0,
-                    3
-                  )}
-                  day={new Date(data?.start_time).getDate()}
-                />
-                <div className="space-y-0.5">
-                  <h2 className="text-[26px] font-bold tracking-tight">
-                    {data?.title}{" "}
-                    <span className="text-neutrals-8 font-normal">for</span>{" "}
-                    {data?.appointment_type.title}
-                  </h2>
-                  <div className="flex items-center space-x-2">
-                    <p className="text-neutrals-7 font-medium text-lg">
-                      <span className="text-neutrals-13">{startTime}</span>{" "}
-                      {end_time && (
-                        <span>
-                          →{" "}
-                          <span className="text-neutrals-13">
-                            {endTimeFormatted}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <CalendarIcon
+                    month={getMonth(
+                      new Date(data?.start_time).getMonth()
+                    ).slice(0, 3)}
+                    day={new Date(data?.start_time).getDate()}
+                  />
+                  <div className="space-y-0.5">
+                    <h2 className="text-[26px] font-bold tracking-tight">
+                      {data?.title}{" "}
+                      <span className="text-neutrals-8 font-normal">for</span>{" "}
+                      {data?.appointment_type.title}
+                    </h2>
+                    <div className="flex items-center space-x-2">
+                      <p className="text-neutrals-7 font-medium text-lg">
+                        <span className="text-neutrals-13">{startTime}</span>{" "}
+                        {end_time && (
+                          <span>
+                            →{" "}
+                            <span className="text-neutrals-13">
+                              {endTimeFormatted}
+                            </span>
                           </span>
-                        </span>
-                      )}{" "}
-                      {sec && (
-                        <span>
-                          ·{" "}
-                          <span className="text-neutrals-13">{`
+                        )}{" "}
+                        {sec && (
+                          <span>
+                            ·{" "}
+                            <span className="text-neutrals-13">{`
                     ${Math.floor(sec / 60)}m ${sec % 60}s
                   `}</span>
-                        </span>
-                      )}
-                    </p>
-                    <DSProvider provider_id={data.provider_id} />
+                          </span>
+                        )}
+                      </p>
+                      <DSProvider provider_id={data.provider_id} />
+                    </div>
                   </div>
                 </div>
+                {data.status === "Ready" && (
+                  <StatusChangeButton
+                    docustreamId={data.id}
+                    status="Completed"
+                    toastMessage="DocuStream has been marked as complete."
+                    parentCallback={handleStatusChange}
+                  >
+                    <Button className="flex items-center bg-yellow-600 hover:bg-yellow-500">
+                      <SealCheck weight="bold" size={16} className="mr-2" />
+                      Mark complete
+                    </Button>
+                  </StatusChangeButton>
+                )}
+                {data.status === "Completed" && (
+                  <StatusChangeButton
+                    docustreamId={data.id}
+                    status="Ready"
+                    toastMessage="DocuStream has been moved back in review."
+                    parentCallback={handleStatusChange}
+                  >
+                    <Button className="flex items-center">
+                      <FlagCheckered weight="bold" size={16} className="mr-2" />
+                      Change to in review
+                    </Button>
+                  </StatusChangeButton>
+                )}
               </div>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
               <div className="border-b-2 border-b-black/10 w-full pt-0">
                 <Container>
                   <TabsList className="space-x-4 pt-6">
-                    <TabsTrigger value="transcript">Transcript</TabsTrigger>
-                    <TabsTrigger value="notes">AI Notes</TabsTrigger>
-                    <TabsTrigger value="email">Email</TabsTrigger>
+                    <TabsTrigger
+                      onClick={() => handleTabChange("transcript")}
+                      value="transcript"
+                    >
+                      Transcript
+                    </TabsTrigger>
+                    <TabsTrigger
+                      onClick={() => handleTabChange("notes")}
+                      value="notes"
+                    >
+                      AI Notes
+                    </TabsTrigger>
+                    <TabsTrigger
+                      onClick={() => handleTabChange("email")}
+                      value="email"
+                    >
+                      Email
+                    </TabsTrigger>
                   </TabsList>
                 </Container>
               </div>
