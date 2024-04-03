@@ -21,6 +21,7 @@ import CalendarIcon from "@/components/CalendarIcon";
 import getMonth from "@/lib/getMonth";
 import Transcript from "@/components/docustreams/Transcript";
 import Email from "@/components/docustreams/Email";
+import Notes from "@/components/docustreams/Notes";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -155,14 +156,26 @@ function Page(): JSX.Element | undefined {
                         ? data.patient.species.name
                         : data.inferred_patient_species
                     }
-                    patientIcon={
-                      data.patient ? data.patient.icon_int : 2
-                    }
+                    patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
                   />
                 </TabsContent>
                 <TabsContent value="notes">
-                  <p>Notes</p>
+                  <Notes
+                    patientName={
+                      data.patient
+                        ? data.patient.name
+                        : data.inferred_patient_name
+                    }
+                    patientSpecies={
+                      data.patient
+                        ? data.patient.species.name
+                        : data.inferred_patient_species
+                    }
+                    patientIcon={data.patient ? data.patient.icon_int : 2}
+                    docustream_id={data.id}
+                    appointment_type={data.appointment_type.title}
+                  />
                 </TabsContent>
                 <TabsContent value="email">
                   <Email docustream_id={data.id} />
