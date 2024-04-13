@@ -48,7 +48,7 @@ export default function AuthPage() {
         } else if (!data.is_subscriber) {
           router.push("/dash/settings");
         } else {
-          router.push("/dash/appointments");
+          router.push("/dash/docustreams");
         }
       });
     }

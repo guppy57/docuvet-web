@@ -24,35 +24,6 @@ import {
 } from "@/components/ui/select";
 import IAccount from "@/types/IAccount";
 
-function WelcomeMessage({
-  firstName,
-  lastName,
-  prefix,
-}: {
-  firstName: string;
-  lastName: string;
-  prefix: string;
-}): JSX.Element {
-  const date = new Date();
-  const hour = date.getHours();
-
-  let message = "";
-
-  const name = prefix === "Dr." ? `Dr. ${lastName}` : firstName;
-
-  if (0 < hour && hour < 12) {
-    message = `Good morning, ${name} 👋⛅`;
-  } else if (12 <= hour && hour < 18) {
-    message = `Good afternoon, ${name} 👋☀️`;
-  } else if (18 <= hour && hour < 21) {
-    message = `Good evening, ${name} 👋🌙`;
-  } else {
-    message = `Welcome, ${name} 👋`;
-  }
-
-  return <p className="text-xl font-medium">{message}</p>;
-}
-
 export default function Appointments() {
   const [account] = useAtom(accountStore);
   const [clinic] = useAtom(clinicStore);
@@ -74,11 +45,6 @@ export default function Appointments() {
       <div className="pb-24 min-h-screen">
         <Container>
           <PageHeader>
-            <WelcomeMessage
-              prefix={account.prefix}
-              firstName={account.firstName}
-              lastName={account.lastName}
-            />
             {_providerFilter.filterValue === "all" && (
               <h1 className="text-3xl font-bold pt-3 tracking-tight">
                 Appointments across{" "}
@@ -87,8 +53,7 @@ export default function Appointments() {
             )}
             {_providerFilter.filterValue !== "all" && (
               <h1 className="text-3xl font-bold pt-3 tracking-tight">
-                Appointments for{" "}
-                <span>{_providerFilter.provider}</span>
+                Appointments for <span>{_providerFilter.provider}</span>
               </h1>
             )}
           </PageHeader>
@@ -117,7 +82,7 @@ export default function Appointments() {
                           return true;
                         }
                       });
-                      const name = `${p.prefix} ${p.firstName} ${p.lastName}`
+                      const name = `${p.prefix} ${p.firstName} ${p.lastName}`;
                       _setProviderFilter({
                         filterValue: value,
                         provider: value === "all" ? "all" : name,

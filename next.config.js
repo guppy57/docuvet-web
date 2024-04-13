@@ -4,12 +4,12 @@ const nextConfig = {
     return [
       {
         source: "/dash",
-        destination: "/dash/appointments",
+        destination: "/dash/docustreams",
         permanent: true,
       },
       {
         source: "/",
-        destination: "/dash/appointments",
+        destination: "/dash/docustreams",
         permanent: true,
       },
       {

@@ -8,6 +8,8 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/toaster";
 import * as snippet from "@segment/snippet";
 import { IntercomProvider } from "@/components/IntercomProvider";
+import NextAdapterPages from "next-query-params/pages";
+import { QueryParamProvider } from "use-query-params";
 
 const queryClient = new QueryClient();
 
@@ -124,18 +126,20 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <IntercomProvider>
       <QueryClientProvider client={queryClient}>
-        <style jsx global>{`
-          html {
-            font-family: ${satoshi.style.fontFamily};
-          }
-        `}</style>
-        <Script
-          id="segment-script"
-          dangerouslySetInnerHTML={{ __html: renderSnippet() }}
-        />
-        <Component {...pageProps} />
-        <ReactQueryDevtools initialIsOpen={false} />
-        <DevTools />
+        <QueryParamProvider adapter={NextAdapterPages}>
+          <style jsx global>{`
+            html {
+              font-family: ${satoshi.style.fontFamily};
+            }
+          `}</style>
+          <Script
+            id="segment-script"
+            dangerouslySetInnerHTML={{ __html: renderSnippet() }}
+          />
+          <Component {...pageProps} />
+          <ReactQueryDevtools initialIsOpen={false} />
+          <DevTools />
+        </QueryParamProvider>
       </QueryClientProvider>
       <Toaster />
     </IntercomProvider>

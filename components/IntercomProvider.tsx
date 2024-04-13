@@ -18,7 +18,10 @@ export const IntercomProvider = ({
   const [account] = useAtom(accountStore);
   const [intercom] = useAtom(intercomStore);
 
-  if (typeof window !== "undefined") {
+  if (
+    typeof window !== "undefined" &&
+    process.env.NEXT_PUBLIC_ENV === "production"
+  ) {
     loadIntercom();
     bootIntercom({
       email: account?.email,
