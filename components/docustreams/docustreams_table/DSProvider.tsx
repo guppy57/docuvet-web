@@ -27,6 +27,16 @@ export default function DSRowRight({
   }
 
   if (isSuccess && data) {
+    const provider = data[provider_id];
+
+    if (!provider) {
+      return (
+        <div className={className}>
+          <div className="text-neutrals-8">No provider</div>
+        </div>
+      );
+    }
+
     return (
       <div className={className}>
         <div className="flex items-center space-x-2 text-neutrals-8">
@@ -34,17 +44,17 @@ export default function DSRowRight({
           <div className="flex items-center space-x-1.5">
             <Avatar className="h-5 w-5 text-sm">
               <AvatarImage
-                src={data[provider_id].profilePicture}
-                alt={`${data[provider_id].firstName} ${data[provider_id].lastName} avatar photo`}
+                src={provider?.profilePicture}
+                alt={`${provider?.firstName} ${provider?.lastName} avatar photo`}
               />
               <AvatarFallback>
-                {data[provider_id].firstName.charAt(0)}
-                {data[provider_id].lastName.charAt(0)}
+                {provider.firstName.charAt(0)}
+                {provider.lastName.charAt(0)}
               </AvatarFallback>
             </Avatar>
             <span className="text-neutrals-13 font-medium">
-              {data[provider_id].prefix === "Dr." ? "Dr. " : ""}
-              {`${data[provider_id].firstName} ${data[provider_id].lastName}`}
+              {provider.prefix === "Dr." ? "Dr. " : ""}
+              {`${provider.firstName} ${provider.lastName}`}
             </span>
           </div>
         </div>
