@@ -7,11 +7,18 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
-import { ClipboardText } from "@phosphor-icons/react/dist/ssr";
+import { ClipboardText, FilePdf } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getDocuStreamNotes } from "@/lib/docustreams";
 import { SingleApptSkeleton } from "@/components/appointment_types/ApptTypesSkeleton";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  PDFDownloadLink,
+} from "@react-pdf/renderer";
 
 interface NotesProps {
   patientName: string;
@@ -64,6 +71,100 @@ export default function Notes(props: NotesProps) {
     });
   }
 
+  const Pdf = () => (
+    <Document>
+      <Page
+        size="A4"
+        style={{
+          padding: 24,
+          backgroundColor: "white",
+        }}
+      >
+        <View style={{ flexDirection: "column", width: "100%" }}>
+          <Text
+            style={{
+              fontSize: 24,
+              textAlign: "center",
+              fontWeight: 700,
+              letterSpacing: -0.02,
+              paddingVertical: 24,
+            }}
+          >
+            {props.appointment_type}
+          </Text>
+          <View style={{ flexDirection: "column", width: "100%" }}>
+            {getSortedSections().map((section: any) => {
+              return (
+                <View key={section.id} style={{ paddingBottom: 12 }}>
+                  <Text
+                    style={{
+                      color: "#076448",
+                      fontWeight: 700,
+                      fontSize: 16,
+                      letterSpacing: -0.03,
+                    }}
+                  >
+                    {section.title}
+                  </Text>
+                  <View style={{ marginBottom: 8 }}>
+                    {getGroupedRecords()[section.id].map((field: any) => {
+                      return (
+                        <View
+                          key={field.title}
+                          style={{
+                            paddingBottom: 4,
+                            flexDirection: "column",
+                            width: "100%",
+                          }}
+                        >
+                          {getGroupedRecords()[section.id].length > 1 && (
+                            <Text
+                              style={{
+                                color: "#086268",
+                                fontWeight: 700,
+                                marginTop: 4,
+                                fontSize: 14,
+                              }}
+                            >
+                              {field.field.title}
+                            </Text>
+                          )}
+                          <Text
+                            style={{
+                              color: "#413f40",
+                              fontSize: 12,
+                              paddingTop: 4,
+                            }}
+                          >
+                            {field.value.includes("NA") ||
+                            field.value.includes("N/A") ? (
+                              <Text
+                                style={{
+                                  fontStyle: "italic",
+                                  color: "#9a999a",
+                                }}
+                              >
+                                Not mentioned
+                              </Text>
+                            ) : (
+                              <Text>
+                                {field.value.trim().replace(/\*/g, "-")}
+                              </Text>
+                            )}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+
   return (
     <div>
       {isSuccess && (
@@ -84,9 +185,37 @@ export default function Notes(props: NotesProps) {
                     />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                  <p className="text-[12px] text-neutrals-10">
+                <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
                     Copy to clipboard
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger>
+                  <PDFDownloadLink
+                    document={<Pdf />}
+                    fileName={`${props.patientName}_${
+                      props.patientSpecies
+                    }_${props.appointment_type.replace(" ", "_")}_notes.pdf`}
+                  >
+                    {({ blob, url, loading, error }) => (
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        className="text-neutrals-8"
+                      >
+                        <FilePdf
+                          weight="bold"
+                          className="w-4 h-4 text-neutrals-8"
+                        />
+                      </Button>
+                    )}
+                  </PDFDownloadLink>
+                </TooltipTrigger>
+                <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Export this note as PDF
                   </p>
                 </TooltipContent>
               </Tooltip>

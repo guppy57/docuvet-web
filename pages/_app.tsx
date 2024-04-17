@@ -123,6 +123,7 @@ function renderSnippet() {
 }
 
 export default function App({ Component, pageProps }: AppProps) {
+
   return (
     <IntercomProvider>
       <QueryClientProvider client={queryClient}>

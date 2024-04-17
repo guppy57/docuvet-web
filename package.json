@@ -26,6 +26,7 @@
     "@radix-ui/react-tabs": "^1.0.4",
     "@radix-ui/react-toast": "^1.1.5",
     "@radix-ui/react-tooltip": "^1.0.7",
+    "@react-pdf/renderer": "^3.4.2",
     "@segment/analytics-node": "^2.1.0",
     "@segment/snippet": "^5.2.1",
     "@sentry/nextjs": "^7.104.0",
