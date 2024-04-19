@@ -99,7 +99,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 </div>
               </Link>
             </CommandItem>
-            <CommandItem
+            {/* <CommandItem
               className={
                 props.activeLink === "appointments" ? "hidden" : "block"
               }
@@ -114,7 +114,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <p className="text-sm font-medium">Appointments</p>
                 </div>
               </Link>
-            </CommandItem>
+            </CommandItem> */}
             <CommandItem
               className={props.activeLink === "directory" ? "hidden" : "block"}
             >
@@ -180,7 +180,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </p>
                   </Link>
                 </motion.div>
-                <motion.div
+                {/* <motion.div
                   whileHover={{
                     scale: 0.97,
                     transition: { duration: 0.1 },
@@ -204,7 +204,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       Appointments
                     </p>
                   </Link>
-                </motion.div>
+                </motion.div> */}
                 <motion.div
                   whileHover={{
                     scale: 0.97,
