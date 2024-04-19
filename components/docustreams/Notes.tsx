@@ -69,7 +69,6 @@ function Field({
       <Tooltip>
         <TooltipTrigger asChild>
           <div
-            id={fieldId}
             onMouseEnter={() => {
               console.log("mouse entered");
               setHovering(true);
@@ -89,7 +88,10 @@ function Field({
             >
               {title}
             </p>
-            <p className="text-neutrals-10 font-regular whitespace-pre-line">
+            <p
+              className="text-neutrals-10 font-regular whitespace-pre-line"
+              id={fieldId}
+            >
               {value.includes("NA") || value.includes("N/A") ? (
                 <span className="italic font-neutrals-7">Not mentioned</span>
               ) : (
@@ -133,7 +135,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
   }
 
   return (
-    <div className="pb-3" id={sectionId}>
+    <div className="pb-3">
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -155,7 +157,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
         </Tooltip>
       </TooltipProvider>
       <div className="border-b-2 border-b-neutrals-5" />
-      <div className="space-y-2">
+      <div className="space-y-2" id={sectionId}>
         {fields.map((field: any) => {
           return (
             <Field
