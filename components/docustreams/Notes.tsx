@@ -1,4 +1,6 @@
 import _ from "lodash";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -26,6 +28,148 @@ interface NotesProps {
   patientIcon?: number;
   docustream_id: number;
   appointment_type: string;
+}
+
+function Field({
+  title,
+  value,
+  fieldLength,
+  style,
+}: {
+  title: string;
+  value: string;
+  fieldLength: number;
+  style: string;
+}) {
+  const [hovering, setHovering] = useState(false);
+  const fieldId = title.replace(/\s/g, "_").toLowerCase();
+  const { toast } = useToast();
+
+  function handleCopy() {
+    const text = document
+      .getElementById(fieldId)
+      ?.innerText.replace("Click to copy this field to your clipboard", "");
+    navigator.clipboard.writeText(text!);
+
+    // // @ts-ignore
+    // global?.analytics?.track("ds_notes_copied_to_clipboard", {
+    //   docustreamId: props.docustream_id,
+    //   patientName: props.patientName,
+    //   patientSpecies: props.patientSpecies,
+    // });
+
+    toast({
+      title: `Copied ${title} to clipboard!`,
+      description: "This field has been copied. Paste it anywhere!",
+    });
+  }
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div
+            id={fieldId}
+            onMouseEnter={() => {
+              console.log("mouse entered");
+              setHovering(true);
+            }}
+            onMouseLeave={() => setHovering(false)}
+            className={cn(
+              "pb-2 hover:cursor-pointer",
+              style,
+              hovering ? "bg-seafoam-50" : null
+            )}
+            onClick={handleCopy}
+          >
+            <p
+              className={`text-brand-deepocean font-bold mt-2 ${
+                fieldLength > 1 ? "block" : "hidden"
+              }`}
+            >
+              {title}
+            </p>
+            <p className="text-neutrals-10 font-regular whitespace-pre-line">
+              {value.includes("NA") || value.includes("N/A") ? (
+                <span className="italic font-neutrals-7">Not mentioned</span>
+              ) : (
+                <span>{value.trim().replace(/\*/g, "-")}</span>
+              )}
+            </p>
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="right" align="start" className="w-[180px]">
+          Click to copy this field to your clipboard
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+function Section({ title, fields }: { title: string; fields: any[] }) {
+  const [hovering, setHovering] = useState(false);
+  const sectionId = title.replace(/\s/g, "_").toLowerCase();
+  const { toast } = useToast();
+  const titleStyle =
+    "text-brand-forrest hover:cursor-pointer font-bold text-xl tracking-tight mb-1 rounded-sm";
+
+  function handleCopy() {
+    const text = document
+      .getElementById(sectionId)
+      ?.innerText.replace("Click to copy this section to your clipboard", "");
+    navigator.clipboard.writeText(text!);
+
+    // // @ts-ignore
+    // global?.analytics?.track("ds_notes_copied_to_clipboard", {
+    //   docustreamId: props.docustream_id,
+    //   patientName: props.patientName,
+    //   patientSpecies: props.patientSpecies,
+    // });
+
+    toast({
+      title: `Copied ${title} to clipboard!`,
+      description: "This section has been copied. Paste it anywhere!",
+    });
+  }
+
+  return (
+    <div className="pb-3" id={sectionId}>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <h3
+              onMouseEnter={() => {
+                console.log("mouse entered");
+                setHovering(true);
+              }}
+              onMouseLeave={() => setHovering(false)}
+              className={cn(titleStyle, hovering ? "bg-seafoam-50" : null)}
+              onClick={handleCopy}
+            >
+              {title}
+            </h3>
+          </TooltipTrigger>
+          <TooltipContent side="right" className="w-[180px]">
+            Click to copy this section to your clipboard
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <div className="border-b-2 border-b-neutrals-5" />
+      <div className="space-y-2">
+        {fields.map((field: any) => {
+          return (
+            <Field
+              key={field.title}
+              title={field.field.title}
+              value={field.value}
+              fieldLength={fields.length}
+              style={hovering ? "bg-seafoam-50" : ""}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export default function Notes(props: NotesProps) {
@@ -227,40 +371,11 @@ export default function Notes(props: NotesProps) {
           <div className="space-y-6" id="medical_notes">
             {getSortedSections().map((section: any) => {
               return (
-                <div key={section.id} className="pb-3">
-                  <h3 className="text-brand-forrest font-bold text-xl tracking-tight">
-                    {section.title}
-                  </h3>
-                  <div className="space-y-2">
-                    {getGroupedRecords()[section.id].map((field: any) => {
-                      return (
-                        <div key={field.title} className="pb-2">
-                          <p
-                            className={`text-brand-deepocean font-bold mt-2 ${
-                              getGroupedRecords()[section.id].length > 1
-                                ? "block"
-                                : "hidden"
-                            }`}
-                          >
-                            {field.field.title}
-                          </p>
-                          <p className="text-neutrals-10 font-regular whitespace-pre-line">
-                            {field.value.includes("NA") ||
-                            field.value.includes("N/A") ? (
-                              <span className="italic font-neutrals-7">
-                                Not mentioned
-                              </span>
-                            ) : (
-                              <span>
-                                {field.value.trim().replace(/\*/g, "-")}
-                              </span>
-                            )}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                <Section
+                  key={section.id}
+                  title={section.title}
+                  fields={getGroupedRecords()[section.id]}
+                />
               );
             })}
           </div>
