@@ -33,14 +33,16 @@ interface DataTableProps<TData, TValue> {
   hidePagination?: boolean;
   hideSearch?: boolean;
   onRowClick?: (row: TData) => void;
+  pageSizeForPagination?: number;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   onRowClick,
-  hidePagination,
+  hidePagination = false,
   hideSearch,
+  pageSizeForPagination = 20,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -59,7 +61,7 @@ export function DataTable<TData, TValue>({
     },
     initialState: {
       pagination: {
-        pageSize: 20,
+        pageSize: pageSizeForPagination,
       },
     },
   });

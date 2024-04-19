@@ -88,7 +88,7 @@ export default function DocuStreamsTable() {
             </div>
             <DataTable
               hideSearch={true}
-              hidePagination={true}
+              pageSizeForPagination={7}
               onRowClick={handleRowClick}
               columns={columns}
               data={_.filter(data?.docustreams, (docustream) => {
