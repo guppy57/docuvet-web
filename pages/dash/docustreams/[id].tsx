@@ -193,7 +193,7 @@ function Page(): JSX.Element | undefined {
                       onClick={() => handleTabChange("notes")}
                       value="notes"
                     >
-                      AI Notes
+                      Notes
                     </TabsTrigger>
                     <TabsTrigger
                       onClick={() => handleTabChange("email")}

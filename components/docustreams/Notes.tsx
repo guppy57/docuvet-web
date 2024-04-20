@@ -407,11 +407,6 @@ export default function Notes(props: NotesProps) {
       {isSuccess && editing && (
         <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
           <div className="flex items-center justify-end space-x-1">
-            {/* <div>
-              <p className="italic text-neutrals-7 font-medium">
-                No changes made
-              </p>
-            </div> */}
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
