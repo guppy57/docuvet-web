@@ -1,6 +1,8 @@
 import { useState, useRef } from "react";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import { useQueryClient } from "@tanstack/react-query";
+import { reviseDocustreamEmail } from "@/lib/docustreams";
+import { useCookies } from "react-cookie";
 
 interface EditEmailProps {
   docustreamId: number;
@@ -9,6 +11,7 @@ interface EditEmailProps {
 }
 
 export default function EditEmail(props: EditEmailProps) {
+  const [cookies] = useCookies(["kreative_id_key"]);
   const [email, setEmail] = useState(props.email || "");
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
@@ -19,10 +22,14 @@ export default function EditEmail(props: EditEmailProps) {
     }
 
     timeoutIdRef.current = setTimeout(async () => {
-      // TODO upsert this email into the database
+      await reviseDocustreamEmail({
+        key: cookies.kreative_id_key,
+        id: props.docustreamId,
+        email,
+      });
 
       await queryClient.invalidateQueries({
-        queryKey: ["docustream_emmail", props.docustreamId],
+        queryKey: ["docustream_email", props.docustreamId],
       });
 
       props.changeStatus("success");
