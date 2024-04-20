@@ -9,7 +9,12 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
-import { ClipboardText, FilePdf } from "@phosphor-icons/react/dist/ssr";
+import {
+  ClipboardText,
+  FilePdf,
+  PencilSimpleLine,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getDocuStreamNotes } from "@/lib/docustreams";
@@ -21,6 +26,7 @@ import {
   View,
   PDFDownloadLink,
 } from "@react-pdf/renderer";
+import EditNotes from "@/components/docustreams/EditNotes";
 
 interface NotesProps {
   patientName: string;
@@ -69,10 +75,7 @@ function Field({
       <Tooltip>
         <TooltipTrigger asChild>
           <div
-            onMouseEnter={() => {
-              console.log("mouse entered");
-              setHovering(true);
-            }}
+            onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
             className={cn(
               "pb-2 hover:cursor-pointer",
@@ -140,10 +143,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <h3
-              onMouseEnter={() => {
-                console.log("mouse entered");
-                setHovering(true);
-              }}
+              onMouseEnter={() => setHovering(true)}
               onMouseLeave={() => setHovering(false)}
               className={cn(titleStyle, hovering ? "bg-seafoam-50" : null)}
               onClick={handleCopy}
@@ -175,6 +175,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
 }
 
 export default function Notes(props: NotesProps) {
+  const [editing, setEditing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
@@ -313,10 +314,30 @@ export default function Notes(props: NotesProps) {
 
   return (
     <div>
-      {isSuccess && (
+      {isSuccess && !editing && (
         <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
           <div className="flex items-center justify-end space-x-1">
             <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={() => setEditing(!editing)}
+                  >
+                    <PencilSimpleLine
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8"
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Edit this note
+                  </p>
+                </TooltipContent>
+              </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -380,6 +401,46 @@ export default function Notes(props: NotesProps) {
                 />
               );
             })}
+          </div>
+        </div>
+      )}
+      {isSuccess && editing && (
+        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+          <div className="flex items-center justify-end space-x-1">
+            {/* <div>
+              <p className="italic text-neutrals-7 font-medium">
+                No changes made
+              </p>
+            </div> */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={() => setEditing(!editing)}
+                  >
+                    <X weight="bold" className="w-4 h-4 text-neutrals-8" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[170px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Go back to view mode
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+            {props.appointment_type}
+          </h2>
+          <div className="space-y-6" id="medical_notes">
+            <EditNotes
+              sortedSections={getSortedSections()}
+              groupedFields={getGroupedRecords()}
+              docustreamId={props.docustream_id}
+            />
           </div>
         </div>
       )}
