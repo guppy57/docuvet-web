@@ -41,11 +41,13 @@ function Field({
   value,
   fieldLength,
   style,
+  tracker,
 }: {
   title: string;
   value: string;
   fieldLength: number;
   style: string;
+  tracker: (type: string, data?: any) => void;
 }) {
   const [hovering, setHovering] = useState(false);
   const fieldId = title.replace(/\s/g, "_").toLowerCase();
@@ -57,12 +59,7 @@ function Field({
       ?.innerText.replace("Click to copy this field to your clipboard", "");
     navigator.clipboard.writeText(text!);
 
-    // // @ts-ignore
-    // global?.analytics?.track("ds_notes_copied_to_clipboard", {
-    //   docustreamId: props.docustream_id,
-    //   patientName: props.patientName,
-    //   patientSpecies: props.patientSpecies,
-    // });
+    tracker("field", { fieldTitle: title });
 
     toast({
       title: `Copied ${title} to clipboard!`,
@@ -111,7 +108,7 @@ function Field({
   );
 }
 
-function Section({ title, fields }: { title: string; fields: any[] }) {
+function Section({ title, fields, tracker }: { title: string; fields: any[], tracker: (type: string, data?: any) => void}) {
   const [hovering, setHovering] = useState(false);
   const sectionId = title.replace(/\s/g, "_").toLowerCase();
   const { toast } = useToast();
@@ -124,12 +121,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
       ?.innerText.replace("Click to copy this section to your clipboard", "");
     navigator.clipboard.writeText(text!);
 
-    // // @ts-ignore
-    // global?.analytics?.track("ds_notes_copied_to_clipboard", {
-    //   docustreamId: props.docustream_id,
-    //   patientName: props.patientName,
-    //   patientSpecies: props.patientSpecies,
-    // });
+    tracker("section", { sectionTitle: title });
 
     toast({
       title: `Copied ${title} to clipboard!`,
@@ -166,6 +158,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
               value={field.value}
               fieldLength={fields.length}
               style={hovering ? "bg-seafoam-50" : ""}
+              tracker={tracker}
             />
           );
         })}
@@ -188,6 +181,23 @@ export default function Notes(props: NotesProps) {
       });
     },
   });
+
+  function track(type: string, data?: any) {
+    let tag = "ds_notes_copied_to_clipboard";
+
+    if (type === "section") tag = "ds_notes_section_copied_to_clipboard"; 
+    else if (type === "field") tag = "ds_notes_field_copied_to_clipboard";    
+
+    // @ts-ignore
+    global?.analytics?.track(tag, {
+      docustreamId: props.docustream_id,
+      patientName: props.patientName,
+      patientSpecies: props.patientSpecies,
+      ...data,
+    });
+
+    console.log("Tracking", tag, data)
+  }
 
   function getGroupedRecords() {
     const groupedRecords = _.groupBy(data.notes, "field.section_id");
@@ -398,6 +408,7 @@ export default function Notes(props: NotesProps) {
                   key={section.id}
                   title={section.title}
                   fields={getGroupedRecords()[section.id]}
+                  tracker={track}
                 />
               );
             })}
