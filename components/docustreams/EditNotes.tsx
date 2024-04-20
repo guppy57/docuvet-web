@@ -1,6 +1,9 @@
 import { useState, useRef } from "react";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import { Check } from "@phosphor-icons/react/dist/ssr";
+import { upsertDocustreamFields } from "@/lib/docustreams";
+import { useCookies } from "react-cookie";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface EditNotesProps {
   sortedSections: any[];
@@ -9,6 +12,7 @@ interface EditNotesProps {
 }
 
 interface EditableFieldProps {
+  fieldId: number;
   title: string;
   initialValue: string;
   fieldsLength: number;
@@ -60,11 +64,13 @@ function StatusIndicator({
 }
 
 function EditableField(props: EditableFieldProps) {
+  const [cookies] = useCookies(["kreative_id_key"]);
   const [value, setValue] = useState(props.initialValue || "");
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
   >("idle");
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+  const queryClient = useQueryClient();
 
   const handleAutoSave = async () => {
     if (timeoutIdRef.current) {
@@ -73,7 +79,21 @@ function EditableField(props: EditableFieldProps) {
 
     timeoutIdRef.current = setTimeout(async () => {
       // TODO: upsert this field into the database
+      await upsertDocustreamFields({
+        key: cookies.kreative_id_key,
+        id: props.docustreamId,
+        fields: [
+          {
+            id: props.fieldId,
+            value: value,
+          },
+        ],
+      });
+
       // TODO: invalidate notes query using docustreamId
+      await queryClient.invalidateQueries({
+        queryKey: ["docustreamNotes", props.docustreamId],
+      });
 
       setStatus("success");
       if (props.fieldsLength === 1) props.changeStatus("success");
@@ -133,6 +153,7 @@ function Section(props: SectionProps) {
           return (
             <EditableField
               key={j}
+              fieldId={field.field.id}
               title={field.field.title}
               initialValue={field.value}
               fieldsLength={props.fields.length}
