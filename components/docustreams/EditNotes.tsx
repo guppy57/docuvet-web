@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
-import { upsertDocustreamFields } from "@/lib/docustreams";
+import { upsertDocustreamField } from "@/lib/docustreams";
 import { useCookies } from "react-cookie";
 import { useQueryClient } from "@tanstack/react-query";
 import StatusIndicator from "./StatusIndicator";
@@ -35,27 +35,21 @@ function EditableField(props: EditableFieldProps) {
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
 
-  const handleAutoSave = async () => {
+  const handleAutoSave = async (newValue: string) => {
     if (timeoutIdRef.current) {
       clearTimeout(timeoutIdRef.current);
     }
 
     timeoutIdRef.current = setTimeout(async () => {
-      // TODO: upsert this field into the database
-      // await upsertDocustreamFields({
-      //   key: cookies.kreative_id_key,
-      //   id: props.docustreamId,
-      //   fields: [
-      //     {
-      //       id: props.fieldId,
-      //       value: value,
-      //     },
-      //   ],
-      // });
+      await upsertDocustreamField({
+        key: cookies.kreative_id_key,
+        docustreamId: props.docustreamId,
+        fieldId: props.fieldId,
+        value: newValue,
+      });
 
-      // TODO: invalidate notes query using docustreamId
       await queryClient.invalidateQueries({
-        queryKey: ["docustreamNotes", props.docustreamId],
+        queryKey: ["docustream_notes", props.docustreamId],
       });
 
       setStatus("success");
@@ -90,7 +84,7 @@ function EditableField(props: EditableFieldProps) {
           setValue(e.target.value);
           setStatus("loading");
           if (props.fieldsLength === 1) props.changeStatus("loading");
-          handleAutoSave();
+          handleAutoSave(e.target.value);
         }}
       />
     </div>
@@ -99,9 +93,9 @@ function EditableField(props: EditableFieldProps) {
 
 function Section(props: SectionProps) {
   const [status, setStatus] = useState<
-    "idle" | "loading" | "success" | "error"
+  "idle" | "loading" | "success" | "error"
   >("idle");
-
+  
   return (
     <div>
       <div className="flex items-center justify-between">

@@ -113,30 +113,24 @@ export async function getDocuStreamNotes(props: { key: string, id: number }) {
   return data;
 }
 
-interface NewFieldProps {
-  id: number;
+interface UpsertFieldProps {
+  key: string;
+  docustreamId: number;
+  fieldId: number;
   value: string;
 }
 
-interface UpsertFieldsProps {
-  key: string;
-  id: number;
-  fields: NewFieldProps[];
-}
-
-
-// TODO: update this function when Charles makes the real one
-export async function upsertDocustreamFields(props: UpsertFieldsProps) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/fields`;
+export async function upsertDocustreamField(props: UpsertFieldProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.docustreamId}/field`;
 
   const response = await fetch(requestUrl, {
-    method: 'POST',
+    method: 'PUT',
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
       "Kreative-Id-Key": props.key,
     },
-    body: JSON.stringify(props.fields),
+    body: JSON.stringify({ field_id: props.fieldId, value: props.value }),
   });
 
   const data = await response.json();

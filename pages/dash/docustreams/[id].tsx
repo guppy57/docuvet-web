@@ -239,7 +239,20 @@ function Page(): JSX.Element | undefined {
                   />
                 </TabsContent>
                 <TabsContent value="email">
-                  <Email docustream_id={data.id} />
+                  <Email
+                    patientName={
+                      data.patient
+                        ? data.patient.name
+                        : data.inferred_patient_name
+                    }
+                    patientSpecies={
+                      data.patient
+                        ? data.patient.species.name
+                        : data.inferred_patient_species
+                    }
+                    patientIcon={data.patient ? data.patient.icon_int : 2}
+                    docustream_id={data.id}
+                  />
                 </TabsContent>
               </Container>
             </Tabs>

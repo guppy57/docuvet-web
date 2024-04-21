@@ -16,7 +16,7 @@ export default function EditEmail(props: EditEmailProps) {
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
 
-  const handleAutoSave = async () => {
+  const handleAutoSave = async (newEmail: string) => {
     if (timeoutIdRef.current) {
       clearTimeout(timeoutIdRef.current);
     }
@@ -25,7 +25,7 @@ export default function EditEmail(props: EditEmailProps) {
       await reviseDocustreamEmail({
         key: cookies.kreative_id_key,
         id: props.docustreamId,
-        email,
+        email: newEmail,
       });
 
       await queryClient.invalidateQueries({
@@ -47,7 +47,7 @@ export default function EditEmail(props: EditEmailProps) {
         onChange={(e) => {
           setEmail(e.target.value);
           props.changeStatus("loading");
-          handleAutoSave();
+          handleAutoSave(e.target.value);
         }}
       />
     </div>
