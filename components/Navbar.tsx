@@ -95,7 +95,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     size={18}
                     className="text-brand-forrest"
                   />
-                  <p className="text-sm font-medium">DocuStreams</p>
+                  <p className="text-sm font-medium">Docustreams</p>
                 </div>
               </Link>
             </CommandItem>
@@ -176,7 +176,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   >
                     <Microphone weight="bold" className="h-auto w-6 sm:w-5" />
                     <p className="hidden text-sm font-medium sm:block">
-                      DocuStreams
+                      Docustreams
                     </p>
                   </Link>
                 </motion.div>

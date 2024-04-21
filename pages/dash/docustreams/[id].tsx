@@ -111,7 +111,7 @@ function Page(): JSX.Element | undefined {
                 className="text-md text-neutrals-10 flex items-center space-x-2 pt-10 pb-4"
               >
                 <CaretLeft size={13} weight="bold" />
-                <span>DocuStreams</span>
+                <span>Docustreams</span>
               </Link>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
