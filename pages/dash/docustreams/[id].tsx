@@ -111,7 +111,7 @@ function Page(): JSX.Element | undefined {
                 className="text-md text-neutrals-10 flex items-center space-x-2 pt-10 pb-4"
               >
                 <CaretLeft size={13} weight="bold" />
-                <span>DocuStreams</span>
+                <span>Docustreams</span>
               </Link>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
@@ -193,7 +193,7 @@ function Page(): JSX.Element | undefined {
                       onClick={() => handleTabChange("notes")}
                       value="notes"
                     >
-                      AI Notes
+                      Notes
                     </TabsTrigger>
                     <TabsTrigger
                       onClick={() => handleTabChange("email")}
@@ -239,7 +239,20 @@ function Page(): JSX.Element | undefined {
                   />
                 </TabsContent>
                 <TabsContent value="email">
-                  <Email docustream_id={data.id} />
+                  <Email
+                    patientName={
+                      data.patient
+                        ? data.patient.name
+                        : data.inferred_patient_name
+                    }
+                    patientSpecies={
+                      data.patient
+                        ? data.patient.species.name
+                        : data.inferred_patient_species
+                    }
+                    patientIcon={data.patient ? data.patient.icon_int : 2}
+                    docustream_id={data.id}
+                  />
                 </TabsContent>
               </Container>
             </Tabs>

@@ -78,6 +78,25 @@ export async function getDocuStreamEmail(props: { key: string, id: number }) {
   return data;
 }
 
+
+export async function reviseDocustreamEmail(props: { key: string, id: number, email: string }) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/email`;
+
+  const response = await fetch(requestUrl, {
+    method: 'PUT',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({ email: props.email }),
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+
 export async function getDocuStreamNotes(props: { key: string, id: number }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/notes`;
 
@@ -88,6 +107,30 @@ export async function getDocuStreamNotes(props: { key: string, id: number }) {
       "Accept": "application/json",
       "Kreative-Id-Key": props.key,
     },
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+interface UpsertFieldProps {
+  key: string;
+  docustreamId: number;
+  fieldId: number;
+  value: string;
+}
+
+export async function upsertDocustreamField(props: UpsertFieldProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.docustreamId}/field`;
+
+  const response = await fetch(requestUrl, {
+    method: 'PUT',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({ field_id: props.fieldId, value: props.value }),
   });
 
   const data = await response.json();

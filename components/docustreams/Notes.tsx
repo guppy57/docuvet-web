@@ -9,7 +9,12 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
-import { ClipboardText, FilePdf } from "@phosphor-icons/react/dist/ssr";
+import {
+  ClipboardText,
+  FilePdf,
+  PencilSimpleLine,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getDocuStreamNotes } from "@/lib/docustreams";
@@ -21,6 +26,8 @@ import {
   View,
   PDFDownloadLink,
 } from "@react-pdf/renderer";
+import EditNotes from "@/components/docustreams/EditNotes";
+import PatientAvatar from "../patients/PatientAvatar";
 
 interface NotesProps {
   patientName: string;
@@ -35,11 +42,15 @@ function Field({
   value,
   fieldLength,
   style,
+  format,
+  tracker,
 }: {
   title: string;
   value: string;
   fieldLength: number;
   style: string;
+  format: string;
+  tracker: (type: string, data?: any) => void;
 }) {
   const [hovering, setHovering] = useState(false);
   const fieldId = title.replace(/\s/g, "_").toLowerCase();
@@ -51,12 +62,7 @@ function Field({
       ?.innerText.replace("Click to copy this field to your clipboard", "");
     navigator.clipboard.writeText(text!);
 
-    // // @ts-ignore
-    // global?.analytics?.track("ds_notes_copied_to_clipboard", {
-    //   docustreamId: props.docustream_id,
-    //   patientName: props.patientName,
-    //   patientSpecies: props.patientSpecies,
-    // });
+    tracker("field", { fieldTitle: title });
 
     toast({
       title: `Copied ${title} to clipboard!`,
@@ -64,15 +70,20 @@ function Field({
     });
   }
 
+  function getFormattedValue() {
+    return value.includes("NA") || value.includes("N/A") ? (
+      <span className="italic text-neutrals-7 opacity-70">Not mentioned</span>
+    ) : (
+      <span>{value.trim().replace(/\*/g, "-")}</span>
+    );
+  }
+
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <div
-            onMouseEnter={() => {
-              console.log("mouse entered");
-              setHovering(true);
-            }}
+            onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
             className={cn(
               "pb-2 hover:cursor-pointer",
@@ -81,23 +92,33 @@ function Field({
             )}
             onClick={handleCopy}
           >
-            <p
-              className={`text-brand-deepocean font-bold mt-2 ${
-                fieldLength > 1 ? "block" : "hidden"
-              }`}
-            >
-              {title}
-            </p>
-            <p
-              className="text-neutrals-10 font-regular whitespace-pre-line"
-              id={fieldId}
-            >
-              {value.includes("NA") || value.includes("N/A") ? (
-                <span className="italic font-neutrals-7">Not mentioned</span>
-              ) : (
-                <span>{value.trim().replace(/\*/g, "-")}</span>
-              )}
-            </p>
+            {format !== "One Line" && (
+              <div>
+                <p
+                  className={`text-brand-deepocean font-bold mt-2 ${
+                    fieldLength > 1 ? "block" : "hidden"
+                  }`}
+                >
+                  {title}
+                </p>
+                <p
+                  className="text-neutrals-10 font-regular whitespace-pre-line"
+                  id={fieldId}
+                >
+                  {getFormattedValue()}
+                </p>
+              </div>
+            )}
+            {format === "One Line" && (
+              <span
+                className={`mt-2 text-neutrals-10 whitespace-pre-line ${
+                  fieldLength > 1 ? "block" : "hidden"
+                }`}
+              >
+                <span className="font-bold text-brand-deepocean">{title}:</span>{" "}
+                <span id={fieldId}>{getFormattedValue()}</span>
+              </span>
+            )}
           </div>
         </TooltipTrigger>
         <TooltipContent side="right" align="start" className="w-[180px]">
@@ -108,7 +129,17 @@ function Field({
   );
 }
 
-function Section({ title, fields }: { title: string; fields: any[] }) {
+function Section({
+  title,
+  fields,
+  tracker,
+}: {
+  title: string;
+  fields: any[];
+  tracker: (type: string, data?: any) => void;
+}) {
+  console.log(fields);
+
   const [hovering, setHovering] = useState(false);
   const sectionId = title.replace(/\s/g, "_").toLowerCase();
   const { toast } = useToast();
@@ -121,12 +152,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
       ?.innerText.replace("Click to copy this section to your clipboard", "");
     navigator.clipboard.writeText(text!);
 
-    // // @ts-ignore
-    // global?.analytics?.track("ds_notes_copied_to_clipboard", {
-    //   docustreamId: props.docustream_id,
-    //   patientName: props.patientName,
-    //   patientSpecies: props.patientSpecies,
-    // });
+    tracker("section", { sectionTitle: title });
 
     toast({
       title: `Copied ${title} to clipboard!`,
@@ -140,10 +166,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
         <Tooltip>
           <TooltipTrigger asChild>
             <h3
-              onMouseEnter={() => {
-                console.log("mouse entered");
-                setHovering(true);
-              }}
+              onMouseEnter={() => setHovering(true)}
               onMouseLeave={() => setHovering(false)}
               className={cn(titleStyle, hovering ? "bg-seafoam-50" : null)}
               onClick={handleCopy}
@@ -166,6 +189,8 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
               value={field.value}
               fieldLength={fields.length}
               style={hovering ? "bg-seafoam-50" : ""}
+              format={field.field.format || "Bulleted List"}
+              tracker={tracker}
             />
           );
         })}
@@ -175,6 +200,7 @@ function Section({ title, fields }: { title: string; fields: any[] }) {
 }
 
 export default function Notes(props: NotesProps) {
+  const [editing, setEditing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
@@ -187,6 +213,23 @@ export default function Notes(props: NotesProps) {
       });
     },
   });
+
+  function track(type: string, data?: any) {
+    let tag = "ds_notes_copied_to_clipboard";
+
+    if (type === "section") tag = "ds_notes_section_copied_to_clipboard";
+    else if (type === "field") tag = "ds_notes_field_copied_to_clipboard";
+
+    // @ts-ignore
+    global?.analytics?.track(tag, {
+      docustreamId: props.docustream_id,
+      patientName: props.patientName,
+      patientSpecies: props.patientSpecies,
+      ...data,
+    });
+
+    console.log("Tracking", tag, data);
+  }
 
   function getGroupedRecords() {
     const groupedRecords = _.groupBy(data.notes, "field.section_id");
@@ -313,10 +356,38 @@ export default function Notes(props: NotesProps) {
 
   return (
     <div>
-      {isSuccess && (
+      <div className="flex items-center mb-3 font-bold">
+        <PatientAvatar
+          speciesName={props.patientSpecies}
+          iconInt={props.patientIcon}
+          className="w-5 h-5 mr-1.5"
+        />
+        {props.patientName}
+      </div>
+      {isSuccess && !editing && (
         <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
           <div className="flex items-center justify-end space-x-1">
             <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={() => setEditing(!editing)}
+                  >
+                    <PencilSimpleLine
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8"
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Edit this note
+                  </p>
+                </TooltipContent>
+              </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -377,9 +448,45 @@ export default function Notes(props: NotesProps) {
                   key={section.id}
                   title={section.title}
                   fields={getGroupedRecords()[section.id]}
+                  tracker={track}
                 />
               );
             })}
+          </div>
+        </div>
+      )}
+      {isSuccess && editing && (
+        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+          <div className="flex items-center justify-end space-x-1">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={() => setEditing(!editing)}
+                  >
+                    <X weight="bold" className="w-4 h-4 text-neutrals-8" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[170px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Go back to view mode
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+            {props.appointment_type}
+          </h2>
+          <div className="space-y-6" id="medical_notes">
+            <EditNotes
+              sortedSections={getSortedSections()}
+              groupedFields={getGroupedRecords()}
+              docustreamId={props.docustream_id}
+            />
           </div>
         </div>
       )}

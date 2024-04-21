@@ -95,11 +95,11 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     size={18}
                     className="text-brand-forrest"
                   />
-                  <p className="text-sm font-medium">DocuStreams</p>
+                  <p className="text-sm font-medium">Docustreams</p>
                 </div>
               </Link>
             </CommandItem>
-            <CommandItem
+            {/* <CommandItem
               className={
                 props.activeLink === "appointments" ? "hidden" : "block"
               }
@@ -114,7 +114,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   <p className="text-sm font-medium">Appointments</p>
                 </div>
               </Link>
-            </CommandItem>
+            </CommandItem> */}
             <CommandItem
               className={props.activeLink === "directory" ? "hidden" : "block"}
             >
@@ -176,11 +176,11 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                   >
                     <Microphone weight="bold" className="h-auto w-6 sm:w-5" />
                     <p className="hidden text-sm font-medium sm:block">
-                      DocuStreams
+                      Docustreams
                     </p>
                   </Link>
                 </motion.div>
-                <motion.div
+                {/* <motion.div
                   whileHover={{
                     scale: 0.97,
                     transition: { duration: 0.1 },
@@ -204,7 +204,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       Appointments
                     </p>
                   </Link>
-                </motion.div>
+                </motion.div> */}
                 <motion.div
                   whileHover={{
                     scale: 0.97,

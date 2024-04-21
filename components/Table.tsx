@@ -77,7 +77,7 @@ export default function Table(props: TableProps): JSX.Element {
   return (
     <div
       className={cn(
-        "border border-neutrals-5 rounded-xl divide-y",
+        "border border-neutrals-5 bg-white rounded-xl divide-y",
         props.className
       )}
     >
