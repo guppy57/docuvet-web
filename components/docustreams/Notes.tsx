@@ -42,7 +42,7 @@ function Field({
   value,
   fieldLength,
   style,
-  format = "Bulleted List",
+  format,
   tracker,
 }: {
   title: string;
@@ -72,7 +72,7 @@ function Field({
 
   function getFormattedValue() {
     return value.includes("NA") || value.includes("N/A") ? (
-      <span className="italic font-neutrals-7">Not mentioned</span>
+      <span className="italic text-neutrals-7 opacity-70">Not mentioned</span>
     ) : (
       <span>{value.trim().replace(/\*/g, "-")}</span>
     );
@@ -110,21 +110,14 @@ function Field({
               </div>
             )}
             {format === "One Line" && (
-              <p className="mt-2">
-                <span
-                  className={`text-brand-deepocean font-bold ${
-                    fieldLength > 1 ? "block" : "hidden"
-                  }`}
-                >
-                  {title}:{" "}
-                </span>
-                <span
-                  className="text-neutrals-10 font-regular whitespace-pre-line"
-                  id={fieldId}
-                >
-                  {getFormattedValue()}
-                </span>
-              </p>
+              <span
+                className={`mt-2 text-neutrals-10 whitespace-pre-line ${
+                  fieldLength > 1 ? "block" : "hidden"
+                }`}
+              >
+                <span className="font-bold text-brand-deepocean">{title}:</span>{" "}
+                <span id={fieldId}>{getFormattedValue()}</span>
+              </span>
             )}
           </div>
         </TooltipTrigger>
@@ -196,7 +189,7 @@ function Section({
               value={field.value}
               fieldLength={fields.length}
               style={hovering ? "bg-seafoam-50" : ""}
-              format={field.field.format || null}
+              format={field.field.format || "Bulleted List"}
               tracker={tracker}
             />
           );
