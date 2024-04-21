@@ -18,7 +18,7 @@ import {
   Headphones,
   Note,
   EnvelopeSimple,
-  ArrowLineLeft
+  ArrowLineLeft,
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
 import getMonth from "@/lib/getMonth";
@@ -81,64 +81,55 @@ export default function DocuStreamsTable() {
       {isLoading && <DSTableSkeleton />}
       {isSuccess && data && (
         <Sheet open={open} onOpenChange={setOpen}>
-          <div className="mb-10 mt-6">
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-neutrals-8 mb-6">
-              <MicrophoneStage weight="bold" className="h-6 w-6" />
-              <span className="text-xl font-bold">In Progress</span>
-            </div>
-            <DataTable
-              hideSearch={true}
-              pageSizeForPagination={7}
-              onRowClick={handleRowClick}
-              columns={columns}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "In Progress";
-              })}
-            />
+          <div className="flex items-center justify-start rounded-full space-x-1.5 text-neutrals-8 mb-6">
+            <MicrophoneStage weight="bold" className="h-6 w-6" />
+            <span className="text-xl font-bold">In Progress</span>
           </div>
-          <div className="mb-10">
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-medicalblue-700 mb-6">
-              <Brain weight="bold" className="h-6 w-6" />
-              <span className="text-xl font-bold">Generating</span>
-            </div>
-            <DataTable
-              hideSearch={true}
-              hidePagination={true}
-              onRowClick={handleRowClick}
-              columns={columns}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "Generating";
-              })}
-            />
+          <DataTable
+            hideSearch={true}
+            pageSizeForPagination={7}
+            onRowClick={handleRowClick}
+            columns={columns}
+            data={_.filter(data?.docustreams, (docustream) => {
+              return docustream.status === "In Progress";
+            })}
+          />
+          <div className="flex items-center justify-start rounded-full space-x-1.5 text-medicalblue-700 mb-6">
+            <Brain weight="bold" className="h-6 w-6" />
+            <span className="text-xl font-bold">Generating</span>
           </div>
-          <div className="mb-0">
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-seafoam-700 mb-6">
-              <FlagCheckered weight="bold" className="h-6 w-6" />
-              <span className="text-xl font-bold">Ready for review</span>
-            </div>
-            <DataTable
-              hideSearch={true}
-              columns={columns}
-              onRowClick={handleRowClick}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "Ready";
-              })}
-            />
+          <DataTable
+            hideSearch={true}
+            onRowClick={handleRowClick}
+            columns={columns}
+            data={_.filter(data?.docustreams, (docustream) => {
+              return docustream.status === "Generating";
+            })}
+          />
+          <div className="flex items-center justify-start rounded-full space-x-1.5 text-seafoam-700 mb-6">
+            <FlagCheckered weight="bold" className="h-6 w-6" />
+            <span className="text-xl font-bold">Ready for review</span>
           </div>
-          <div>
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-[#4DAE2A] mb-6">
-              <SealCheck weight="bold" className="h-6 w-6" />
-              <span className="text-xl font-bold">Marked complete</span>
-            </div>
-            <DataTable
-              hideSearch={true}
-              columns={columns}
-              onRowClick={handleRowClick}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "Completed";
-              })}
-            />
+          <DataTable
+            hideSearch={true}
+            columns={columns}
+            onRowClick={handleRowClick}
+            data={_.filter(data?.docustreams, (docustream) => {
+              return docustream.status === "Ready";
+            })}
+          />
+          <div className="flex items-center justify-start rounded-full space-x-1.5 text-[#4DAE2A] mb-6">
+            <SealCheck weight="bold" className="h-6 w-6" />
+            <span className="text-xl font-bold">Marked complete</span>
           </div>
+          <DataTable
+            hideSearch={true}
+            columns={columns}
+            onRowClick={handleRowClick}
+            data={_.filter(data?.docustreams, (docustream) => {
+              return docustream.status === "Completed";
+            })}
+          />
           <SheetContent side="right" className="w-[600px]">
             <SheetHeader className="flex flex-col items-start mt-6">
               <svg
