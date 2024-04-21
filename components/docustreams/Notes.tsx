@@ -27,6 +27,7 @@ import {
   PDFDownloadLink,
 } from "@react-pdf/renderer";
 import EditNotes from "@/components/docustreams/EditNotes";
+import PatientAvatar from "../patients/PatientAvatar";
 
 interface NotesProps {
   patientName: string;
@@ -41,12 +42,14 @@ function Field({
   value,
   fieldLength,
   style,
+  format = "Bulleted List",
   tracker,
 }: {
   title: string;
   value: string;
   fieldLength: number;
   style: string;
+  format: string;
   tracker: (type: string, data?: any) => void;
 }) {
   const [hovering, setHovering] = useState(false);
@@ -67,6 +70,14 @@ function Field({
     });
   }
 
+  function getFormattedValue() {
+    return value.includes("NA") || value.includes("N/A") ? (
+      <span className="italic font-neutrals-7">Not mentioned</span>
+    ) : (
+      <span>{value.trim().replace(/\*/g, "-")}</span>
+    );
+  }
+
   return (
     <TooltipProvider>
       <Tooltip>
@@ -81,23 +92,40 @@ function Field({
             )}
             onClick={handleCopy}
           >
-            <p
-              className={`text-brand-deepocean font-bold mt-2 ${
-                fieldLength > 1 ? "block" : "hidden"
-              }`}
-            >
-              {title}
-            </p>
-            <p
-              className="text-neutrals-10 font-regular whitespace-pre-line"
-              id={fieldId}
-            >
-              {value.includes("NA") || value.includes("N/A") ? (
-                <span className="italic font-neutrals-7">Not mentioned</span>
-              ) : (
-                <span>{value.trim().replace(/\*/g, "-")}</span>
-              )}
-            </p>
+            {format !== "One Line" && (
+              <div>
+                <p
+                  className={`text-brand-deepocean font-bold mt-2 ${
+                    fieldLength > 1 ? "block" : "hidden"
+                  }`}
+                >
+                  {title}
+                </p>
+                <p
+                  className="text-neutrals-10 font-regular whitespace-pre-line"
+                  id={fieldId}
+                >
+                  {getFormattedValue()}
+                </p>
+              </div>
+            )}
+            {format === "One Line" && (
+              <p className="mt-2">
+                <span
+                  className={`text-brand-deepocean font-bold ${
+                    fieldLength > 1 ? "block" : "hidden"
+                  }`}
+                >
+                  {title}:{" "}
+                </span>
+                <span
+                  className="text-neutrals-10 font-regular whitespace-pre-line"
+                  id={fieldId}
+                >
+                  {getFormattedValue()}
+                </span>
+              </p>
+            )}
           </div>
         </TooltipTrigger>
         <TooltipContent side="right" align="start" className="w-[180px]">
@@ -108,7 +136,17 @@ function Field({
   );
 }
 
-function Section({ title, fields, tracker }: { title: string; fields: any[], tracker: (type: string, data?: any) => void}) {
+function Section({
+  title,
+  fields,
+  tracker,
+}: {
+  title: string;
+  fields: any[];
+  tracker: (type: string, data?: any) => void;
+}) {
+  console.log(fields);
+
   const [hovering, setHovering] = useState(false);
   const sectionId = title.replace(/\s/g, "_").toLowerCase();
   const { toast } = useToast();
@@ -158,6 +196,7 @@ function Section({ title, fields, tracker }: { title: string; fields: any[], tra
               value={field.value}
               fieldLength={fields.length}
               style={hovering ? "bg-seafoam-50" : ""}
+              format={field.field.format || null}
               tracker={tracker}
             />
           );
@@ -185,8 +224,8 @@ export default function Notes(props: NotesProps) {
   function track(type: string, data?: any) {
     let tag = "ds_notes_copied_to_clipboard";
 
-    if (type === "section") tag = "ds_notes_section_copied_to_clipboard"; 
-    else if (type === "field") tag = "ds_notes_field_copied_to_clipboard";    
+    if (type === "section") tag = "ds_notes_section_copied_to_clipboard";
+    else if (type === "field") tag = "ds_notes_field_copied_to_clipboard";
 
     // @ts-ignore
     global?.analytics?.track(tag, {
@@ -196,7 +235,7 @@ export default function Notes(props: NotesProps) {
       ...data,
     });
 
-    console.log("Tracking", tag, data)
+    console.log("Tracking", tag, data);
   }
 
   function getGroupedRecords() {
@@ -324,6 +363,14 @@ export default function Notes(props: NotesProps) {
 
   return (
     <div>
+      <div className="flex items-center mb-3 font-bold">
+        <PatientAvatar
+          speciesName={props.patientSpecies}
+          iconInt={props.patientIcon}
+          className="w-5 h-5 mr-1.5"
+        />
+        {props.patientName}
+      </div>
       {isSuccess && !editing && (
         <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
           <div className="flex items-center justify-end space-x-1">
