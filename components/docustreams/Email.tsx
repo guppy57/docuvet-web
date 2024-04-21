@@ -20,8 +20,12 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import EditEmail from "@/components/docustreams/EditEmail";
 import StatusIndicator from "./StatusIndicator";
+import PatientAvatar from "../patients/PatientAvatar";
 
 interface EmailProps {
+  patientName: string;
+  patientSpecies: string;
+  patientIcon: number;
   docustream_id: number;
 }
 
@@ -72,64 +76,80 @@ export default function Email(props: EmailProps) {
     return newText;
   }
 
+  function PatientTag() {
+    return (
+      <div className="flex items-center mb-3 font-bold">
+        <PatientAvatar
+          speciesName={props.patientSpecies}
+          iconInt={props.patientIcon}
+          className="w-5 h-5 mr-1.5"
+        />
+        {props.patientName}
+      </div>
+    );
+  }
+
   if (isLoading) {
     return <EmailSkeleton />;
   }
 
   if (isSuccess && data && !editing) {
     return (
-      <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
-        <div className="flex items-center justify-end space-x-1">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <Button
-                  variant={"ghost"}
-                  size={"icon"}
-                  className="text-neutrals-8"
-                  onClick={() => setEditing(!editing)}
-                >
-                  <PencilSimpleLine
-                    weight="bold"
-                    className="w-4 h-4 text-neutrals-8"
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                <p className="text-[14px] text-neutrals-10 font-medium">
-                  Edit this note
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  size={"icon"}
-                  className="text-neutrals-8"
-                  onClick={handleCopy}
-                >
-                  <ClipboardText
-                    weight="bold"
-                    className="w-4 h-4 text-neutrals-8"
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
-                <p className="text-[14px] text-neutrals-10 font-medium">
-                  Copy to clipboard
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-          Client-facing email
-        </h2>
-        <div id="docustream_email" className="text-md">
-          <FormattedText text={data.email} />
-          {account?.prefix === "Dr." ? "Dr." : ""} {account?.firstName}{" "}
-          {account?.lastName}
+      <div>
+        <PatientTag />
+        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+          <div className="flex items-center justify-end space-x-1">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={() => setEditing(!editing)}
+                  >
+                    <PencilSimpleLine
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8"
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Edit this note
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={handleCopy}
+                  >
+                    <ClipboardText
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8"
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Copy to clipboard
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+            Client-facing email
+          </h2>
+          <div id="docustream_email" className="text-md">
+            <FormattedText text={data.email} />
+            {account?.prefix === "Dr." ? "Dr." : ""} {account?.firstName}{" "}
+            {account?.lastName}
+          </div>
         </div>
       </div>
     );
@@ -137,38 +157,41 @@ export default function Email(props: EmailProps) {
 
   if (isSuccess && data && editing) {
     return (
-      <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
-        <div className="flex items-center justify-between space-x-1">
-          <StatusIndicator status={status} />
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <Button
-                  variant={"ghost"}
-                  size={"icon"}
-                  className="text-neutrals-8"
-                  onClick={() => setEditing(!editing)}
-                >
-                  <X weight="bold" className="w-4 h-4 text-neutrals-8" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
-                <p className="text-[14px] text-neutrals-10 font-medium">
-                  Go back to viewing email
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-          Client-facing email
-        </h2>
-        <div className="text-md">
-          <EditEmail
-            docustreamId={props.docustream_id}
-            email={data.email}
-            changeStatus={setStatus}
-          />
+      <div>
+        <PatientTag />
+        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+          <div className="flex items-center justify-between space-x-1">
+            <StatusIndicator status={status} />
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={() => setEditing(!editing)}
+                  >
+                    <X weight="bold" className="w-4 h-4 text-neutrals-8" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Go back to viewing email
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+            Client-facing email
+          </h2>
+          <div className="text-md">
+            <EditEmail
+              docustreamId={props.docustream_id}
+              email={data.email}
+              changeStatus={setStatus}
+            />
+          </div>
         </div>
       </div>
     );
