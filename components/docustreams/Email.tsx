@@ -100,7 +100,7 @@ export default function Email(props: EmailProps) {
         <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
           <div className="flex items-center justify-end space-x-1">
             <TooltipProvider>
-              <Tooltip>
+              {/* <Tooltip>
                 <TooltipTrigger>
                   <Button
                     variant={"ghost"}
@@ -119,7 +119,7 @@ export default function Email(props: EmailProps) {
                     Edit this note
                   </p>
                 </TooltipContent>
-              </Tooltip>
+              </Tooltip> */}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
