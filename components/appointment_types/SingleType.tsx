@@ -19,7 +19,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import {
   Form,
   FormControl,
@@ -274,7 +274,7 @@ export default function SingleType(props: SingleTypeProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Description</FormLabel>
-                  <Textarea
+                  <AutosizeTextarea
                     placeholder="Appointment Type description"
                     {...field}
                   />
