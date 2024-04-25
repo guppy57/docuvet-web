@@ -3,8 +3,8 @@ interface SectionData {
   order: number;
 }
 interface ApptTypeData {
-  title: string;
-  additional_description: string;
+  title?: string;
+  additional_description?: string;
   sections: SectionData[];
 }
 
