@@ -193,7 +193,10 @@ export default function SingleType(props: SingleTypeProps) {
   }
 
   async function handleDragEnd(event: any) {
-    setStatus("loading");
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current);
+    }
+    
     const { active, over } = event;
 
     if (active.id !== over.id) {
@@ -208,11 +211,9 @@ export default function SingleType(props: SingleTypeProps) {
       newSections.splice(oldIndex, 1);
       newSections.splice(newIndex, 0, selectedSections[oldIndex]);
 
-      await setSelectedSections(newSections);
+      setStatus("loading");
 
-      if (timeoutIdRef.current) {
-        clearTimeout(timeoutIdRef.current);
-      }
+      await setSelectedSections(newSections);
 
       timeoutIdRef.current = setTimeout(async () => {
         const sections = newSections.map((section, index) => {
@@ -237,7 +238,7 @@ export default function SingleType(props: SingleTypeProps) {
         setTimeout(() => {
           setStatus("idle");
         }, 1200);
-      }, 1000);
+      }, 500);
 
       console.log(newSections);
     }
