@@ -42,7 +42,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog2";
 import { DndContext, closestCorners } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import ISection from "@/types/ISection";
 import Section from "@/components/appointment_types/Section";
 import StatusIndicator from "../docustreams/StatusIndicator";
@@ -74,14 +77,18 @@ export default function SingleType(props: SingleTypeProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [selectedSections, setSelectedSections] = useState<ISection[]>(props.sections || []);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [selectedSections, setSelectedSections] = useState<ISection[]>(
+    props.sections || []
+  );
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const sortedSelectedSections = useMemo(() => {
-    return _.sortBy(selectedSections, 'order').reverse();
+    return _.sortBy(selectedSections, "order").reverse();
   }, [selectedSections]);
-  
+
   const deleteType = useMutation({
     mutationFn: async () => {
       return await deleteAppointmentType(cookies.kreative_id_key, props.typeId);
@@ -100,11 +107,13 @@ export default function SingleType(props: SingleTypeProps) {
 
   const editType = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
-      
       const sections = new Array();
 
       data.sections.forEach((section: string, index: number) => {
-        const existingSection = _.find(selectedSections, (n) => n.id === parseInt(section));
+        const existingSection = _.find(
+          selectedSections,
+          (n) => n.id === parseInt(section)
+        );
 
         if (existingSection) {
           const order = existingSection.order ? existingSection.order : index;
@@ -120,7 +129,7 @@ export default function SingleType(props: SingleTypeProps) {
           });
         }
       });
-      
+
       const type = {
         title: data.title!,
         additional_description: data.additional_description!,
@@ -133,31 +142,39 @@ export default function SingleType(props: SingleTypeProps) {
         type
       );
     },
-    onSuccess: () => { 
+    onSuccess: () => {
       queryClient
         .invalidateQueries({ queryKey: ["appointment_types"] })
         .then(async () => {
-          const data = await queryClient.ensureQueryData({ queryKey: ["appointment_types"], queryFn: async () => props.queryFn() });
-          const updatedType = _.find(data.appointment_types, (n) => n.id === props.typeId);
-          const updatedSections = updatedType.appointment_type_sections.map((section: any) => {
-            return {
-              id: section.section_id,
-              title: section.section.title,
-              order: section.section.order,
-              fields: section.section.fields.map((field: any) => {
-                return {
-                  field_id: field.id,
-                  title: field.title,
-                  species: field.species_names,
-                };
-              }),
-            };
+          const data = await queryClient.ensureQueryData({
+            queryKey: ["appointment_types"],
+            queryFn: async () => props.queryFn(),
           });
+          const updatedType = _.find(
+            data.appointment_types,
+            (n) => n.id === props.typeId
+          );
+          const updatedSections = updatedType.appointment_type_sections.map(
+            (section: any) => {
+              return {
+                id: section.section_id,
+                title: section.section.title,
+                order: section.section.order,
+                fields: section.section.fields.map((field: any) => {
+                  return {
+                    field_id: field.id,
+                    title: field.title,
+                    species: field.species_names,
+                  };
+                }),
+              };
+            }
+          );
 
           setSelectedSections(updatedSections);
 
           setOpen(false);
-          
+
           toast({
             title: "Appointment Type edited successfully!",
             description: `The appointment type ${props.title} has been successfully modified!.`,
@@ -192,11 +209,35 @@ export default function SingleType(props: SingleTypeProps) {
     editType.mutate(data);
   }
 
-  async function handleDragEnd(event: any) {
+  async function handleAutoSave(newSections: any) {
+    setStatus("loading");
     if (timeoutIdRef.current) {
       clearTimeout(timeoutIdRef.current);
     }
-    
+
+    timeoutIdRef.current = setTimeout(async () => {
+      await editAppointmentType(cookies.kreative_id_key, props.typeId, {
+        sections: newSections.map((section: any, index: number) => {
+          return {
+            id: section.id,
+            order: index,
+          };
+        }),
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: ["appointment_types"],
+      });
+
+      setStatus("success");
+
+      setTimeout(() => {
+        setStatus("idle");
+      }, 1200);
+    }, 2000);
+  }
+
+  async function handleDragEnd(event: any) {
     const { active, over } = event;
 
     if (active.id !== over.id) {
@@ -211,112 +252,90 @@ export default function SingleType(props: SingleTypeProps) {
       newSections.splice(oldIndex, 1);
       newSections.splice(newIndex, 0, selectedSections[oldIndex]);
 
-      setStatus("loading");
-
-      await setSelectedSections(newSections);
-
-      timeoutIdRef.current = setTimeout(async () => {
-        const sections = newSections.map((section, index) => {
-          return {
-            id: section.id,
-            order: index,
-          };
-        });
-
-        await editAppointmentType(
-          cookies.kreative_id_key,
-          props.typeId,
-          { sections }
-        );
-
-        await queryClient.invalidateQueries({
-          queryKey: ["appointment_types"],
-        });
-
-        setStatus("success");
-
-        setTimeout(() => {
-          setStatus("idle");
-        }, 1200);
-      }, 500);
-
-      console.log(newSections);
+      setSelectedSections(newSections);
+      await handleAutoSave(newSections);
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 px-10">
-        <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCorners}>
-        <div className="flex items-center justify-between space-x-1">
-          <StatusIndicator status={status} includeArrow={false} />
-          <div className="flex items-center justify-end space-x-1">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Note
-                  weight="bold"
-                  className="w-4 h-4 text-neutrals-8 mr-1 hover:cursor-pointer"
-                />
-              </TooltipTrigger>
-              <TooltipContent className="w-[200px] p-4">
-                <p className="text-sm font-bold pb-1">Description</p>
-                <p className="text-[13px] text-neutrals-10">
-                  {props.additional_description}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DialogTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    disabled={!props.isAdmin}
-                    className="text-neutrals-8"
-                    animated
-                  >
-                    <PencilSimpleLine weight="bold" className="w-4 h-4" />
-                  </Button>
-                </DialogTrigger>
-              </TooltipTrigger>
-              <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                <p className="text-[12px] text-neutrals-10 font-medium">
-                  Edit Appointment Type
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  size={"icon"}
-                  disabled={!props.isAdmin}
-                  className="text-neutrals-8"
-                  onClick={handleDelete}
-                  animated
-                >
-                  <TrashSimple weight="bold" className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                <p className="text-[12px] text-red-600 font-medium">
-                  Delete Appointment Type (irreversible)
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+        <DndContext
+          onDragEnd={handleDragEnd}
+          collisionDetection={closestCorners}
+        >
+          <div className="flex items-center justify-between space-x-1">
+            <StatusIndicator status={status} includeArrow={false} />
+            <div className="flex items-center justify-end space-x-1">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Note
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8 mr-1 hover:cursor-pointer"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[200px] p-4">
+                    <p className="text-sm font-bold pb-1">Description</p>
+                    <p className="text-[13px] text-neutrals-10">
+                      {props.additional_description}
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        disabled={!props.isAdmin}
+                        className="text-neutrals-8"
+                        animated
+                      >
+                        <PencilSimpleLine weight="bold" className="w-4 h-4" />
+                      </Button>
+                    </DialogTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[12px] text-neutrals-10 font-medium">
+                      Edit Appointment Type
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      disabled={!props.isAdmin}
+                      className="text-neutrals-8"
+                      onClick={handleDelete}
+                      animated
+                    >
+                      <TrashSimple weight="bold" className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[12px] text-red-600 font-medium">
+                      Delete Appointment Type (irreversible)
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
-        </div>
-        <h2 className="text-2xl text-center font-bold tracking-tight">
-          {props.title}
-        </h2>
-        <div className="space-y-2 mt-8">
-          <SortableContext items={sortedSelectedSections} strategy={verticalListSortingStrategy}>
-            {sortedSelectedSections.map((section: ISection) => (
-              <Section key={section.id} section={section} />
-            ))}
-          </SortableContext>
+          <h2 className="text-2xl text-center font-bold tracking-tight">
+            {props.title}
+          </h2>
+          <div className="space-y-2 mt-8">
+            <SortableContext
+              items={sortedSelectedSections}
+              strategy={verticalListSortingStrategy}
+            >
+              {sortedSelectedSections.map((section: ISection) => (
+                <Section key={section.id} section={section} />
+              ))}
+            </SortableContext>
           </div>
         </DndContext>
       </div>
