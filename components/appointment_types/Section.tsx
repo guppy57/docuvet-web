@@ -5,9 +5,10 @@ import { CSS } from "@dnd-kit/utilities";
 
 export default function Section({ section }: { section: ISection }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
+  
   const style = {
     transition,
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
   }
 
   return (
