@@ -2,8 +2,10 @@ import { Check } from "@phosphor-icons/react/dist/ssr";
 
 export default function StatusIndicator({
   status,
+  includeArrow = true,
 }: {
   status: "idle" | "loading" | "success" | "error";
+  includeArrow?: boolean;
 }) {
   return (
     <div role="status">
@@ -30,7 +32,7 @@ export default function StatusIndicator({
       {status === "success" && (
         <div className="flex items-center text-brand-seafoam animate-fade-out animation-delay-700 text-[14px]">
           <p className="italic font-medium mr-2">Saved</p>
-          <Check weight="bold" className="w-5 h-5" />
+          <Check weight="bold" className={`w-5 h-5 ${includeArrow ? "block" : "hidden"}`} />
         </div>
       )}
     </div>
