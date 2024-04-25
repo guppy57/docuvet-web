@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Plus, Notepad } from "@phosphor-icons/react/dist/ssr";
 import { getAppointmentTypes } from "@/lib/appointment_types";
 import { useQuery } from "@tanstack/react-query";
@@ -101,6 +100,7 @@ export default function AppointmentTypesManager(
                         return {
                           id: section.section_id,
                           title: section.section.title,
+                          order: section.section.order,
                           fields: section.section.fields.map((field: any) => {
                             return {
                               field_id: field.id,

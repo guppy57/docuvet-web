@@ -45,6 +45,7 @@ import { DndContext, closestCorners } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import ISection from "@/types/ISection";
 import Section from "@/components/appointment_types/Section";
+import { cornersOfRectangle } from "@dnd-kit/core/dist/utilities/algorithms/helpers";
 
 interface SingleTypeProps {
   numberOfTypes: number;
@@ -73,7 +74,7 @@ export default function SingleType(props: SingleTypeProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [selectedSections, setSelectedSections] = useState<ISection[]>(props.sections || []);
+  const [selectedSections, setSelectedSections] = useState<ISection[]>(_.sortBy(props.sections, 'order').reverse() || []);
 
   const deleteType = useMutation({
     mutationFn: async () => {
@@ -93,10 +94,31 @@ export default function SingleType(props: SingleTypeProps) {
 
   const editType = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
+      
+      const sections = new Array();
+
+      data.sections.forEach((section: string, index: number) => {
+        const existingSection = _.find(selectedSections, (n) => n.id === parseInt(section));
+
+        if (existingSection) {
+          const order = existingSection.order ? existingSection.order : index;
+
+          sections.push({
+            id: existingSection.id,
+            order,
+          });
+        } else {
+          sections.push({
+            id: parseInt(section),
+            order: 0,
+          });
+        }
+      });
+      
       const type = {
         title: data.title!,
         additional_description: data.additional_description!,
-        section_ids: data.sections.map((section: string) => parseInt(section)),
+        sections,
       };
 
       return await editAppointmentType(
@@ -111,10 +133,11 @@ export default function SingleType(props: SingleTypeProps) {
         .then(async () => {
           const data = await queryClient.ensureQueryData({ queryKey: ["appointment_types"], queryFn: async () => props.queryFn() });
           const updatedType = _.find(data.appointment_types, (n) => n.id === props.typeId);
-          setSelectedSections(updatedType.appointment_type_sections.map((section: any) => {
+          const updatedSections = updatedType.appointment_type_sections.map((section: any) => {
             return {
               id: section.section_id,
               title: section.section.title,
+              order: section.section.order,
               fields: section.section.fields.map((field: any) => {
                 return {
                   field_id: field.id,
@@ -123,7 +146,9 @@ export default function SingleType(props: SingleTypeProps) {
                 };
               }),
             };
-          }));
+          });
+
+          setSelectedSections(_.sortBy(updatedSections, 'order').reverse());
 
           setOpen(false);
           
@@ -161,10 +186,29 @@ export default function SingleType(props: SingleTypeProps) {
     editType.mutate(data);
   }
 
+  function handleDragEnd(event: any) {
+    const { active, over } = event;
+
+    if (active.id !== over.id) {
+      const oldIndex = selectedSections.findIndex(
+        (section) => section.id === active.id
+      );
+      const newIndex = selectedSections.findIndex(
+        (section) => section.id === over.id
+      );
+
+      const newSections = [...selectedSections];
+      newSections.splice(oldIndex, 1);
+      newSections.splice(newIndex, 0, selectedSections[oldIndex]);
+
+      setSelectedSections(newSections);
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 px-10">
-        <DndContext collisionDetection={closestCorners}>
+        <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCorners}>
         <div className="flex items-center justify-end space-x-1">
           <TooltipProvider>
             <Tooltip>
@@ -288,7 +332,6 @@ export default function SingleType(props: SingleTypeProps) {
                                   section.id.toString()
                                 )}
                                 onCheckedChange={(checked) => {
-                                  console.log(checked);
                                   return checked
                                     ? field.onChange([
                                         ...field.value,

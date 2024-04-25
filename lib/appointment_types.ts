@@ -1,7 +1,11 @@
+interface SectionData {
+  id: number;
+  order: number;
+}
 interface ApptTypeData {
   title: string;
   additional_description: string;
-  section_ids: number[];
+  sections: SectionData[];
 }
 
 export async function getAppointmentTypes(key: string) {
