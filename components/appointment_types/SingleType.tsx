@@ -41,18 +41,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog2";
-
-interface Field {
-  field_id: number;
-  title: string;
-  species: string[];
-}
-
-interface Section {
-  section_id: number;
-  title: string;
-  fields: Field[];
-}
+import { DndContext, closestCorners } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import ISection from "@/types/ISection";
+import Section from "@/components/appointment_types/Section";
 
 interface SingleTypeProps {
   numberOfTypes: number;
@@ -63,7 +55,8 @@ interface SingleTypeProps {
   additional_description: string;
   clinic_id: number;
   created_at: string;
-  sections: Section[];
+  sections: ISection[];
+  queryFn: any;
 }
 
 const FormSchema = z.object({
@@ -80,6 +73,7 @@ export default function SingleType(props: SingleTypeProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [selectedSections, setSelectedSections] = useState<ISection[]>(props.sections || []);
 
   const deleteType = useMutation({
     mutationFn: async () => {
@@ -111,11 +105,28 @@ export default function SingleType(props: SingleTypeProps) {
         type
       );
     },
-    onSuccess: () => {
+    onSuccess: () => { 
       queryClient
         .invalidateQueries({ queryKey: ["appointment_types"] })
-        .then(() => {
+        .then(async () => {
+          const data = await queryClient.ensureQueryData({ queryKey: ["appointment_types"], queryFn: async () => props.queryFn() });
+          const updatedType = _.find(data.appointment_types, (n) => n.id === props.typeId);
+          setSelectedSections(updatedType.appointment_type_sections.map((section: any) => {
+            return {
+              id: section.section_id,
+              title: section.section.title,
+              fields: section.section.fields.map((field: any) => {
+                return {
+                  field_id: field.id,
+                  title: field.title,
+                  species: field.species_names,
+                };
+              }),
+            };
+          }));
+
           setOpen(false);
+          
           toast({
             title: "Appointment Type edited successfully!",
             description: `The appointment type ${props.title} has been successfully modified!.`,
@@ -140,8 +151,8 @@ export default function SingleType(props: SingleTypeProps) {
     defaultValues: {
       title: props.title,
       additional_description: props.additional_description,
-      sections: props.sections.map((section: Section) =>
-        section.section_id.toString()
+      sections: props.sections.map((section: ISection) =>
+        section.id.toString()
       ),
     },
   });
@@ -153,6 +164,7 @@ export default function SingleType(props: SingleTypeProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 px-10">
+        <DndContext collisionDetection={closestCorners}>
         <div className="flex items-center justify-end space-x-1">
           <TooltipProvider>
             <Tooltip>
@@ -213,43 +225,12 @@ export default function SingleType(props: SingleTypeProps) {
         <h2 className="text-2xl text-center font-bold tracking-tight">
           {props.title}
         </h2>
-        {props.sections.map((section: Section) => (
-          <div key={section.section_id} className="py-4">
-            <p className="text-lg font-bold text-brand-forrest">
-              {section.title}
-            </p>
-            <p className="flex flex-wrap">
-              <span className="text-md font-bold mr-1.5">Includes: </span>
-              {section.fields.map((field: Field, index: number) => {
-                if (field.species.length === 10) {
-                  return (
-                    <span key={field.field_id} className="text-md mr-1.5">
-                      {field.title}
-                      {index === section.fields.length - 1 ? "." : ","}
-                    </span>
-                  );
-                } else {
-                  return (
-                    <span key={field.field_id} className="text-md mr-1.5">
-                      {field.title}{" "}
-                      <span className="font-medium italic text-brand-seafoam">
-                        (
-                        {field.species.map((species: string, index: number) => (
-                          <span key={species}>
-                            <span>{species}</span>
-                            {index === field.species.length - 1 ? " " : ","}
-                          </span>
-                        ))}{" "}
-                        only)
-                      </span>
-                      {index === section.fields.length - 1 ? "." : ","}
-                    </span>
-                  );
-                }
-              })}
-            </p>
-          </div>
-        ))}
+          <SortableContext items={selectedSections} strategy={verticalListSortingStrategy}>
+            {selectedSections.map((section: ISection) => (
+              <Section key={section.id} section={section} />
+            ))}
+          </SortableContext>
+        </DndContext>
       </div>
       <DialogContent>
         <DialogHeader>
