@@ -311,11 +311,13 @@ export default function SingleType(props: SingleTypeProps) {
         <h2 className="text-2xl text-center font-bold tracking-tight">
           {props.title}
         </h2>
+        <div className="space-y-2 mt-8">
           <SortableContext items={sortedSelectedSections} strategy={verticalListSortingStrategy}>
             {sortedSelectedSections.map((section: ISection) => (
               <Section key={section.id} section={section} />
             ))}
           </SortableContext>
+          </div>
         </DndContext>
       </div>
       <DialogContent>
