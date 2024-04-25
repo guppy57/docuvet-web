@@ -95,10 +95,11 @@ export default function AppointmentTypesManager(
                     additional_description={type.additional_description}
                     clinic_id={type.clinic_id}
                     created_at={type.created_at}
+                    queryFn={getAppointmentTypes(cookies.kreative_id_key)}
                     sections={type.appointment_type_sections.map(
                       (section: any) => {
                         return {
-                          section_id: section.section_id,
+                          id: section.section_id,
                           title: section.section.title,
                           fields: section.section.fields.map((field: any) => {
                             return {
