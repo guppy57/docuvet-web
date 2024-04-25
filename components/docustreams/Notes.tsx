@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -232,16 +232,14 @@ export default function Notes(props: NotesProps) {
   }
 
   function getGroupedRecords() {
-    const groupedRecords = _.groupBy(data.notes, "field.section_id");
+    const groupedRecords = _.groupBy(data?.notes, "field.section_id");
     return groupedRecords;
   }
 
-  function getSortedSections(): any[] {
-    const sortedSections = _.sortBy(data.sections, (item) =>
-      item.title.toLowerCase()
-    );
-    return sortedSections;
-  }
+  const getSortedSections = useMemo(() => {
+    console.log(data?.sections)
+    return _.sortBy(data?.sections, 'order').reverse();
+  }, [data]);
 
   function handleCopy() {
     const text = document.getElementById("medical_notes")?.innerText;
@@ -282,9 +280,9 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
-            {getSortedSections().map((section: any) => {
+            {getSortedSections.map((section: any) => {
               return (
-                <View key={section.id} style={{ paddingBottom: 12 }}>
+                <View key={section.section.id} style={{ paddingBottom: 12 }}>
                   <Text
                     style={{
                       color: "#076448",
@@ -293,10 +291,10 @@ export default function Notes(props: NotesProps) {
                       letterSpacing: -0.03,
                     }}
                   >
-                    {section.title}
+                    {section.section.title}
                   </Text>
                   <View style={{ marginBottom: 8 }}>
-                    {getGroupedRecords()[section.id].map((field: any) => {
+                    {getGroupedRecords()[section.section.id].map((field: any) => {
                       return (
                         <View
                           key={field.title}
@@ -306,7 +304,7 @@ export default function Notes(props: NotesProps) {
                             width: "100%",
                           }}
                         >
-                          {getGroupedRecords()[section.id].length > 1 && (
+                          {getGroupedRecords()[section.section.id].length > 1 && (
                             <Text
                               style={{
                                 color: "#086268",
@@ -442,12 +440,12 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </h2>
           <div className="space-y-6" id="medical_notes">
-            {getSortedSections().map((section: any) => {
+            {getSortedSections.map((section: any) => {
               return (
                 <Section
-                  key={section.id}
-                  title={section.title}
-                  fields={getGroupedRecords()[section.id]}
+                  key={section.section.id}
+                  title={section.section.title}
+                  fields={getGroupedRecords()[section.section.id]}
                   tracker={track}
                 />
               );
@@ -483,7 +481,7 @@ export default function Notes(props: NotesProps) {
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes
-              sortedSections={getSortedSections()}
+              sortedSections={getSortedSections}
               groupedFields={getGroupedRecords()}
               docustreamId={props.docustream_id}
             />
