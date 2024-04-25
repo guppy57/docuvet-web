@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { useState } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
@@ -45,7 +45,7 @@ import { DndContext, closestCorners } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import ISection from "@/types/ISection";
 import Section from "@/components/appointment_types/Section";
-import { cornersOfRectangle } from "@dnd-kit/core/dist/utilities/algorithms/helpers";
+import StatusIndicator from "../docustreams/StatusIndicator";
 
 interface SingleTypeProps {
   numberOfTypes: number;
@@ -74,8 +74,14 @@ export default function SingleType(props: SingleTypeProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [selectedSections, setSelectedSections] = useState<ISection[]>(_.sortBy(props.sections, 'order').reverse() || []);
+  const [selectedSections, setSelectedSections] = useState<ISection[]>(props.sections || []);
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
+  const sortedSelectedSections = useMemo(() => {
+    return _.sortBy(selectedSections, 'order').reverse();
+  }, [selectedSections]);
+  
   const deleteType = useMutation({
     mutationFn: async () => {
       return await deleteAppointmentType(cookies.kreative_id_key, props.typeId);
@@ -148,7 +154,7 @@ export default function SingleType(props: SingleTypeProps) {
             };
           });
 
-          setSelectedSections(_.sortBy(updatedSections, 'order').reverse());
+          setSelectedSections(updatedSections);
 
           setOpen(false);
           
@@ -186,7 +192,8 @@ export default function SingleType(props: SingleTypeProps) {
     editType.mutate(data);
   }
 
-  function handleDragEnd(event: any) {
+  async function handleDragEnd(event: any) {
+    setStatus("loading");
     const { active, over } = event;
 
     if (active.id !== over.id) {
@@ -201,7 +208,38 @@ export default function SingleType(props: SingleTypeProps) {
       newSections.splice(oldIndex, 1);
       newSections.splice(newIndex, 0, selectedSections[oldIndex]);
 
-      setSelectedSections(newSections);
+      await setSelectedSections(newSections);
+
+      if (timeoutIdRef.current) {
+        clearTimeout(timeoutIdRef.current);
+      }
+
+      timeoutIdRef.current = setTimeout(async () => {
+        const sections = newSections.map((section, index) => {
+          return {
+            id: section.id,
+            order: index,
+          };
+        });
+
+        await editAppointmentType(
+          cookies.kreative_id_key,
+          props.typeId,
+          { sections }
+        );
+
+        await queryClient.invalidateQueries({
+          queryKey: ["appointment_types"],
+        });
+
+        setStatus("success");
+
+        setTimeout(() => {
+          setStatus("idle");
+        }, 1200);
+      }, 1000);
+
+      console.log(newSections);
     }
   }
 
@@ -209,7 +247,9 @@ export default function SingleType(props: SingleTypeProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 px-10">
         <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCorners}>
-        <div className="flex items-center justify-end space-x-1">
+        <div className="flex items-center justify-between space-x-1">
+          <StatusIndicator status={status} includeArrow={false} />
+          <div className="flex items-center justify-end space-x-1">
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -265,12 +305,13 @@ export default function SingleType(props: SingleTypeProps) {
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+          </div>
         </div>
         <h2 className="text-2xl text-center font-bold tracking-tight">
           {props.title}
         </h2>
-          <SortableContext items={selectedSections} strategy={verticalListSortingStrategy}>
-            {selectedSections.map((section: ISection) => (
+          <SortableContext items={sortedSelectedSections} strategy={verticalListSortingStrategy}>
+            {sortedSelectedSections.map((section: ISection) => (
               <Section key={section.id} section={section} />
             ))}
           </SortableContext>

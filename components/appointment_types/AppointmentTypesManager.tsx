@@ -91,7 +91,7 @@ export default function AppointmentTypesManager(
                     isAdmin={props.isAdmin}
                     typeId={type.id}
                     title={type.title}
-                    additional_description={type.additional_description}
+                  additional_description={type.additional_description}
                     clinic_id={type.clinic_id}
                     created_at={type.created_at}
                     queryFn={getAppointmentTypes(cookies.kreative_id_key)}
