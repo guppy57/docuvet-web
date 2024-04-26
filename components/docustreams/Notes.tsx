@@ -181,7 +181,7 @@ function Section({
       </TooltipProvider>
       <div className="border-b-2 border-b-neutrals-5" />
       <div className="space-y-2" id={sectionId}>
-        {fields.map((field: any) => {
+        {fields !== undefined && fields.map((field: any) => {
           return (
             <Field
               key={field.title}
@@ -227,8 +227,6 @@ export default function Notes(props: NotesProps) {
       patientSpecies: props.patientSpecies,
       ...data,
     });
-
-    console.log("Tracking", tag, data);
   }
 
   function getGroupedRecords() {
@@ -237,7 +235,6 @@ export default function Notes(props: NotesProps) {
   }
 
   const getSortedSections = useMemo(() => {
-    console.log(data?.sections)
     return _.sortBy(data?.sections, 'order').reverse();
   }, [data]);
 
@@ -282,7 +279,7 @@ export default function Notes(props: NotesProps) {
           <View style={{ flexDirection: "column", width: "100%" }}>
             {getSortedSections.map((section: any) => {
               return (
-                <View key={section.section.id} style={{ paddingBottom: 12 }}>
+                <View key={section.id} style={{ paddingBottom: 12 }}>
                   <Text
                     style={{
                       color: "#076448",
@@ -291,20 +288,20 @@ export default function Notes(props: NotesProps) {
                       letterSpacing: -0.03,
                     }}
                   >
-                    {section.section.title}
+                    {section.title}
                   </Text>
                   <View style={{ marginBottom: 8 }}>
-                    {getGroupedRecords()[section.section.id].map((field: any) => {
+                    {getGroupedRecords()[section.id] !== undefined && getGroupedRecords()[section.id].map((field: any, index: number) => {
                       return (
                         <View
-                          key={field.title}
+                          key={index}
                           style={{
                             paddingBottom: 4,
                             flexDirection: "column",
                             width: "100%",
                           }}
                         >
-                          {getGroupedRecords()[section.section.id].length > 1 && (
+                          {getGroupedRecords()[section.id].length > 1 && (
                             <Text
                               style={{
                                 color: "#086268",
@@ -443,9 +440,9 @@ export default function Notes(props: NotesProps) {
             {getSortedSections.map((section: any) => {
               return (
                 <Section
-                  key={section.section.id}
-                  title={section.section.title}
-                  fields={getGroupedRecords()[section.section.id]}
+                  key={section.id}
+                  title={section.title}
+                  fields={getGroupedRecords()[section.id]}
                   tracker={track}
                 />
               );
