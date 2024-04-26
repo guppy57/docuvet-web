@@ -303,14 +303,35 @@ export default function DocuStreamsTable() {
                 </div>
               )}
             </SheetHeader>
-            {(docustream?.status === "Completed" ||
-              docustream?.status === "Ready") &&
+            {docustream?.patient && ["Generating", "Ready", "Completed"].includes(docustream?.status || "") && (
+              <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
+                  <PatientAvatar
+                    speciesName={
+                      docustream?.patient.species.name
+                    }
+                    iconInt={2}
+                    className="w-12 h-12"
+                  />
+                  <div>
+                    <p className="text-neutrals-8">Attached patient</p>
+                    <p className="text-lg tracking-tight font-bold text-neutrals-13">
+                      {docustream?.patient.name}{" "}
+                      <span className="text-neutrals-7 font-medium">as</span>{" "}
+                      {docustream?.patient.species.name
+                        ?.substring(0, 1)
+                        ?.toUpperCase() +
+                        docustream?.patient.species.name.substring(1)}
+                    </p>
+                  </div>
+                </div>
+            )}
+            {!docustream?.patient && ["Ready", "Completed"].includes(docustream?.status || "") &&
               docustream?.inferred_patient_name &&
               docustream?.inferred_patient_species && (
                 <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
                   <PatientAvatar
                     speciesName={
-                      docustream?.inferred_patient_species || "canine"
+                      docustream?.inferred_patient_species
                     }
                     iconInt={2}
                     className="w-12 h-12"
