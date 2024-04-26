@@ -131,8 +131,8 @@ export default function EditNotes(props: EditNotesProps) {
         return (
           <Section
             key={i}
-            title={section.section.title}
-            fields={props.groupedFields[section.section.id]}
+            title={section.title}
+            fields={props.groupedFields[section.id]}
             docustreamId={props.docustreamId}
           />
         );
