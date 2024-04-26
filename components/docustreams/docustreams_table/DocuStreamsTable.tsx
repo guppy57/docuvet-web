@@ -309,7 +309,7 @@ export default function DocuStreamsTable() {
                     speciesName={
                       docustream?.patient.species.name
                     }
-                    iconInt={2}
+                    iconInt={docustream?.patient.icon_int}
                     className="w-12 h-12"
                   />
                   <div>
