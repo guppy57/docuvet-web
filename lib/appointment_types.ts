@@ -1,7 +1,11 @@
+interface SectionData {
+  id: number;
+  order: number;
+}
 interface ApptTypeData {
-  title: string;
-  additional_description: string;
-  section_ids: number[];
+  title?: string;
+  additional_description?: string;
+  sections: SectionData[];
 }
 
 export async function getAppointmentTypes(key: string) {
@@ -18,6 +22,9 @@ export async function getAppointmentTypes(key: string) {
   });
 
   const data = await response.json();
+
+  console.log(data)
+  
   return data;
 }
 

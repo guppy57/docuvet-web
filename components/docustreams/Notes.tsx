@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -181,7 +181,7 @@ function Section({
       </TooltipProvider>
       <div className="border-b-2 border-b-neutrals-5" />
       <div className="space-y-2" id={sectionId}>
-        {fields.map((field: any) => {
+        {fields !== undefined && fields.map((field: any) => {
           return (
             <Field
               key={field.title}
@@ -227,21 +227,16 @@ export default function Notes(props: NotesProps) {
       patientSpecies: props.patientSpecies,
       ...data,
     });
-
-    console.log("Tracking", tag, data);
   }
 
   function getGroupedRecords() {
-    const groupedRecords = _.groupBy(data.notes, "field.section_id");
+    const groupedRecords = _.groupBy(data?.notes, "field.section_id");
     return groupedRecords;
   }
 
-  function getSortedSections(): any[] {
-    const sortedSections = _.sortBy(data.sections, (item) =>
-      item.title.toLowerCase()
-    );
-    return sortedSections;
-  }
+  const getSortedSections = useMemo(() => {
+    return _.sortBy(data?.sections, 'order').reverse();
+  }, [data]);
 
   function handleCopy() {
     const text = document.getElementById("medical_notes")?.innerText;
@@ -282,7 +277,7 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
-            {getSortedSections().map((section: any) => {
+            {getSortedSections.map((section: any) => {
               return (
                 <View key={section.id} style={{ paddingBottom: 12 }}>
                   <Text
@@ -296,10 +291,10 @@ export default function Notes(props: NotesProps) {
                     {section.title}
                   </Text>
                   <View style={{ marginBottom: 8 }}>
-                    {getGroupedRecords()[section.id].map((field: any) => {
+                    {getGroupedRecords()[section.id] !== undefined && getGroupedRecords()[section.id].map((field: any, index: number) => {
                       return (
                         <View
-                          key={field.title}
+                          key={index}
                           style={{
                             paddingBottom: 4,
                             flexDirection: "column",
@@ -442,7 +437,7 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </h2>
           <div className="space-y-6" id="medical_notes">
-            {getSortedSections().map((section: any) => {
+            {getSortedSections.map((section: any) => {
               return (
                 <Section
                   key={section.id}
@@ -483,7 +478,7 @@ export default function Notes(props: NotesProps) {
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes
-              sortedSections={getSortedSections()}
+              sortedSections={getSortedSections}
               groupedFields={getGroupedRecords()}
               docustreamId={props.docustream_id}
             />

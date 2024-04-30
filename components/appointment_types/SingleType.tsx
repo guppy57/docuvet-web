@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { useState } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
@@ -19,7 +19,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import {
   Form,
   FormControl,
@@ -41,18 +41,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog2";
-
-interface Field {
-  field_id: number;
-  title: string;
-  species: string[];
-}
-
-interface Section {
-  section_id: number;
-  title: string;
-  fields: Field[];
-}
+import { DndContext, closestCorners } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import ISection from "@/types/ISection";
+import Section from "@/components/appointment_types/Section";
+import StatusIndicator from "../docustreams/StatusIndicator";
 
 interface SingleTypeProps {
   numberOfTypes: number;
@@ -63,7 +59,8 @@ interface SingleTypeProps {
   additional_description: string;
   clinic_id: number;
   created_at: string;
-  sections: Section[];
+  sections: ISection[];
+  queryFn: any;
 }
 
 const FormSchema = z.object({
@@ -80,6 +77,17 @@ export default function SingleType(props: SingleTypeProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [selectedSections, setSelectedSections] = useState<ISection[]>(
+    props.sections || []
+  );
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+
+  const sortedSelectedSections = useMemo(() => {
+    return _.sortBy(selectedSections, "order").reverse();
+  }, [selectedSections]);
 
   const deleteType = useMutation({
     mutationFn: async () => {
@@ -99,10 +107,33 @@ export default function SingleType(props: SingleTypeProps) {
 
   const editType = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
+      const sections = new Array();
+
+      data.sections.forEach((section: string, index: number) => {
+        const existingSection = _.find(
+          selectedSections,
+          (n) => n.id === parseInt(section)
+        );
+
+        if (existingSection) {
+          const order = existingSection.order ? existingSection.order : index;
+
+          sections.push({
+            id: existingSection.id,
+            order,
+          });
+        } else {
+          sections.push({
+            id: parseInt(section),
+            order: 0,
+          });
+        }
+      });
+
       const type = {
         title: data.title!,
         additional_description: data.additional_description!,
-        section_ids: data.sections.map((section: string) => parseInt(section)),
+        sections,
       };
 
       return await editAppointmentType(
@@ -114,8 +145,36 @@ export default function SingleType(props: SingleTypeProps) {
     onSuccess: () => {
       queryClient
         .invalidateQueries({ queryKey: ["appointment_types"] })
-        .then(() => {
+        .then(async () => {
+          const data = await queryClient.ensureQueryData({
+            queryKey: ["appointment_types"],
+            queryFn: async () => props.queryFn(),
+          });
+          const updatedType = _.find(
+            data.appointment_types,
+            (n) => n.id === props.typeId
+          );
+          const updatedSections = updatedType.appointment_type_sections.map(
+            (section: any) => {
+              return {
+                id: section.section_id,
+                title: section.section.title,
+                order: section.section.order,
+                fields: section.section.fields.map((field: any) => {
+                  return {
+                    field_id: field.id,
+                    title: field.title,
+                    species: field.species_names,
+                  };
+                }),
+              };
+            }
+          );
+
+          setSelectedSections(updatedSections);
+
           setOpen(false);
+
           toast({
             title: "Appointment Type edited successfully!",
             description: `The appointment type ${props.title} has been successfully modified!.`,
@@ -140,8 +199,8 @@ export default function SingleType(props: SingleTypeProps) {
     defaultValues: {
       title: props.title,
       additional_description: props.additional_description,
-      sections: props.sections.map((section: Section) =>
-        section.section_id.toString()
+      sections: props.sections.map((section: ISection) =>
+        section.id.toString()
       ),
     },
   });
@@ -150,106 +209,135 @@ export default function SingleType(props: SingleTypeProps) {
     editType.mutate(data);
   }
 
+  async function handleAutoSave(newSections: any) {
+    setStatus("loading");
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current);
+    }
+
+    timeoutIdRef.current = setTimeout(async () => {
+      await editAppointmentType(cookies.kreative_id_key, props.typeId, {
+        sections: newSections.map((section: any, index: number) => {
+          return {
+            id: section.id,
+            order: index,
+          };
+        }),
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: ["appointment_types"],
+      });
+
+      setStatus("success");
+
+      setTimeout(() => {
+        setStatus("idle");
+      }, 1200);
+    }, 2000);
+  }
+
+  async function handleDragEnd(event: any) {
+    const { active, over } = event;
+
+    if (active.id !== over.id) {
+      const oldIndex = selectedSections.findIndex(
+        (section) => section.id === active.id
+      );
+      const newIndex = selectedSections.findIndex(
+        (section) => section.id === over.id
+      );
+
+      const newSections = [...selectedSections];
+      newSections.splice(oldIndex, 1);
+      newSections.splice(newIndex, 0, selectedSections[oldIndex]);
+
+      setSelectedSections(newSections);
+      await handleAutoSave(newSections);
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 px-10">
-        <div className="flex items-center justify-end space-x-1">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Note
-                  weight="bold"
-                  className="w-4 h-4 text-neutrals-8 mr-1 hover:cursor-pointer"
-                />
-              </TooltipTrigger>
-              <TooltipContent className="w-[200px] p-4">
-                <p className="text-sm font-bold pb-1">Description</p>
-                <p className="text-[13px] text-neutrals-10">
-                  {props.additional_description}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DialogTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    disabled={!props.isAdmin}
-                    className="text-neutrals-8"
-                    animated
-                  >
-                    <PencilSimpleLine weight="bold" className="w-4 h-4" />
-                  </Button>
-                </DialogTrigger>
-              </TooltipTrigger>
-              <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                <p className="text-[12px] text-neutrals-10 font-medium">
-                  Edit Appointment Type
-                </p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  size={"icon"}
-                  disabled={!props.isAdmin}
-                  className="text-neutrals-8"
-                  onClick={handleDelete}
-                  animated
-                >
-                  <TrashSimple weight="bold" className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                <p className="text-[12px] text-red-600 font-medium">
-                  Delete Appointment Type (irreversible)
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <h2 className="text-2xl text-center font-bold tracking-tight">
-          {props.title}
-        </h2>
-        {props.sections.map((section: Section) => (
-          <div key={section.section_id} className="py-4">
-            <p className="text-lg font-bold text-brand-forrest">
-              {section.title}
-            </p>
-            <p className="flex flex-wrap">
-              <span className="text-md font-bold mr-1.5">Includes: </span>
-              {section.fields.map((field: Field, index: number) => {
-                if (field.species.length === 10) {
-                  return (
-                    <span key={field.field_id} className="text-md mr-1.5">
-                      {field.title}
-                      {index === section.fields.length - 1 ? "." : ","}
-                    </span>
-                  );
-                } else {
-                  return (
-                    <span key={field.field_id} className="text-md mr-1.5">
-                      {field.title}{" "}
-                      <span className="font-medium italic text-brand-seafoam">
-                        (
-                        {field.species.map((species: string, index: number) => (
-                          <span key={species}>
-                            <span>{species}</span>
-                            {index === field.species.length - 1 ? " " : ","}
-                          </span>
-                        ))}{" "}
-                        only)
-                      </span>
-                      {index === section.fields.length - 1 ? "." : ","}
-                    </span>
-                  );
-                }
-              })}
-            </p>
+        <DndContext
+          onDragEnd={handleDragEnd}
+          collisionDetection={closestCorners}
+        >
+          <div className="flex items-center justify-between space-x-1">
+            <StatusIndicator status={status} includeArrow={false} />
+            <div className="flex items-center justify-end space-x-1">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Note
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8 mr-1 hover:cursor-pointer"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[200px] p-4">
+                    <p className="text-sm font-bold pb-1">Description</p>
+                    <p className="text-[13px] text-neutrals-10">
+                      {props.additional_description}
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        disabled={!props.isAdmin}
+                        className="text-neutrals-8"
+                        animated
+                      >
+                        <PencilSimpleLine weight="bold" className="w-4 h-4" />
+                      </Button>
+                    </DialogTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[12px] text-neutrals-10 font-medium">
+                      Edit Appointment Type
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      disabled={!props.isAdmin}
+                      className="text-neutrals-8"
+                      onClick={handleDelete}
+                      animated
+                    >
+                      <TrashSimple weight="bold" className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[12px] text-red-600 font-medium">
+                      Delete Appointment Type (irreversible)
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
-        ))}
+          <h2 className="text-2xl text-center font-bold tracking-tight">
+            {props.title}
+          </h2>
+          <div className="space-y-2 mt-8">
+            <SortableContext
+              items={sortedSelectedSections}
+              strategy={verticalListSortingStrategy}
+            >
+              {sortedSelectedSections.map((section: ISection) => (
+                <Section key={section.id} section={section} />
+              ))}
+            </SortableContext>
+          </div>
+        </DndContext>
       </div>
       <DialogContent>
         <DialogHeader>
@@ -274,7 +362,7 @@ export default function SingleType(props: SingleTypeProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Description</FormLabel>
-                  <Textarea
+                  <AutosizeTextarea
                     placeholder="Appointment Type description"
                     {...field}
                   />
@@ -307,7 +395,6 @@ export default function SingleType(props: SingleTypeProps) {
                                   section.id.toString()
                                 )}
                                 onCheckedChange={(checked) => {
-                                  console.log(checked);
                                   return checked
                                     ? field.onChange([
                                         ...field.value,
