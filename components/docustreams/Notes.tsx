@@ -70,14 +70,6 @@ function Field({
     });
   }
 
-  function getFormattedValue() {
-    return value.includes("NA") || value.includes("N/A") ? (
-      <span className="italic text-neutrals-7 opacity-70">Not mentioned</span>
-    ) : (
-      <span>{value.trim().replace(/\*/g, "-")}</span>
-    );
-  }
-
   return (
     <TooltipProvider>
       <Tooltip>
@@ -105,7 +97,7 @@ function Field({
                   className="text-neutrals-10 font-regular whitespace-pre-line"
                   id={fieldId}
                 >
-                  {getFormattedValue()}
+                  {value.trim().replace(/\*/g, "-")}
                 </p>
               </div>
             )}
@@ -116,7 +108,7 @@ function Field({
                 }`}
               >
                 <span className="font-bold text-brand-deepocean">{title}:</span>{" "}
-                <span id={fieldId}>{getFormattedValue()}</span>
+                <span id={fieldId}>{value.trim().replace(/\*/g, "-")}</span>
               </span>
             )}
           </div>
