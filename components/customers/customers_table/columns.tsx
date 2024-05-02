@@ -43,9 +43,11 @@ export const columns: ColumnDef<ICustomer>[] = [
             <h3 className="text-neutrals-13 font-medium text-[16px] tracking-tight">
               {`${customer.first_name} ${customer.last_name}`}
             </h3>
-            <p className="text-neutrals-8 text-md">
-              {customer.email.toLowerCase()}
-            </p>
+            {customer.email && (
+              <p className="text-neutrals-8 text-md">
+                {customer.email.toLowerCase()}
+              </p>
+            )}
           </div>
         </div>
       );
