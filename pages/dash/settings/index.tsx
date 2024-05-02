@@ -39,7 +39,7 @@ export default function Settings() {
         <div className="w-full border-b-2 border-b-black/10 pt-0">
           <Container>
             <TabsList className="space-x-4 pt-6">
-              <TabsTrigger value="profile">Your profile</TabsTrigger>
+              <TabsTrigger value="profile">Account</TabsTrigger>
               <TabsTrigger value="clinic">Clinic</TabsTrigger>
               <TabsTrigger value="appt_types">Appointment Types</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>

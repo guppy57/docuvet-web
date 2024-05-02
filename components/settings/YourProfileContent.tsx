@@ -23,7 +23,7 @@ import { getUser, updateTitle } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
-import { motion } from "framer-motion";
+import NaBehaviorManager from "@/components/settings/NaBehaviorManager";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -44,7 +44,6 @@ export default function YourProfileContent() {
         ksn: account.ksn,
         key: cookies.kreative_id_key,
       });
-      console.log(data);
       return data;
     },
   });
@@ -234,6 +233,8 @@ export default function YourProfileContent() {
           </svg>
         </div>
       </div>
+      <SectionDivider />
+      <NaBehaviorManager />
     </Container>
   );
 }
