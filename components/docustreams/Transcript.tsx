@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -5,24 +6,34 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { ClipboardText } from "@phosphor-icons/react/dist/ssr";
+import { ClipboardText, TrashSimple } from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
 import { useQuery } from "@tanstack/react-query";
 import { getDocuStreamTranscript } from "@/lib/transcripts";
 import { useToast } from "@/components/ui/use-toast";
 import TranscriptSkeleton from "@/components/appointments/TranscriptSkeleton";
 import PatientAvatar from "../patients/PatientAvatar";
+import { DSAudioFile } from "@/components/svgs/ds-audiofile";
+import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 
 interface TranscriptProps {
   docustream_id: number;
   patientName: string;
   patientSpecies: string;
   patientIcon?: number;
+  provider_id: number;
 }
 
 export default function Transcript(props: TranscriptProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+
+  const audioFileName = useMemo(() => {
+    const patientName = props.patientName.replace(" ", "_").toLowerCase();
+    const species = props.patientSpecies.toLowerCase();
+
+    return `${patientName}_${species}.m4a`;
+  }, []);
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
@@ -82,6 +93,30 @@ export default function Transcript(props: TranscriptProps) {
             className="w-5 h-5 mr-1.5"
           />
           {props.patientName}
+        </div>
+        <div className="rounded-xl bg-white border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <DSAudioFile className="h-16" />
+            <div>
+              <p className="text-lg font-bold">{audioFileName}</p>
+              <DSProvider
+                provider_id={props.provider_id}
+                prefix="recorded by"
+              />
+            </div>
+          </div>
+          <div className="flex items-center space-x-2 justify-end">
+            <Button
+              variant={"outline"}
+              className="hover:border-red-100 hover:bg-red-100 hover:text-red-600"
+            >
+              <TrashSimple
+                weight="bold"
+                className="w-4 h-4 mr-2"
+              />
+              <p className="text-md font-medium">Delete file</p>
+            </Button>
+          </div>
         </div>
         <div className="rounded-xl bg-white border border-neutrals-4 w-full py-8 px-10">
           <div className="flex items-center justify-end space-x-1">

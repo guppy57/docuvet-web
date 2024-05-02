@@ -219,6 +219,7 @@ function Page(): JSX.Element | undefined {
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
+                    provider_id={data.provider_id}
                   />
                 </TabsContent>
                 <TabsContent value="notes">
