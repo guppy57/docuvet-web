@@ -96,7 +96,6 @@ export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promis
   });
 
   const data = await response.json();
-  console.log(data);
   return data;
 }
 
@@ -117,8 +116,6 @@ export async function removeUser({ ksn, key, email }: SingleUserProps): Promise<
   } catch (e: any) {
     throw new Error(e);
   }
-
-  console.log(response);
 
   return response;
 }
