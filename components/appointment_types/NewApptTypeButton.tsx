@@ -54,10 +54,16 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
+      const orderedSections = new Array();
+      
+      data.sections.forEach((section: string, index: number) => {
+        orderedSections.push({ id: parseInt(section), order: index });
+      });
+      
       const type: any = {
         title: data.title,
         additional_description: data.additional_description,
-        section_ids: data.sections.map((id) => parseInt(id)),
+        sections: orderedSections,
       };
 
       return await createAppointmentType(cookies.kreative_id_key, type);
