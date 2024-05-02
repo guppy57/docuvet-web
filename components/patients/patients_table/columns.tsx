@@ -41,9 +41,11 @@ export const columns: ColumnDef<IPatient>[] = [
             <h3 className="text-neutrals-13 font-medium text-[16px] tracking-tight">
               {patient.name}
             </h3>
-            <p className="text-neutrals-8 text-md">
-              {`owned by ${patient.customer.first_name} ${patient.customer.last_name}`}
-            </p>
+            {patient.customer_id && (
+              <p className="text-neutrals-8 text-md">
+                {`owned by ${patient.customer.first_name} ${patient.customer.last_name}`}
+              </p>
+            )}
           </div>
         </div>
       );

@@ -71,7 +71,7 @@ export default function PatientsTable() {
                     <p className="text-2xl font-medium tracking-tight">
                       {name}
                     </p>
-                    {patient?.customer && (
+                    {patient?.customer ? (
                       <span className="flex items-center space-x-1">
                         <CustomerAvatar
                           className="w-5 h-5"
@@ -81,6 +81,10 @@ export default function PatientsTable() {
                           owned by
                         </span>
                         <span className="font-bold text-neutrals-13">{`${patient?.customer.first_name} ${patient?.customer.last_name}`}</span>
+                      </span>
+                    ) : (
+                      <span className="text-sm font-medium text-neutrals-8">
+                        is a free agent :)
                       </span>
                     )}
                   </div>
