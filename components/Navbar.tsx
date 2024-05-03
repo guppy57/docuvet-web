@@ -132,7 +132,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-      <div className="animated sticky z-10 backdrop-blur-lg">
+      <div className="animated sticky z-[100] backdrop-blur-lg">
         {props.gradientType === "fullPageGreen" && (
           <div className="background-gradient-green animated" />
         )}
@@ -336,7 +336,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         Your profile
                       </p>
                     </TooltipContent>
-                    <PopoverContent className="mt-1 max-w-64">
+                    <PopoverContent className="mt-1 max-w-64 z-10">
                       <div>
                         <div className="border-neutrals-4 flex items-start space-x-2 border-b-2 pb-2 align-top">
                           <Image
@@ -363,6 +363,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                           >
                             <span className="cursor-pointer hover:underline">
                               View your profile
+                            </span>
+                          </Link>
+                          <Link
+                            href="/dash/settings"
+                            className="cursor-default text-sm font-medium"
+                          >
+                            <span className="cursor-pointer hover:underline">
+                              View archive
                             </span>
                           </Link>
                           <div
