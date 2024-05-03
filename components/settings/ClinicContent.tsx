@@ -23,6 +23,7 @@ import { getClinic, updateClinic } from "@/lib/clinics";
 import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -369,6 +370,32 @@ export default function ClinicContent(props: ClinicContentProps) {
             </form>
           </Form>
         </div>
+      </div>
+      <SectionDivider />
+      <div>
+        <div className="mb-4">
+          <span className="py-1 px-3 rounded-full border border-brand-forrest text-brand-forrest font-medium">
+            Clinic override
+          </span>
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight pb-2">
+          Auto-delete your clinic&apos;s Docustream audio files
+        </h2>
+        <p className="text-md text-neutrals-10 mb-6">
+          You can enable auto-deletion of your clinic&apos;s Docustream audio
+          files after they have been processed from our servers.{" "}
+          <span className="font-bold text-brand-forrest tracking-tight">
+            This will override auto-delete schedule for any providers in your
+            clinic. Your clinic&apos;s audio files will instead use the settings
+            below.
+          </span>
+        </p>
+        <ClinicAutoDeleteForm
+          ksn={account.ksn}
+          key={cookies.kreative_id_key}
+          currentTtl={null}
+          className="w-1/2"
+        />
       </div>
       <SectionDivider />
       <TeamSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
