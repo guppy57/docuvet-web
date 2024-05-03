@@ -10,30 +10,37 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { updateAudioFileTtl } from "@/lib/clinics";
+import { CheckedState } from "@radix-ui/react-checkbox";
 
 interface AutoDeleteFormProps {
   ksn: number;
   key: string;
   currentTtl: number | null;
+  currentIsOverriding: boolean;
   className?: string;
 }
 
 export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
   const queryClient = useQueryClient();
   const [ttl, setTtl] = useState<number | null>(props.currentTtl);
+  const [isOverriding, setIsOverriding] = useState<CheckedState>(
+    props.currentIsOverriding
+  );
   const { toast } = useToast();
 
   const mutation = useMutation({
     mutationFn: async (ttl: number | null) => {
       const audio_file_ttl = ttl === null ? null : ttl;
-      // return await updateTtl({
+
+      // return await updateAudioFileTtl({
       //   key: props.key,
       //   ttl: audio_file_ttl,
-      //   ksn: props.ksn,
+      //   is_overriding: isOverriding,
       // });
     },
     onSuccess: () => {
-      // queryClient.invalidateQueries({ queryKey: ["user", props.ksn] });
+      queryClient.invalidateQueries({ queryKey: ["clinic", props.ksn] });
       toast({
         title: "Clinic override schedule updated",
         description: "The auto-delete schedule has been updated.",
@@ -43,18 +50,20 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
 
   return (
     <div className={props.className}>
-      <Checkbox
-        checked={ttl !== null}
-        onValueChange={(value) => {
-          if (value) {
-            setTtl(1);
-          } else {
-            setTtl(null);
-          }
-        }}
-      />
-      <label className="ml-2">Hello</label>
+      <div className="mb-4">
+        <Checkbox
+          id="is_overriding"
+          checked={isOverriding}
+          onCheckedChange={(checked) => {
+            setIsOverriding(checked);
+          }}
+        />
+        <label className="ml-2 font-medium tracking-tight" htmlFor="is_overriding">
+          Override my clinic&apos;s audio file auto-delete schedule?
+        </label>
+      </div>
       <Select
+        disabled={!isOverriding}
         onValueChange={(value: string) => {
           if (value === "infinity") {
             setTtl(null);
