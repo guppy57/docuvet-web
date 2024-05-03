@@ -36,6 +36,7 @@ interface TranscriptProps {
 
 export default function Transcript(props: TranscriptProps) {
   const queryClient = useQueryClient();
+  const [hasAudio, setHasAudio] = useState(props.hasAudio);
   const [open, setIsOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
@@ -102,6 +103,7 @@ export default function Transcript(props: TranscriptProps) {
       queryClient.invalidateQueries({
         queryKey: ["docustream", props.docustream_id],
       });
+      setHasAudio(false);
       toast({
         title: `${audioFileName} deleted.`,
         description: "The audio file has been successfully deleted.",
@@ -137,7 +139,7 @@ export default function Transcript(props: TranscriptProps) {
                 />
               </div>
             </div>
-            {props.hasAudio ? (
+            {hasAudio ? (
               <div className="flex items-center space-x-2 justify-end">
                 <DialogTrigger asChild>
                   <Button
