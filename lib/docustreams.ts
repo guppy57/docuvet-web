@@ -45,6 +45,21 @@ export async function deleteDocuStream(props: { key: string, id: number }) {
   return true;
 }
 
+export async function archiveDocusStream(props: { key: string, id: number }) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/archive`;
+
+  await fetch(requestUrl, {
+    method: 'PUT',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
+
+  return true;
+}
+
 export async function updateDocuStream(props: { key: string, id: number, data: any }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}`;
 

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useCookies } from "react-cookie";
-import { deleteDocuStream } from "@/lib/docustreams";
+import { deleteDocuStream, archiveDocusStream } from "@/lib/docustreams";
 import { useToast } from "@/components/ui/use-toast";
 
 interface DeleteDSButtonProps {
@@ -18,10 +18,25 @@ interface DeleteDSButtonProps {
   children: React.ReactNode;
 }
 
-export default function DeleteDSButton(props: DeleteDSButtonProps): JSX.Element {
+export default function DeleteDSButton(
+  props: DeleteDSButtonProps
+): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+
+  async function handleArchive() {
+    await archiveDocusStream({
+      key: cookies.kreative_id_key,
+      id: props.docustreamId,
+    });
+    setIsOpen(false);
+    toast({
+      title: "DocuStream archived 📚",
+      description: "The DocuStream has been successfully archived.",
+    });
+    props.parentCallback(true);
+  }
 
   async function handleDelete() {
     await deleteDocuStream({
@@ -41,27 +56,37 @@ export default function DeleteDSButton(props: DeleteDSButtonProps): JSX.Element 
       <DialogTrigger asChild>{props.children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <p className="font-bold tracking-tight text-2xl">Are you sure?</p>
+          <p className="font-bold tracking-tight text-2xl">
+            Archive or delete?
+          </p>
         </DialogHeader>
         <p className="text-md">
-          Deleting this DocuStream will remove them for all users across your
-          clinic and delete all notes and audio associated with it.{" "}
+          Archiving will remove it from your Pipeline view and allow you to
+          restore it at any point.{" "}
           <span className="text-red-600 font-medium">
-            This action is irreversible.
+            Deleting will remove all data for this docustream from your clinic
+            and isunrecoverable This action is irreversible.
           </span>
         </p>
-        <DialogFooter className="flex items-center gap-2">
+        <DialogFooter className="flex items-center">
           <DialogClose asChild>
-            <Button className="w-1/2 text-md" type="button" variant="secondary">
+            <Button className="w-1/3 text-md" type="button" variant="secondary">
               Nevermind
             </Button>
           </DialogClose>
           <Button
-            variant={"destructive"}
-            className="w-1/2 text-md"
+            variant={"default"}
+            className="w-1/3 text-md"
             onClick={handleDelete}
           >
-            Yes, delete
+            Archive
+          </Button>
+          <Button
+            variant={"destructive"}
+            className="w-1/3 text-md"
+            onClick={handleDelete}
+          >
+            Delete
           </Button>
         </DialogFooter>
       </DialogContent>
