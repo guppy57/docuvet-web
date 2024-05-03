@@ -14,7 +14,7 @@ import { updateTtl } from "@/lib/users";
 interface AutoDeleteFormProps {
   ksn: number;
   key: string;
-  currentTtl: number;
+  currentTtl?: number | null;
   className?: string;
 }
 
