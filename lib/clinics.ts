@@ -37,7 +37,7 @@ interface CreateClinicProps {
 interface UpdateClinicTtlProps {
   key: string;
   audio_file_ttl: number;
-  is_overriding: boolean;
+  is_overriding: boolean | string;
 }
 
 export async function getClinic(props: GetClinicProps) {
@@ -119,6 +119,8 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
 
 export async function updateAudioFileTtl(props: UpdateClinicTtlProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/update`;
+
+  console.log(props)
 
   const response = await fetch(requestUrl, {
     method: "PUT",

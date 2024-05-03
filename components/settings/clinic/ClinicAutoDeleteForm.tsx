@@ -12,32 +12,32 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { updateAudioFileTtl } from "@/lib/clinics";
 import { CheckedState } from "@radix-ui/react-checkbox";
+import { useCookies } from "react-cookie";
 
 interface AutoDeleteFormProps {
   ksn: number;
-  key: string;
-  currentTtl: number | null;
+  currentTtl: number;
   currentIsOverriding: boolean;
   className?: string;
+  isAdmin: boolean;
 }
 
 export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
   const queryClient = useQueryClient();
-  const [ttl, setTtl] = useState<number | null>(props.currentTtl);
-  const [isOverriding, setIsOverriding] = useState<CheckedState>(
-    props.currentIsOverriding
-  );
+  const [ttl, setTtl] = useState(props.currentTtl);
+  const [isOverriding, setIsOverriding] = useState<CheckedState>(props.currentIsOverriding);
   const { toast } = useToast();
+  const [cookies] = useCookies(["kreative_id_key"]);
 
   const mutation = useMutation({
     mutationFn: async (ttl: number | null) => {
-      const audio_file_ttl = ttl === null ? null : ttl;
+      const audio_file_ttl = ttl === null ? 18250 : ttl;
 
-      // return await updateAudioFileTtl({
-      //   key: props.key,
-      //   ttl: audio_file_ttl,
-      //   is_overriding: isOverriding,
-      // });
+      return await updateAudioFileTtl({
+        key: cookies.kreative_id_key,
+        audio_file_ttl: audio_file_ttl,
+        is_overriding: isOverriding,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["clinic", props.ksn] });
@@ -52,6 +52,7 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
     <div className={props.className}>
       <div className="mb-4">
         <Checkbox
+          disabled={!props.isAdmin}
           id="is_overriding"
           checked={isOverriding}
           onCheckedChange={(checked) => {
@@ -66,17 +67,14 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
         </label>
       </div>
       <Select
-        disabled={!isOverriding}
+        disabled={!isOverriding || !props.isAdmin}
         onValueChange={(value: string) => {
-          if (value === "infinity") {
-            setTtl(null);
-          }
           setTtl(parseInt(value));
         }}
-        defaultValue={ttl ? ttl.toString() : "infinity"}
+        defaultValue={props.currentTtl.toString()}
       >
         <SelectTrigger>
-          <SelectValue placeholder="Prefix..." />
+          <SelectValue placeholder="Select how long audio files should live..." />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="1">1 day</SelectItem>
@@ -88,14 +86,14 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
           <SelectItem value="180">6 months</SelectItem>
           <SelectItem value="365">1 year</SelectItem>
           <SelectItem value="1825">5 years</SelectItem>
-          <SelectItem value="infinity">Never auto-delete</SelectItem>
+          <SelectItem value="18250">Never auto-delete</SelectItem>
         </SelectContent>
       </Select>
       <div className="flex justify-start">
         <Button
           animated
           className="mt-6"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || !props.isAdmin || (isOverriding === props.currentIsOverriding && ttl === props.currentTtl)}
           onClick={() => {
             mutation.mutateAsync(ttl);
           }}
