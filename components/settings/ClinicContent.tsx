@@ -175,7 +175,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             <h2 className="pb-2 text-2xl font-bold tracking-tight">
               Clinic name
             </h2>
-            <p className="text-neutrals-8 pb-4 text-sm">
+            <p className="text-neutrals-8 pb-4 text-md">
               This will be viewable only to veterinarians and staff in your
               clinic.
             </p>
@@ -217,7 +217,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             <h2 className="pb-2 text-2xl font-bold tracking-tight">
               Clinic address
             </h2>
-            <p className="text-neutrals-8 pb-4 text-sm">
+            <p className="text-neutrals-8 pb-4 text-md">
               This should be the physical address of your location and does not
               need to specifically be a billing address.
             </p>

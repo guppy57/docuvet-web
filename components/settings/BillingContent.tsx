@@ -47,7 +47,7 @@ export default function BillingContent(props: BillingContentProps) {
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
             Your subscription
           </h2>
-          <p className="text-neutrals-10 text-sm tracking-tight">
+          <p className="text-neutrals-10 text-md tracking-tight">
             These are your active subscriptions and will all be billed in the
             same billing cycle for your clinic. You can update or cancel your
             subscription at any time.
