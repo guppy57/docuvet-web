@@ -9,34 +9,35 @@ interface ApptTypeData {
 }
 
 export async function getAppointmentTypes(key: string) {
-  let requestUrl =
-    `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types`;
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
   });
 
   const data = await response.json();
 
-  console.log(data)
-  
+  console.log(data);
+
   return data;
 }
 
-export async function deleteAppointmentType(key: string, appointment_type_id: number) {
-  let requestUrl =
-    `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types/${appointment_type_id}`;
+export async function deleteAppointmentType(
+  key: string,
+  appointment_type_id: number
+) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types/${appointment_type_id}`;
 
   const response = await fetch(requestUrl, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
   });
@@ -45,14 +46,13 @@ export async function deleteAppointmentType(key: string, appointment_type_id: nu
 }
 
 export async function createAppointmentType(key: string, type: ApptTypeData) {
-  let requestUrl =
-    `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types`;
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types`;
 
   const response = await fetch(requestUrl, {
-    method: 'POST',
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
     body: JSON.stringify(type),
@@ -62,15 +62,18 @@ export async function createAppointmentType(key: string, type: ApptTypeData) {
   return data;
 }
 
-export async function editAppointmentType(key: string, appointment_type_id: number, type: ApptTypeData) {
-  let requestUrl =
-    `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types/${appointment_type_id}`;
+export async function editAppointmentType(
+  key: string,
+  appointment_type_id: number,
+  type: ApptTypeData
+) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/appointment_types/${appointment_type_id}`;
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
     body: JSON.stringify(type),

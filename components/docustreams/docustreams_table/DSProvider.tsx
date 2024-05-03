@@ -8,9 +8,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 export default function DSRowRight({
   provider_id,
   className,
+  prefix = "by",
 }: {
   provider_id: number;
   className?: string;
+  prefix?: string;
 }) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
@@ -40,7 +42,7 @@ export default function DSRowRight({
     return (
       <div className={className}>
         <div className="flex items-center space-x-2 text-neutrals-8">
-          <span>by</span>
+          <span>{prefix}</span>
           <div className="flex items-center space-x-1.5">
             <Avatar className="h-5 w-5 text-sm">
               <AvatarImage

@@ -96,7 +96,6 @@ export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promis
   });
 
   const data = await response.json();
-  console.log(data);
   return data;
 }
 
@@ -117,8 +116,6 @@ export async function removeUser({ ksn, key, email }: SingleUserProps): Promise<
   } catch (e: any) {
     throw new Error(e);
   }
-
-  console.log(response);
 
   return response;
 }
@@ -196,6 +193,31 @@ export async function updatePrefix(props: UpdatePrefixProps): Promise<any> {
     },
     body: JSON.stringify({
       prefix: props.prefix,
+    }),
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+interface UpdateTtlProps {
+  key: string;
+  ttl: number | null;
+  ksn: number;
+}
+
+export async function updateTtl(props: UpdateTtlProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.ksn}`
+
+  const response = await fetch(requestUrl, {
+    method: 'POST',
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      audio_file_ttl: props.ttl,
     }),
   });
 

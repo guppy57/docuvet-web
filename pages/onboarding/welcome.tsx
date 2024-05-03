@@ -10,7 +10,7 @@ export default function WelcomeScreen() {
 
   return (
     <div>
-      <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
+      <Authenticate permissions={["DOCUVET_BASE"]}>
         <Navbar gradientStyle="3" />
         <Container>
           <main className={`flex min-h-[80vh] items-center justify-center`}>

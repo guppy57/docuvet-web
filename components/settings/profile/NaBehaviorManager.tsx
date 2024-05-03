@@ -100,7 +100,7 @@ export default function NaBehaviorManager() {
       <h2 className="text-2xl font-bold tracking-tight pb-2">
         Customize your default outputs
       </h2>
-      <p className="text-sm text-neutrals-10 mb-6">
+      <p className="text-md text-neutrals-10 mb-6">
         If our AI detects that content for a certain field or section is missing
         from the recording, it will automatically fill in the missing content
         with the default output you set here.

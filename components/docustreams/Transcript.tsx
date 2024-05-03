@@ -1,28 +1,51 @@
+import { useState, useMemo } from "react";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ClipboardText } from "@phosphor-icons/react/dist/ssr";
+import { ClipboardText, TrashSimple } from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDocuStreamTranscript } from "@/lib/transcripts";
 import { useToast } from "@/components/ui/use-toast";
 import TranscriptSkeleton from "@/components/appointments/TranscriptSkeleton";
 import PatientAvatar from "../patients/PatientAvatar";
+import { DSAudioFile } from "@/components/svgs/ds-audiofile";
+import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
+import { deleteAudioForDocustream } from "@/lib/audio";
 
 interface TranscriptProps {
   docustream_id: number;
   patientName: string;
   patientSpecies: string;
   patientIcon?: number;
+  provider_id: number;
+  hasAudio: boolean;
 }
 
 export default function Transcript(props: TranscriptProps) {
+  const queryClient = useQueryClient();
+  const [open, setIsOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+
+  const audioFileName = useMemo(() => {
+    const patientName = props.patientName.replace(" ", "_").toLowerCase();
+    const species = props.patientSpecies.toLowerCase();
+
+    return `${patientName}_${species}.m4a`;
+  }, []);
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
@@ -68,54 +91,132 @@ export default function Transcript(props: TranscriptProps) {
     return newText;
   }
 
+  const deleteAudioMutation = useMutation({
+    mutationFn: async () => {
+      return await deleteAudioForDocustream({
+        key: cookies.kreative_id_key,
+        docustreamId: props.docustream_id,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["docustream", props.docustream_id],
+      });
+      toast({
+        title: `${audioFileName} deleted.`,
+        description: "The audio file has been successfully deleted.",
+      });
+      setIsOpen(false);
+    },
+  });
+
   if (isLoading) {
     return <TranscriptSkeleton />;
   }
 
   if (isSuccess) {
     return (
-      <div className="mb-24">
-        <div className="flex items-center mb-3 font-bold">
-          <PatientAvatar
-            speciesName={props.patientSpecies}
-            iconInt={props.patientIcon}
-            className="w-5 h-5 mr-1.5"
-          />
-          {props.patientName}
-        </div>
-        <div className="rounded-xl bg-white border border-neutrals-4 w-full py-8 px-10">
-          <div className="flex items-center justify-end space-x-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={handleCopy}
-                  >
-                    <ClipboardText
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Edit this note
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+      <Dialog open={open} onOpenChange={setIsOpen}>
+        <div className="mb-24">
+          <div className="flex items-center mb-3 font-bold">
+            <PatientAvatar
+              speciesName={props.patientSpecies}
+              iconInt={props.patientIcon}
+              className="w-5 h-5 mr-1.5"
+            />
+            {props.patientName}
           </div>
-          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            Transcript
-          </h2>
-          <p className="text-neutrals-13" id="transcript">
-            <FormattedText text={data.transcript} />
-          </p>
+          <div className="rounded-xl bg-white border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <DSAudioFile className="h-16" />
+              <div>
+                <p className="text-lg font-bold">{audioFileName}</p>
+                <DSProvider
+                  provider_id={props.provider_id}
+                  prefix="recorded by"
+                />
+              </div>
+            </div>
+            {props.hasAudio ? (
+              <div className="flex items-center space-x-2 justify-end">
+                <DialogTrigger asChild>
+                  <Button
+                    variant={"outline"}
+                    className="hover:border-red-100 hover:bg-red-100 hover:text-red-600"
+                  >
+                    <TrashSimple weight="bold" className="w-4 h-4 mr-2" />
+                    <p className="text-md font-medium">Delete file</p>
+                  </Button>
+                </DialogTrigger>
+              </div>
+            ) : (
+              <p className="text-neutrals-8 italic">Audio deleted</p>
+            )}
+          </div>
+          <div className="rounded-xl bg-white border border-neutrals-4 w-full py-8 px-10">
+            <div className="flex items-center justify-end space-x-1">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={handleCopy}
+                    >
+                      <ClipboardText
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium text-center">
+                      Copy transcript to clipboard
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+              Transcript
+            </h2>
+            <p className="text-neutrals-13" id="transcript">
+              <FormattedText text={data.transcript} />
+            </p>
+          </div>
         </div>
-      </div>
+        <DialogContent>
+          <DialogHeader>
+            <p className="font-bold tracking-tight text-2xl">Are you sure?</p>
+          </DialogHeader>
+          <p className="text-md">
+            Deleting this audio will permanently delete this file them for all users across your
+            clinic.{" "}
+            <span className="text-red-600 font-medium">
+              This action is irreversible and you will not be able to recover it.
+            </span>
+          </p>
+          <DialogFooter className="flex items-center gap-2">
+            <DialogClose asChild>
+              <Button
+                className="w-1/2 text-md"
+                type="button"
+                variant="secondary"
+              >
+                Nevermind
+              </Button>
+            </DialogClose>
+            <Button
+              variant={"destructive"}
+              className="w-1/2 text-md"
+              onClick={() => deleteAudioMutation.mutateAsync()}
+            >
+              Yes, delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   }
 }

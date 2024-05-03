@@ -23,7 +23,8 @@ import { getUser, updateTitle } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
-import NaBehaviorManager from "@/components/settings/NaBehaviorManager";
+import NaBehaviorManager from "@/components/settings/profile/NaBehaviorManager";
+import AutoDeleteForm from "@/components/settings/profile/AutoDeleteForm";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -88,7 +89,7 @@ export default function YourProfileContent() {
         <div className="col-span-1">
           <Form {...form}>
             <h2 className="text-2xl font-bold tracking-tight pb-2">
-              Profile title
+              Your profile
             </h2>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <FormField
@@ -131,7 +132,7 @@ export default function YourProfileContent() {
           <h2 className="text-2xl font-bold tracking-tight pb-2">
             Account details
           </h2>
-          <p className="text-sm text-neutrals-10 mb-6">
+          <p className="text-md text-neutrals-10 mb-6">
             You can update your name, email, password, and avatar on your
             account with MyKreative.
           </p>
@@ -232,6 +233,22 @@ export default function YourProfileContent() {
             </defs>
           </svg>
         </div>
+      </div>
+      <SectionDivider />
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight pb-2">
+          Auto-delete your Docustream audio files
+        </h2>
+        <p className="text-md text-neutrals-10 mb-6">
+          You can enable auto-deletion of your Docustream audio files after they
+          have been processed. This will help you ensure that your audio files are removed from our servers without having to manually delete them.
+        </p>
+        <AutoDeleteForm
+          ksn={account.ksn}
+          key={cookies.kreative_id_key}
+          currentTtl={null}
+          className="w-1/2"
+        />
       </div>
       <SectionDivider />
       <NaBehaviorManager />
