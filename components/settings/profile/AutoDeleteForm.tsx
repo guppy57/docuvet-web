@@ -10,24 +10,26 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { updateTtl } from "@/lib/users";
+import { useCookies } from "react-cookie";
 
 interface AutoDeleteFormProps {
   ksn: number;
-  key: string;
-  currentTtl?: number | null;
+  currentTtl: number;
   className?: string;
 }
 
 export default function AutoDeleteForm(props: AutoDeleteFormProps) {
   const queryClient = useQueryClient();
-  const [ttl, setTtl] = useState<number | null>(props.currentTtl);
+  const [cookies] = useCookies(["kreative_id_key"]);
+  const [ttl, setTtl] = useState(props.currentTtl);
   const { toast } = useToast();
 
   const mutation = useMutation({
     mutationFn: async (ttl: number | null) => {
-      const audio_file_ttl = ttl === null ? null : ttl;
+      const audio_file_ttl = ttl === null ? 18250 : ttl;
+
       return await updateTtl({
-        key: props.key,
+        key: cookies.kreative_id_key,
         ttl: audio_file_ttl,
         ksn: props.ksn,
       });
@@ -45,15 +47,12 @@ export default function AutoDeleteForm(props: AutoDeleteFormProps) {
     <div className={props.className}>
       <Select
         onValueChange={(value: string) => {
-          if (value === "infinity") {
-            setTtl(null);
-          }
           setTtl(parseInt(value));
         }}
-        defaultValue={ttl ? ttl.toString() : "infinity"}
+        defaultValue={props.currentTtl.toString()}
       >
         <SelectTrigger>
-          <SelectValue placeholder="Prefix..." />
+          <SelectValue placeholder="Select how long audio files should live..." />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="1">1 day</SelectItem>
@@ -65,14 +64,14 @@ export default function AutoDeleteForm(props: AutoDeleteFormProps) {
           <SelectItem value="180">6 months</SelectItem>
           <SelectItem value="365">1 year</SelectItem>
           <SelectItem value="1825">5 years</SelectItem>
-          <SelectItem value="infinity">Never auto-delete</SelectItem>
+          <SelectItem value="18250">Never auto-delete</SelectItem>
         </SelectContent>
       </Select>
       <div className="flex justify-start">
         <Button
           animated
           className="mt-6"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || ttl === props.currentTtl}
           onClick={() => {
             mutation.mutateAsync(ttl);
           }}

@@ -209,8 +209,10 @@ interface UpdateTtlProps {
 export async function updateTtl(props: UpdateTtlProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.ksn}`
 
+  console.log(props)
+
   const response = await fetch(requestUrl, {
-    method: 'POST',
+    method: 'PUT',
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
@@ -220,6 +222,8 @@ export async function updateTtl(props: UpdateTtlProps): Promise<any> {
       audio_file_ttl: props.ttl,
     }),
   });
+
+  console.log(response)
 
   const data = await response.json();
   return data;

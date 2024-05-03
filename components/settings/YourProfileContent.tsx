@@ -241,14 +241,18 @@ export default function YourProfileContent() {
         </h2>
         <p className="text-md text-neutrals-10 mb-6">
           You can enable auto-deletion of your Docustream audio files after they
-          have been processed. This will help you ensure that your audio files are removed from our servers without having to manually delete them.
+          have been processed. This will help you ensure that your audio files
+          are removed from our servers without having to manually delete them.
         </p>
-        <AutoDeleteForm
-          ksn={account.ksn}
-          key={cookies.kreative_id_key}
-          currentTtl={null}
-          className="w-1/2"
-        />
+        <div className="w-1/2">
+          {isLoading && <ChangeTitleSkeleton />}
+          {isSuccess && data && (
+            <AutoDeleteForm
+              ksn={account.ksn}
+              currentTtl={data?.veterinarian.audio_file_ttl || 18250}
+            />
+          )}
+        </div>
       </div>
       <SectionDivider />
       <NaBehaviorManager />
