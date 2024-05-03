@@ -68,15 +68,18 @@ export default function AutoDeleteForm(props: AutoDeleteFormProps) {
           <SelectItem value="infinity">Never auto-delete</SelectItem>
         </SelectContent>
       </Select>
-      <Button
-        className="mt-6"
-        disabled={mutation.isPending}
-        onClick={() => {
-          mutation.mutateAsync(ttl);
-        }}
-      >
-        Set auto-delete schedule
-      </Button>
+      <div className="flex justify-start">
+        <Button
+          animated
+          className="mt-6"
+          disabled={mutation.isPending}
+          onClick={() => {
+            mutation.mutateAsync(ttl);
+          }}
+        >
+          Set auto-delete schedule
+        </Button>
+      </div>
       {mutation.isError && (
         <p className="text-red-500 mt-4 font-medium">
           There was an error updating your auto-delete schedule, our team has
