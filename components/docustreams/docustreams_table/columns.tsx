@@ -121,7 +121,9 @@ export const columns: ColumnDef<IDocuStream>[] = [
               {row.original.appointment_type?.title}
             </p>
           )}
-          <DSProvider provider_id={row.original.provider_id} />
+          {row.original.is_active && (
+            <DSProvider provider_id={row.original.provider_id} />
+          )}
         </div>
       );
     },

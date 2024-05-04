@@ -30,6 +30,7 @@ import { motion } from "framer-motion";
 interface EditDSButtonProps {
   children: React.ReactNode;
   docustreamId: number;
+  queryKey: string[];
   parentCallback?: (docustream: IDocuStream) => void;
 }
 
@@ -51,7 +52,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
   });
 
   const getDocuStreamFromCache = useCallback(async () => {
-    const data: any = await queryClient.getQueryData(["docustreams"]);
+    const data: any = await queryClient.getQueryData(props.queryKey);
     // return the object that has the same docustream_id in the data array
     return data.docustreams.find(
       (docustream: IDocuStream) => docustream.id === props.docustreamId

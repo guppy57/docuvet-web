@@ -13,7 +13,7 @@ export default function Directory() {
 
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
-      <Navbar activeLink="directory" gradientType="regular" />
+      <Navbar activeLink="customers" gradientType="regular" />
       <Tabs defaultValue="customers" className="w-full">
         <Container>
           <PageHeader>
