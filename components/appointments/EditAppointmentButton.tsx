@@ -128,7 +128,7 @@ export default function EditAppointmentButton(
     },
   });
 
-  const appt_types = useQuery({
+const appt_types = useQuery({
     queryKey: ["appointment_types"],
     queryFn: async () => {
       return await getAppointmentTypes(cookies.kreative_id_key);
