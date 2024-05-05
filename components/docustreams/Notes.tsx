@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { cn } from "@/lib/utils";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -80,7 +80,7 @@ function Field({
             className={cn(
               "pb-2 hover:cursor-pointer",
               style,
-              hovering ? "bg-seafoam-50" : null
+              hovering ? "bg-seafoam-50" : null,
             )}
             onClick={handleCopy}
           >
@@ -173,19 +173,20 @@ function Section({
       </TooltipProvider>
       <div className="border-b-2 border-b-neutrals-5" />
       <div className="space-y-2" id={sectionId}>
-        {fields !== undefined && fields.map((field: any) => {
-          return (
-            <Field
-              key={field.title}
-              title={field.field.title}
-              value={field.value}
-              fieldLength={fields.length}
-              style={hovering ? "bg-seafoam-50" : ""}
-              format={field.field.format || "Bulleted List"}
-              tracker={tracker}
-            />
-          );
-        })}
+        {fields !== undefined &&
+          _.sortBy(fields, "field.title").map((field: any) => {
+            return (
+              <Field
+                key={field.title}
+                title={field.field.title}
+                value={field.value}
+                fieldLength={fields.length}
+                style={hovering ? "bg-seafoam-50" : ""}
+                format={field.field.format || "Bulleted List"}
+                tracker={tracker}
+              />
+            );
+          })}
       </div>
     </div>
   );
@@ -220,15 +221,6 @@ export default function Notes(props: NotesProps) {
       ...data,
     });
   }
-
-  function getGroupedRecords() {
-    const groupedRecords = _.groupBy(data?.notes, "field.section_id");
-    return groupedRecords;
-  }
-
-  const getSortedSections = useMemo(() => {
-    return _.sortBy(data?.sections, 'order').reverse();
-  }, [data]);
 
   function handleCopy() {
     const text = document.getElementById("medical_notes")?.innerText;
@@ -269,7 +261,7 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
-            {getSortedSections.map((section: any) => {
+            {data?.note_sections.map((section: any) => {
               return (
                 <View key={section.id} style={{ paddingBottom: 12 }}>
                   <Text
@@ -280,57 +272,60 @@ export default function Notes(props: NotesProps) {
                       letterSpacing: -0.03,
                     }}
                   >
-                    {section.title}
+                    {section.name}
                   </Text>
                   <View style={{ marginBottom: 8 }}>
-                    {getGroupedRecords()[section.id] !== undefined && getGroupedRecords()[section.id].map((field: any, index: number) => {
-                      return (
-                        <View
-                          key={index}
-                          style={{
-                            paddingBottom: 4,
-                            flexDirection: "column",
-                            width: "100%",
-                          }}
-                        >
-                          {getGroupedRecords()[section.id].length > 1 && (
-                            <Text
+                    {section.fields !== undefined &&
+                      _.sortBy(section.fields, "field.title").map(
+                        (field: any, index: number) => {
+                          return (
+                            <View
+                              key={index}
                               style={{
-                                color: "#086268",
-                                fontWeight: 700,
-                                marginTop: 4,
-                                fontSize: 14,
+                                paddingBottom: 4,
+                                flexDirection: "column",
+                                width: "100%",
                               }}
                             >
-                              {field.field.title}
-                            </Text>
-                          )}
-                          <Text
-                            style={{
-                              color: "#413f40",
-                              fontSize: 12,
-                              paddingTop: 4,
-                            }}
-                          >
-                            {field.value.includes("NA") ||
-                            field.value.includes("N/A") ? (
+                              {section.fields.length > 1 && (
+                                <Text
+                                  style={{
+                                    color: "#086268",
+                                    fontWeight: 700,
+                                    marginTop: 4,
+                                    fontSize: 14,
+                                  }}
+                                >
+                                  {field.field.title}
+                                </Text>
+                              )}
                               <Text
                                 style={{
-                                  fontStyle: "italic",
-                                  color: "#9a999a",
+                                  color: "#413f40",
+                                  fontSize: 12,
+                                  paddingTop: 4,
                                 }}
                               >
-                                Not mentioned
+                                {field.value.includes("NA") ||
+                                field.value.includes("N/A") ? (
+                                  <Text
+                                    style={{
+                                      fontStyle: "italic",
+                                      color: "#9a999a",
+                                    }}
+                                  >
+                                    Not mentioned
+                                  </Text>
+                                ) : (
+                                  <Text>
+                                    {field.value.trim().replace(/\*/g, "-")}
+                                  </Text>
+                                )}
                               </Text>
-                            ) : (
-                              <Text>
-                                {field.value.trim().replace(/\*/g, "-")}
-                              </Text>
-                            )}
-                          </Text>
-                        </View>
-                      );
-                    })}
+                            </View>
+                          );
+                        },
+                      )}
                   </View>
                 </View>
               );
@@ -429,12 +424,12 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </h2>
           <div className="space-y-6" id="medical_notes">
-            {getSortedSections.map((section: any) => {
+            {data?.note_sections.map((section: any) => {
               return (
                 <Section
                   key={section.id}
-                  title={section.title}
-                  fields={getGroupedRecords()[section.id]}
+                  title={section.name}
+                  fields={section.fields}
                   tracker={track}
                 />
               );
@@ -470,8 +465,7 @@ export default function Notes(props: NotesProps) {
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes
-              sortedSections={getSortedSections}
-              groupedFields={getGroupedRecords()}
+              notesAndSections={data?.note_sections}
               docustreamId={props.docustream_id}
             />
           </div>

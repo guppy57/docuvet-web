@@ -7,7 +7,7 @@ import { DotsSixVertical } from "@phosphor-icons/react/dist/ssr";
 
 export default function Section({ section }: { section: ISection }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id });
-  
+
   const style = {
     transition,
     transform: CSS.Translate.toString(transform),
@@ -25,7 +25,7 @@ export default function Section({ section }: { section: ISection }) {
       <p className="flex flex-wrap">
         <span className="text-md font-bold mr-1.5">Includes: </span>
         {section.fields.map((field: IField, index: number) => {
-          if (field.species.length === 10) {
+          if (field.species.length === 3) {
             return (
               <span key={field.field_id} className="text-md mr-1.5">
                 {field.title}
