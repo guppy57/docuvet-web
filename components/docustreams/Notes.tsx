@@ -174,7 +174,7 @@ function Section({
       <div className="border-b-2 border-b-neutrals-5" />
       <div className="space-y-2" id={sectionId}>
         {fields !== undefined &&
-          fields.map((field: any) => {
+          _.sortBy(fields, "field.title").map((field: any) => {
             return (
               <Field
                 key={field.title}
@@ -276,54 +276,56 @@ export default function Notes(props: NotesProps) {
                   </Text>
                   <View style={{ marginBottom: 8 }}>
                     {section.fields !== undefined &&
-                      section.fields.map((field: any, index: number) => {
-                        return (
-                          <View
-                            key={index}
-                            style={{
-                              paddingBottom: 4,
-                              flexDirection: "column",
-                              width: "100%",
-                            }}
-                          >
-                            {section.fields.length > 1 && (
-                              <Text
-                                style={{
-                                  color: "#086268",
-                                  fontWeight: 700,
-                                  marginTop: 4,
-                                  fontSize: 14,
-                                }}
-                              >
-                                {field.field.title}
-                              </Text>
-                            )}
-                            <Text
+                      _.sortBy(section.fields, "field.title").map(
+                        (field: any, index: number) => {
+                          return (
+                            <View
+                              key={index}
                               style={{
-                                color: "#413f40",
-                                fontSize: 12,
-                                paddingTop: 4,
+                                paddingBottom: 4,
+                                flexDirection: "column",
+                                width: "100%",
                               }}
                             >
-                              {field.value.includes("NA") ||
-                              field.value.includes("N/A") ? (
+                              {section.fields.length > 1 && (
                                 <Text
                                   style={{
-                                    fontStyle: "italic",
-                                    color: "#9a999a",
+                                    color: "#086268",
+                                    fontWeight: 700,
+                                    marginTop: 4,
+                                    fontSize: 14,
                                   }}
                                 >
-                                  Not mentioned
-                                </Text>
-                              ) : (
-                                <Text>
-                                  {field.value.trim().replace(/\*/g, "-")}
+                                  {field.field.title}
                                 </Text>
                               )}
-                            </Text>
-                          </View>
-                        );
-                      })}
+                              <Text
+                                style={{
+                                  color: "#413f40",
+                                  fontSize: 12,
+                                  paddingTop: 4,
+                                }}
+                              >
+                                {field.value.includes("NA") ||
+                                field.value.includes("N/A") ? (
+                                  <Text
+                                    style={{
+                                      fontStyle: "italic",
+                                      color: "#9a999a",
+                                    }}
+                                  >
+                                    Not mentioned
+                                  </Text>
+                                ) : (
+                                  <Text>
+                                    {field.value.trim().replace(/\*/g, "-")}
+                                  </Text>
+                                )}
+                              </Text>
+                            </View>
+                          );
+                        },
+                      )}
                   </View>
                 </View>
               );
@@ -463,8 +465,7 @@ export default function Notes(props: NotesProps) {
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes
-              sortedSections={getSortedSections}
-              groupedFields={getGroupedRecords()}
+              notesAndSections={data?.note_sections}
               docustreamId={props.docustream_id}
             />
           </div>

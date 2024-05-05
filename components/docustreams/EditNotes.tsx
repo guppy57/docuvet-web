@@ -6,8 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import StatusIndicator from "./StatusIndicator";
 
 interface EditNotesProps {
-  sortedSections: any[];
-  groupedFields: any;
+  notesAndSections: any[];
   docustreamId: number;
 }
 
@@ -93,9 +92,9 @@ function EditableField(props: EditableFieldProps) {
 
 function Section(props: SectionProps) {
   const [status, setStatus] = useState<
-  "idle" | "loading" | "success" | "error"
+    "idle" | "loading" | "success" | "error"
   >("idle");
-  
+
   return (
     <div>
       <div className="flex items-center justify-between">
@@ -106,7 +105,7 @@ function Section(props: SectionProps) {
       </div>
       <div className="border-b-2 border-b-neutrals-5" />
       <div className="space-y-2">
-        {props.fields.map((field: any, j) => {
+        {_.sortBy(props.fields, "field.title").map((field: any, j) => {
           return (
             <EditableField
               key={j}
@@ -127,12 +126,12 @@ function Section(props: SectionProps) {
 export default function EditNotes(props: EditNotesProps) {
   return (
     <div className="space-y-6">
-      {props.sortedSections.map((section: any, i) => {
+      {props.notesAndSections.map((section: any, i) => {
         return (
           <Section
             key={i}
-            title={section.title}
-            fields={props.groupedFields[section.id]}
+            title={section.name}
+            fields={section.fields}
             docustreamId={props.docustreamId}
           />
         );
