@@ -56,7 +56,7 @@ import PatientAvatar from "@/components/patients/PatientAvatar";
 
 interface NewPatientDialogProps {
   children: React.ReactNode;
-  parentCallback?: (customerId: number) => void;
+  parentCallback?: (patientId: number) => void;
   customerId?: number;
   allowNewCustomer?: boolean;
   bg?: string;
@@ -115,10 +115,7 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["patients"] }).then(() => {
-        if (props.parentCallback) {
-          props.parentCallback(data.patient.id);
-        }
-
+        if (props.parentCallback) props.parentCallback(data.patient.id);
         toast({
           title: "New Patient created! 🎉",
           description: "You can now select them for Docustreams.",
@@ -141,7 +138,6 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
   });
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
-    console.log("Submitting...");
     await mutateAsync(values);
   }
 

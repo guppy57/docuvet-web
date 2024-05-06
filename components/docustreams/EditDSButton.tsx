@@ -65,6 +65,8 @@ export default function EditDSButton(props: EditDSButtonProps) {
   const { toast } = useToast();
   const [docustream, setDocustream] = useState<IDocuStream | null>(null);
   const [popOpen, setPopOpen] = useState(false);
+  const [_patient, setPatient] = useState<number>();
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -88,31 +90,33 @@ export default function EditDSButton(props: EditDSButtonProps) {
   });
 
   const cleanedPatients = useMemo(() => {
-    const patients = patientsQuery.data?.patients.map((patient: any) => ({
-      value: patient.id,
-      name: patient.name,
-      icon: patient.icon_int,
-      speciesName: patient.species.name,
-    }));
-
-    const sorted = _.sortBy(patients, "name");
-    return sorted;
+    return _.sortBy(patientsQuery.data?.patients, "name").map(
+      (patient: any) => ({
+        value: patient.id,
+        name: patient.name,
+        icon: patient.icon_int,
+        speciesName: patient.species.name,
+      }),
+    );
   }, [patientsQuery.data]);
 
   function handleNewPatient(patientId: number) {
     form.setValue("patient_id", patientId);
+    setPatient(patientId);
     setPopOpen(false);
   }
 
   useEffect(() => {
-    getDocuStreamFromCache().then((docustream: IDocuStream) => {
-      setDocustream(docustream);
-      form.reset({
-        title: docustream?.title,
-        patient_id: docustream?.patient_id,
-      });
+    getDocuStreamFromCache().then((_docustream: IDocuStream) => {
+      if (docustream !== _docustream) {
+        setDocustream(_docustream);
+        form.reset({
+          title: _docustream?.title,
+          patient_id: _docustream?.patient_id,
+        });
+      }
     });
-  }, [getDocuStreamFromCache, form, props.docustreamId]);
+  }, [getDocuStreamFromCache, form, props.docustreamId, docustream]);
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
@@ -261,6 +265,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
                                   className="mb-1.5"
                                   onSelect={() => {
                                     form.setValue("patient_id", patient.value);
+                                    setPatient(patient.value);
                                     setPopOpen(false);
                                   }}
                                 >
