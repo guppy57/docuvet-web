@@ -41,7 +41,7 @@ import { useCookies } from "react-cookie";
 import { updateDocuStream } from "@/lib/docustreams";
 import IDocuStream from "@/types/IDocuStream";
 import { motion } from "framer-motion";
-import { Check, Plus, CaretUpDown } from "@phosphor-icons/react/dist/ssr";
+import { Check, Plus, CaretUpDown, X } from "@phosphor-icons/react/dist/ssr";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import { getPatients } from "@/lib/patients";
 import NewPatientDialog from "../patients/NewPatientDialog";
@@ -55,7 +55,7 @@ interface EditDSButtonProps {
 
 const FormSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
-  patient_id: z.number().optional(),
+  patient_id: z.number().optional().nullable(),
 });
 
 export default function EditDSButton(props: EditDSButtonProps) {
@@ -110,6 +110,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
     getDocuStreamFromCache().then((_docustream: IDocuStream) => {
       if (docustream !== _docustream) {
         setDocustream(_docustream);
+        setPatient(_docustream?.patient_id);
         form.reset({
           title: _docustream?.title,
           patient_id: _docustream?.patient_id,
@@ -186,122 +187,142 @@ export default function EditDSButton(props: EditDSButtonProps) {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="patient_id"
-              render={({ field }) => (
-                <FormItem>
-                  <Popover open={popOpen} onOpenChange={setPopOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className={cn(
-                            "w-full justify-between",
-                            !field.value && "text-muted-foreground",
-                          )}
-                        >
-                          {field.value ? (
-                            <span className="flex items-center space-x-2">
-                              <PatientAvatar
-                                speciesName={
-                                  cleanedPatients.find(
-                                    (patient: any) =>
-                                      patient.value === field.value,
-                                  )?.speciesName
-                                }
-                                iconInt={
-                                  cleanedPatients.find(
-                                    (patient: any) =>
-                                      patient.value === field.value,
-                                  )?.icon
-                                }
-                                className="w-6 h-6"
-                              />
-                              <span className="font-medium">
-                                {
-                                  cleanedPatients.find(
-                                    (patient: any) =>
-                                      patient.value === field.value,
-                                  )?.name
-                                }
-                              </span>
-                            </span>
-                          ) : (
-                            "Attach a patient..."
-                          )}
-                          <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent align="start" className="w-[400px] p-0">
-                      <Command className="h-[250px]">
-                        <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
-                          <CommandInput placeholder="Search patients..." />
-                          <NewPatientDialog
-                            allowNewCustomer={true}
-                            parentCallback={handleNewPatient}
+            <div className="flex items-center gap-2">
+              <FormField
+                control={form.control}
+                name="patient_id"
+                render={({ field }) => (
+                  <FormItem className="flex-grow">
+                    <Popover open={popOpen} onOpenChange={setPopOpen}>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            className={cn(
+                              "w-full justify-between",
+                              !field.value && "text-muted-foreground",
+                            )}
                           >
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="flex items-center space-x-1 m-1"
-                              type="button"
+                            {field.value ? (
+                              <span className="flex items-center space-x-2">
+                                <PatientAvatar
+                                  speciesName={
+                                    cleanedPatients.find(
+                                      (patient: any) =>
+                                        patient.value === field.value,
+                                    )?.speciesName
+                                  }
+                                  iconInt={
+                                    cleanedPatients.find(
+                                      (patient: any) =>
+                                        patient.value === field.value,
+                                    )?.icon
+                                  }
+                                  className="w-6 h-6"
+                                />
+                                <span className="font-medium">
+                                  {
+                                    cleanedPatients.find(
+                                      (patient: any) =>
+                                        patient.value === field.value,
+                                    )?.name
+                                  }
+                                </span>
+                              </span>
+                            ) : (
+                              "Attach a patient..."
+                            )}
+                            <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="w-[400px] p-0">
+                        <Command className="h-[250px]">
+                          <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
+                            <CommandInput placeholder="Search patients..." />
+                            <NewPatientDialog
+                              allowNewCustomer={true}
+                              parentCallback={handleNewPatient}
                             >
-                              <Plus className="h-4 w-4 shrink-0" />
-                              <span className="text-xs">Add new</span>
-                            </Button>
-                          </NewPatientDialog>
-                        </div>
-                        <ScrollArea>
-                          <CommandEmpty>No patient found.</CommandEmpty>
-                          <CommandGroup>
-                            {cleanedPatients.map((patient: any) => {
-                              return (
-                                <CommandItem
-                                  value={patient.value}
-                                  key={patient.value}
-                                  className="mb-1.5"
-                                  onSelect={() => {
-                                    form.setValue("patient_id", patient.value);
-                                    setPatient(patient.value);
-                                    setPopOpen(false);
-                                  }}
-                                >
-                                  <Check
-                                    className={cn(
-                                      "mr-2 h-4 w-4",
-                                      patient.value === field.value
-                                        ? "opacity-100"
-                                        : "opacity-0",
-                                    )}
-                                  />
-                                  <span className="flex items-center space-x-2">
-                                    <PatientAvatar
-                                      speciesName={patient.speciesName}
-                                      iconInt={patient.icon}
-                                      className="w-5 h-5"
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="flex items-center space-x-1 m-1"
+                                type="button"
+                              >
+                                <Plus className="h-4 w-4 shrink-0" />
+                                <span className="text-xs">Add new</span>
+                              </Button>
+                            </NewPatientDialog>
+                          </div>
+                          <ScrollArea>
+                            <CommandEmpty>No patient found.</CommandEmpty>
+                            <CommandGroup>
+                              {cleanedPatients.map((patient: any) => {
+                                return (
+                                  <CommandItem
+                                    value={patient.value}
+                                    key={patient.value}
+                                    className="mb-1.5"
+                                    onSelect={() => {
+                                      form.setValue(
+                                        "patient_id",
+                                        patient.value,
+                                      );
+                                      setPatient(patient.value);
+                                      setPopOpen(false);
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        patient.value === field.value
+                                          ? "opacity-100"
+                                          : "opacity-0",
+                                      )}
                                     />
-                                    <span className="font-medium">
-                                      {patient.name}
+                                    <span className="flex items-center space-x-2">
+                                      <PatientAvatar
+                                        speciesName={patient.speciesName}
+                                        iconInt={patient.icon}
+                                        className="w-5 h-5"
+                                      />
+                                      <span className="font-medium">
+                                        {patient.name}
+                                      </span>
+                                      <span className="font-medium hidden">
+                                        {patient.value}
+                                      </span>
                                     </span>
-                                    <span className="font-medium hidden">
-                                      {patient.value}
-                                    </span>
-                                  </span>
-                                </CommandItem>
-                              );
-                            })}
-                          </CommandGroup>
-                        </ScrollArea>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
+                                  </CommandItem>
+                                );
+                              })}
+                            </CommandGroup>
+                          </ScrollArea>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {form.getValues("patient_id") && _patient && (
+                <div className="flex items-center justify-center">
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    onClick={() => {
+                      form.setValue("patient_id", null);
+                      setPatient(undefined);
+                    }}
+                    type="button"
+                  >
+                    <X size={16} weight="bold" />
+                  </Button>
+                </div>
               )}
-            />
+            </div>
           </form>
         </Form>
         <DialogFooter>
