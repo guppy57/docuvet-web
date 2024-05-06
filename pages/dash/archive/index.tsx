@@ -1,0 +1,42 @@
+import Navbar from "@/components/Navbar";
+import Authenticate from "@/components/Authenticate";
+import Container from "@/components/Container";
+import PageHeader from "@/components/PageHeader";
+import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
+import { useCookies } from "react-cookie";
+import  { useQuery } from "@tanstack/react-query";
+import { getArchivedDocuStreams } from "@/lib/docustreams";
+
+export default function ArchivePage() {
+  const [cookies] = useCookies(["kreative_id_key"]);
+
+  const { data, isLoading, isSuccess } = useQuery({
+    queryKey: ["docustreams", "archived"],
+    queryFn: async () => {
+      return await getArchivedDocuStreams({
+        key: cookies.kreative_id_key,
+      });
+    },
+  });
+
+  return (
+    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
+      <Navbar activeLink="archive" gradientType="regular" />
+      <div className="pb-24 min-h-screen">
+        <Container>
+          <PageHeader>
+            <h1 className="text-3xl font-bold pt-3 tracking-tight">
+              Your Archive
+            </h1>
+          </PageHeader>
+          <DocuStreamsTable
+            data={data}
+            isLoading={isLoading}
+            isSuccess={isSuccess}
+            showingActive={false}
+          />
+        </Container>
+      </div>
+    </Authenticate>
+  );
+}

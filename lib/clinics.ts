@@ -34,6 +34,12 @@ interface CreateClinicProps {
   prefix: string;
 }
 
+interface UpdateClinicTtlProps {
+  key: string;
+  audio_file_ttl: number;
+  is_overriding: boolean | string;
+}
+
 export async function getClinic(props: GetClinicProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/clinics`;
 
@@ -109,4 +115,26 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
 
   const data = await response.json();
   return { data, kreativeIdData };
+}
+
+export async function updateAudioFileTtl(props: UpdateClinicTtlProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/update`;
+
+  console.log(props)
+
+  const response = await fetch(requestUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      audio_file_ttl: props.audio_file_ttl,
+      is_overriding_audio_file_ttl: props.is_overriding,
+    }),
+  });
+
+  const data = await response.json();
+  return { data };
 }

@@ -9,6 +9,8 @@ import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
+import { getDocuStreamsForClinic } from "@/lib/docustreams";
+import { useQuery } from "@tanstack/react-query";
 
 function WelcomeMessage({
   firstName,
@@ -45,6 +47,15 @@ export default function DocuStreams() {
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [cookies] = useCookies(["kreative_id_key"]);
 
+  const { data, isLoading, isSuccess } = useQuery({
+    queryKey: ["docustreams"],
+    queryFn: async () => {
+      return await getDocuStreamsForClinic({
+        key: cookies.kreative_id_key,
+      });
+    },
+  });
+
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="docustreams" gradientType="regular" />
@@ -68,7 +79,12 @@ export default function DocuStreams() {
               </h1>
             )}
           </PageHeader>
-          <DocuStreamsTable />
+          <DocuStreamsTable
+            data={data}
+            isLoading={isLoading}
+            isSuccess={isSuccess}
+            showingActive={true}
+          />
         </Container>
       </div>
     </Authenticate>

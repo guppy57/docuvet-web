@@ -23,6 +23,8 @@ import { getClinic, updateClinic } from "@/lib/clinics";
 import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
+import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -175,7 +177,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             <h2 className="pb-2 text-2xl font-bold tracking-tight">
               Clinic name
             </h2>
-            <p className="text-neutrals-8 pb-4 text-sm">
+            <p className="text-neutrals-8 pb-4 text-md">
               This will be viewable only to veterinarians and staff in your
               clinic.
             </p>
@@ -217,7 +219,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             <h2 className="pb-2 text-2xl font-bold tracking-tight">
               Clinic address
             </h2>
-            <p className="text-neutrals-8 pb-4 text-sm">
+            <p className="text-neutrals-8 pb-4 text-md">
               This should be the physical address of your location and does not
               need to specifically be a billing address.
             </p>
@@ -368,6 +370,39 @@ export default function ClinicContent(props: ClinicContentProps) {
               </div>
             </form>
           </Form>
+        </div>
+      </div>
+      <SectionDivider />
+      <div>
+        <div className="mb-4">
+          <span className="py-1 px-3 rounded-full border border-brand-forrest text-brand-forrest font-medium">
+            Clinic override
+          </span>
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight pb-2">
+          Auto-delete your clinic&apos;s Docustream audio files
+        </h2>
+        <p className="text-md text-neutrals-10 mb-6">
+          You can enable auto-deletion of your clinic&apos;s Docustream audio
+          files after they have been processed from our servers.{" "}
+          <span className="font-bold text-brand-forrest tracking-tight">
+            This will override auto-delete schedules for any providers in your
+            clinic. Your clinic&apos;s audio files will instead use the settings
+            below.
+          </span>
+        </p>
+        <div className="w-1/2">
+          {isLoading && <ChangeTitleSkeleton />}
+          {isSuccess && data && (
+            <ClinicAutoDeleteForm
+              ksn={account.ksn}
+              isAdmin={props.isAdmin}
+              currentTtl={data?.clinic.audio_file_ttl || 18250}
+              currentIsOverriding={
+                data?.clinic.is_overriding_audio_file_ttl || false
+              }
+            />
+          )}
         </div>
       </div>
       <SectionDivider />

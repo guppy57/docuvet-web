@@ -81,7 +81,6 @@ function Page(): JSX.Element | undefined {
     const start_time = new Date(data.start_time);
     const hours = start_time.getHours();
     const minutes = start_time.getMinutes();
-    const month = start_time.getMonth();
     const ampm = hours >= 12 ? "pm" : "am";
     const hours12 = hours > 12 ? hours - 12 : hours;
     const startTime = `${hours12}:${getFormattedMinutes(minutes)} ${ampm}`;
@@ -219,6 +218,8 @@ function Page(): JSX.Element | undefined {
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
+                    provider_id={data.provider_id}
+                    hasAudio={!data.is_audio_deleted}
                   />
                 </TabsContent>
                 <TabsContent value="notes">

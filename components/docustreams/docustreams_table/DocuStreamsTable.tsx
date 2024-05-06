@@ -3,10 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getDocuStreamsForClinic } from "@/lib/docustreams";
-import { useCookies } from "react-cookie";
+import { useQueryClient } from "@tanstack/react-query";
 import DSTableSkeleton from "../DSTableSkeleton";
+import { useToast } from "@/components/ui/use-toast";
 import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
 import {
   MicrophoneStage,
@@ -19,6 +18,7 @@ import {
   Note,
   EnvelopeSimple,
   ArrowLineLeft,
+  ArrowBendUpLeft,
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
 import getMonth from "@/lib/getMonth";
@@ -30,21 +30,25 @@ import DeleteDSButton from "../DeleteDSButton";
 import { motion } from "framer-motion";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import StatusChangeButton from "../StatusChangeButton";
+import { updateDocuStream } from "@/lib/docustreams";
+import { useCookies } from "react-cookie";
 
-export default function DocuStreamsTable() {
+export default function DocuStreamsTable({
+  data,
+  isLoading,
+  isSuccess,
+  showingActive,
+}: {
+  data: any;
+  isLoading: boolean;
+  isSuccess: boolean;
+  showingActive: boolean;
+}) {
   const queryClient = useQueryClient();
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
   const [docustream, setDocuStream] = useState<IDocuStream | null>(null);
-
-  const { data, isLoading, isSuccess } = useQuery({
-    queryKey: ["docustreams"],
-    queryFn: async () => {
-      return await getDocuStreamsForClinic({
-        key: cookies.kreative_id_key,
-      });
-    },
-  });
+  const [cookies] = useCookies(["kreative_id_key"]);
+  const { toast } = useToast();
 
   function handleRowClick(docustream: IDocuStream) {
     setDocuStream(docustream);
@@ -81,31 +85,35 @@ export default function DocuStreamsTable() {
       {isLoading && <DSTableSkeleton />}
       {isSuccess && data && (
         <Sheet open={open} onOpenChange={setOpen}>
-          <div className="flex items-center justify-start rounded-full space-x-1.5 text-neutrals-8 mb-6">
-            <MicrophoneStage weight="bold" className="h-6 w-6" />
-            <span className="text-xl font-bold">In Progress</span>
-          </div>
-          <DataTable
-            hideSearch={true}
-            pageSizeForPagination={7}
-            onRowClick={handleRowClick}
-            columns={columns}
-            data={_.filter(data?.docustreams, (docustream) => {
-              return docustream.status === "In Progress";
-            })}
-          />
-          <div className="flex items-center justify-start rounded-full space-x-1.5 text-medicalblue-700 mb-6">
-            <Brain weight="bold" className="h-6 w-6" />
-            <span className="text-xl font-bold">Generating</span>
-          </div>
-          <DataTable
-            hideSearch={true}
-            onRowClick={handleRowClick}
-            columns={columns}
-            data={_.filter(data?.docustreams, (docustream) => {
-              return docustream.status === "Generating";
-            })}
-          />
+          {showingActive && (
+            <div>
+              <div className="flex items-center justify-start rounded-full space-x-1.5 text-neutrals-8 mb-6">
+                <MicrophoneStage weight="bold" className="h-6 w-6" />
+                <span className="text-xl font-bold">In Progress</span>
+              </div>
+              <DataTable
+                hideSearch={true}
+                pageSizeForPagination={7}
+                onRowClick={handleRowClick}
+                columns={columns}
+                data={_.filter(data?.docustreams, (docustream) => {
+                  return docustream.status === "In Progress";
+                })}
+              />
+              <div className="flex items-center justify-start rounded-full space-x-1.5 text-medicalblue-700 mb-6">
+                <Brain weight="bold" className="h-6 w-6" />
+                <span className="text-xl font-bold">Generating</span>
+              </div>
+              <DataTable
+                hideSearch={true}
+                onRowClick={handleRowClick}
+                columns={columns}
+                data={_.filter(data?.docustreams, (docustream) => {
+                  return docustream.status === "Generating";
+                })}
+              />
+            </div>
+          )}
           <div className="flex items-center justify-start rounded-full space-x-1.5 text-seafoam-700 mb-6">
             <FlagCheckered weight="bold" className="h-6 w-6" />
             <span className="text-xl font-bold">Ready for review</span>
@@ -303,12 +311,13 @@ export default function DocuStreamsTable() {
                 </div>
               )}
             </SheetHeader>
-            {docustream?.patient && ["Generating", "Ready", "Completed"].includes(docustream?.status || "") && (
-              <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
+            {docustream?.patient &&
+              ["Generating", "Ready", "Completed"].includes(
+                docustream?.status || ""
+              ) && (
+                <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
                   <PatientAvatar
-                    speciesName={
-                      docustream?.patient.species.name
-                    }
+                    speciesName={docustream?.patient.species.name}
                     iconInt={docustream?.patient.icon_int}
                     className="w-12 h-12"
                   />
@@ -324,15 +333,14 @@ export default function DocuStreamsTable() {
                     </p>
                   </div>
                 </div>
-            )}
-            {!docustream?.patient && ["Ready", "Completed"].includes(docustream?.status || "") &&
+              )}
+            {!docustream?.patient &&
+              ["Ready", "Completed"].includes(docustream?.status || "") &&
               docustream?.inferred_patient_name &&
               docustream?.inferred_patient_species && (
                 <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
                   <PatientAvatar
-                    speciesName={
-                      docustream?.inferred_patient_species
-                    }
+                    speciesName={docustream?.inferred_patient_species}
                     iconInt={2}
                     className="w-12 h-12"
                   />
@@ -355,7 +363,11 @@ export default function DocuStreamsTable() {
               <div className="space-y-3">
                 <div>
                   <Link
-                    href={`/dash/docustreams/${docustream?.id}?tab=transcript`}
+                    href={
+                      showingActive
+                        ? `/dash/docustreams/${docustream?.id}?tab=transcript`
+                        : `/dash/archive/${docustream?.id}?tab=transcript`
+                    }
                   >
                     <motion.div
                       whileHover={{
@@ -380,7 +392,13 @@ export default function DocuStreamsTable() {
                   </Link>
                 </div>
                 <div>
-                  <Link href={`/dash/docustreams/${docustream?.id}?tab=notes`}>
+                  <Link
+                    href={
+                      showingActive
+                        ? `/dash/docustreams/${docustream?.id}?tab=notes`
+                        : `/dash/archive/${docustream?.id}?tab=notes`
+                    }
+                  >
                     <motion.div
                       whileHover={{
                         scale: 0.97,
@@ -404,7 +422,13 @@ export default function DocuStreamsTable() {
                   </Link>
                 </div>
                 <div className="pb-3">
-                  <Link href={`/dash/docustreams/${docustream?.id}?tab=email`}>
+                  <Link
+                    href={
+                      showingActive
+                        ? `/dash/docustreams/${docustream?.id}?tab=email`
+                        : `/dash/archive/${docustream?.id}?tab=email`
+                    }
+                  >
                     <motion.div
                       whileHover={{
                         scale: 0.97,
@@ -497,6 +521,11 @@ export default function DocuStreamsTable() {
                 <div className="space-y-3">
                   <EditDSButton
                     docustreamId={docustream?.id}
+                    queryKey={
+                      showingActive
+                        ? ["docustreams"]
+                        : ["docustreams", "archived"]
+                    }
                     parentCallback={handleEdit}
                   >
                     <motion.div
@@ -520,7 +549,50 @@ export default function DocuStreamsTable() {
                       </div>
                     </motion.div>
                   </EditDSButton>
+                  {!showingActive && (
+                    <motion.div
+                      whileHover={{
+                        scale: 0.97,
+                        transition: { duration: 0.1 },
+                      }}
+                      whileTap={{ scale: 0.92 }}
+                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
+                    >
+                      <div
+                        className="flex justify-start items-center space-x-2.5"
+                        onClick={async () => {
+                          await updateDocuStream({
+                            key: cookies.kreative_id_key,
+                            id: docustream?.id,
+                            data: {
+                              is_active: true,
+                            },
+                          });
+                          await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+                          setOpen(false);
+                          toast({
+                            title: "DocuStream un-archived 📚",
+                            description:
+                              "The DocuStream has been successfully restored.",
+                          });
+                        }}
+                      >
+                        <div className="flex justify-start items-center space-x-2.5">
+                          <div className="p-2 rounded-lg bg-seafoam-50">
+                            <ArrowBendUpLeft
+                              weight="bold"
+                              className="w-6 h-6 text-brand-forrest"
+                            />
+                          </div>
+                          <p className="font-medium text-neutrals-13">
+                            Restore this Docustream
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
                   <DeleteDSButton
+                    isArchived={!showingActive}
                     docustreamId={docustream?.id}
                     parentCallback={handleDelete}
                   >

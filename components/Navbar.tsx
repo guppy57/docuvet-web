@@ -19,6 +19,7 @@ import {
   Bell,
   MagnifyingGlass,
   CalendarBlank,
+  Archive,
   Microphone,
   AddressBook,
   GearSix,
@@ -99,22 +100,6 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 </div>
               </Link>
             </CommandItem>
-            {/* <CommandItem
-              className={
-                props.activeLink === "appointments" ? "hidden" : "block"
-              }
-            >
-              <Link href="/dash/appointments">
-                <div className="flex items-center space-x-2">
-                  <CalendarBlank
-                    weight="bold"
-                    size={18}
-                    className="text-brand-forrest"
-                  />
-                  <p className="text-sm font-medium">Appointments</p>
-                </div>
-              </Link>
-            </CommandItem> */}
             <CommandItem
               className={props.activeLink === "directory" ? "hidden" : "block"}
             >
@@ -132,14 +117,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-      <div className="animated sticky z-10 backdrop-blur-lg">
+      <div className="animated sticky backdrop-blur-lg">
         {props.gradientType === "fullPageGreen" && (
           <div className="background-gradient-green animated" />
         )}
         {props.gradientType === "regular" && (
           <div className="background-gradient animated" />
         )}
-        <nav className="relative z-[200] flex w-[100%] items-center justify-between p-4">
+        <nav className="relative z-30 flex w-[100%] items-center justify-between p-4">
           <Link href="/dash/docustreams">
             <motion.div
               className="flex items-center"
@@ -180,31 +165,6 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </p>
                   </Link>
                 </motion.div>
-                {/* <motion.div
-                  whileHover={{
-                    scale: 0.97,
-                    transition: { duration: 0.1 },
-                  }}
-                  whileTap={{ scale: 0.92 }}
-                >
-                  <Link
-                    href="/dash/appointments"
-                    className={
-                      "flex items-center space-x-1 " +
-                      (props.activeLink === "appointments"
-                        ? ""
-                        : "opacity-[50%]")
-                    }
-                  >
-                    <CalendarBlank
-                      weight="bold"
-                      className="h-auto w-6 sm:w-5"
-                    />
-                    <p className="hidden text-sm font-medium sm:block">
-                      Appointments
-                    </p>
-                  </Link>
-                </motion.div> */}
                 <motion.div
                   whileHover={{
                     scale: 0.97,
@@ -222,6 +182,26 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     <AddressBook weight="bold" className="h-auto w-6 sm:w-5" />
                     <p className="hidden text-sm font-medium sm:block">
                       Directory
+                    </p>
+                  </Link>
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                >
+                  <Link
+                    href="/dash/archive"
+                    className={
+                      "flex items-center space-x-1 " +
+                      (props.activeLink === "archive" ? "" : "opacity-[50%]")
+                    }
+                  >
+                    <Archive weight="bold" className="h-auto w-6 sm:w-5" />
+                    <p className="hidden text-sm font-medium sm:block">
+                      Archive
                     </p>
                   </Link>
                 </motion.div>
@@ -336,7 +316,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         Your profile
                       </p>
                     </TooltipContent>
-                    <PopoverContent className="mt-1 max-w-64">
+                    <PopoverContent className="mt-1 max-w-64 z-[100]">
                       <div>
                         <div className="border-neutrals-4 flex items-start space-x-2 border-b-2 pb-2 align-top">
                           <Image

@@ -1,3 +1,5 @@
+import _ from "lodash";
+import { useMemo } from "react";
 import { Plus, Notepad } from "@phosphor-icons/react/dist/ssr";
 import { getAppointmentTypes } from "@/lib/appointment_types";
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +21,7 @@ interface AppointmentTypesManagerProps {
 }
 
 export default function AppointmentTypesManager(
-  props: AppointmentTypesManagerProps
+  props: AppointmentTypesManagerProps,
 ) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
@@ -34,10 +36,17 @@ export default function AppointmentTypesManager(
     queryKey: ["sections"],
     queryFn: async () => {
       const data = await getSections(cookies.kreative_id_key);
-      console.log(data);
       return data;
     },
   });
+
+  const sortedTypes = useMemo(() => {
+    if (isSuccess) {
+      return _.sortBy(data.appointment_types, "id");
+    }
+
+    return [];
+  }, [data, isSuccess]);
 
   return (
     <Tabs defaultValue={"0"} className="block w-full">
@@ -61,7 +70,7 @@ export default function AppointmentTypesManager(
               dir="vertical"
               className="space-y-2 flex flex-col items-start"
             >
-              {data.appointment_types.map((type: any, index: number) => (
+              {sortedTypes.map((type: any, index: number) => (
                 <TabsTrigger key={type.id} value={index.toString()}>
                   <motion.div
                     whileHover={{
@@ -82,7 +91,7 @@ export default function AppointmentTypesManager(
           {isLoading && <SingleApptSkeleton />}
           {isSuccess &&
             sectionsQuery.isSuccess &&
-            data.appointment_types.map((type: any, index: number) => {
+            sortedTypes.map((type: any, index: number) => {
               return (
                 <TabsContent key={type.id} value={index.toString()}>
                   <SingleType
@@ -91,7 +100,7 @@ export default function AppointmentTypesManager(
                     isAdmin={props.isAdmin}
                     typeId={type.id}
                     title={type.title}
-                  additional_description={type.additional_description}
+                    additional_description={type.additional_description}
                     clinic_id={type.clinic_id}
                     created_at={type.created_at}
                     queryFn={getAppointmentTypes(cookies.kreative_id_key)}
@@ -109,7 +118,7 @@ export default function AppointmentTypesManager(
                             };
                           }),
                         };
-                      }
+                      },
                     )}
                   />
                 </TabsContent>
