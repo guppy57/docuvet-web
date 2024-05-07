@@ -127,6 +127,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
         data: {
           title: data.title,
           patient_id: data.patient_id,
+          is_updating_patient: true,
         },
       });
     },
