@@ -8,7 +8,7 @@ import {
   DialogClose,
   DialogFooter,
   DialogOverlay,
-  DialogPortal
+  DialogPortal,
 } from "@/components/ui/dialog2";
 import {
   Form,
@@ -56,7 +56,7 @@ import PatientAvatar from "@/components/patients/PatientAvatar";
 
 interface NewPatientDialogProps {
   children: React.ReactNode;
-  parentCallback?: (customerId: number) => void;
+  parentCallback?: (patientId: number) => void;
   customerId?: number;
   allowNewCustomer?: boolean;
   bg?: string;
@@ -115,13 +115,10 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["patients"] }).then(() => {
-        if (props.parentCallback) {
-          props.parentCallback(data.patient.id);
-        }
-
+        if (props.parentCallback) props.parentCallback(data.patient.id);
         toast({
           title: "New Patient created! 🎉",
-          description: "You can now select them for appointments.",
+          description: "You can now select them for Docustreams.",
         });
         setOpen(false);
         setTimeout(() => {
@@ -141,7 +138,6 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
   });
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
-    console.log("Submitting...");
     await mutateAsync(values);
   }
 
@@ -182,129 +178,6 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
           )}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="mt-3">
-                <FormField
-                  control={form.control}
-                  name="customer_id"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <Popover open={popOpen} onOpenChange={setPopOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              disabled={
-                                props.customerId !== undefined ? true : false
-                              }
-                              className={cn(
-                                "w-full justify-between",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value ? (
-                                <span className="flex items-center space-x-2">
-                                  <CustomerAvatar
-                                    iconInt={
-                                      cleanedCustomers.find(
-                                        (customer: any) =>
-                                          customer.value === field.value
-                                      )?.icon
-                                    }
-                                    className="w-6 h-6"
-                                  />
-                                  <span className="font-medium">
-                                    {
-                                      cleanedCustomers.find(
-                                        (customer: any) =>
-                                          customer.value === field.value
-                                      )?.name
-                                    }
-                                  </span>
-                                  <span className="text-neutrals-7 text-[13px]">
-                                    {
-                                      cleanedCustomers.find(
-                                        (customer: any) =>
-                                          customer.value === field.value
-                                      )?.email
-                                    }
-                                  </span>
-                                </span>
-                              ) : (
-                                "Select customer..."
-                              )}
-                              <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent align="start" className="w-[400px] p-0">
-                          <Command className="h-[250px]">
-                            <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
-                              <CommandInput placeholder="Search customers..." />
-                              {props.allowNewCustomer && (
-                                <NewCustomerDialog
-                                  parentCallback={handleNewCustomer}
-                                >
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="flex items-center space-x-1 m-1"
-                                  >
-                                    <Plus className="h-4 w-4 shrink-0" />
-                                    <span className="text-xs">Add new</span>
-                                  </Button>
-                                </NewCustomerDialog>
-                              )}
-                            </div>
-                            <CommandEmpty>No customer found.</CommandEmpty>
-                            <CommandGroup>
-                              {cleanedCustomers.map((customer: any) => {
-                                return (
-                                  <CommandItem
-                                    value={customer.value}
-                                    key={customer.value}
-                                    className="mb-1.5"
-                                    onSelect={() => {
-                                      form.setValue(
-                                        "customer_id",
-                                        customer.value
-                                      );
-                                      setCustomer(customer.value);
-                                      setPopOpen(false);
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        customer.value === field.value
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      )}
-                                    />
-                                    <span className="flex items-center space-x-2">
-                                      <CustomerAvatar
-                                        iconInt={customer.icon}
-                                        className="w-5 h-5"
-                                      />
-                                      <span className="font-medium">
-                                        {customer.name}
-                                      </span>
-                                      <span className="text-neutrals-7 text-[13px]">
-                                        {customer.email}
-                                      </span>
-                                    </span>
-                                  </CommandItem>
-                                );
-                              })}
-                            </CommandGroup>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -358,6 +231,129 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
                   )}
                 />
               </div>
+              <div className="mt-3">
+                <FormField
+                  control={form.control}
+                  name="customer_id"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <Popover open={popOpen} onOpenChange={setPopOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              disabled={
+                                props.customerId !== undefined ? true : false
+                              }
+                              className={cn(
+                                "w-full justify-between",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              {field.value ? (
+                                <span className="flex items-center space-x-2">
+                                  <CustomerAvatar
+                                    iconInt={
+                                      cleanedCustomers.find(
+                                        (customer: any) =>
+                                          customer.value === field.value,
+                                      )?.icon
+                                    }
+                                    className="w-6 h-6"
+                                  />
+                                  <span className="font-medium">
+                                    {
+                                      cleanedCustomers.find(
+                                        (customer: any) =>
+                                          customer.value === field.value,
+                                      )?.name
+                                    }
+                                  </span>
+                                  <span className="text-neutrals-7 text-[13px]">
+                                    {
+                                      cleanedCustomers.find(
+                                        (customer: any) =>
+                                          customer.value === field.value,
+                                      )?.email
+                                    }
+                                  </span>
+                                </span>
+                              ) : (
+                                "Select customer..."
+                              )}
+                              <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent align="start" className="w-[400px] p-0">
+                          <Command className="h-[250px]">
+                            <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
+                              <CommandInput placeholder="Search customers..." />
+                              {props.allowNewCustomer && (
+                                <NewCustomerDialog
+                                  parentCallback={handleNewCustomer}
+                                >
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex items-center space-x-1 m-1"
+                                  >
+                                    <Plus className="h-4 w-4 shrink-0" />
+                                    <span className="text-xs">Add new</span>
+                                  </Button>
+                                </NewCustomerDialog>
+                              )}
+                            </div>
+                            <CommandEmpty>No customer found.</CommandEmpty>
+                            <CommandGroup>
+                              {cleanedCustomers.map((customer: any) => {
+                                return (
+                                  <CommandItem
+                                    value={customer.value}
+                                    key={customer.value}
+                                    className="mb-1.5"
+                                    onSelect={() => {
+                                      form.setValue(
+                                        "customer_id",
+                                        customer.value,
+                                      );
+                                      setCustomer(customer.value);
+                                      setPopOpen(false);
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        customer.value === field.value
+                                          ? "opacity-100"
+                                          : "opacity-0",
+                                      )}
+                                    />
+                                    <span className="flex items-center space-x-2">
+                                      <CustomerAvatar
+                                        iconInt={customer.icon}
+                                        className="w-5 h-5"
+                                      />
+                                      <span className="font-medium">
+                                        {customer.name}
+                                      </span>
+                                      <span className="text-neutrals-7 text-[13px]">
+                                        {customer.email}
+                                      </span>
+                                    </span>
+                                  </CommandItem>
+                                );
+                              })}
+                            </CommandGroup>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </form>
           </Form>
           <DialogFooter>
@@ -365,7 +361,6 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
               type="submit"
               className="w-full"
               onClick={form.handleSubmit(onSubmit)}
-              animated
               fullWidth
             >
               {form.formState.isSubmitting ? (
