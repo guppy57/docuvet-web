@@ -1,5 +1,4 @@
 import * as React from "react";
-import Image from "next/image";
 import { X, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import Dropzone, {
   type DropzoneProps,
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
+import { useToast } from "@/components/ui/use-toast";
 
 interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -91,6 +91,8 @@ interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function FileUploader(props: FileUploaderProps) {
+  const { toast } = useToast();
+
   const {
     value: valueProp,
     onValueChange,
@@ -113,12 +115,18 @@ export function FileUploader(props: FileUploaderProps) {
   const onDrop = React.useCallback(
     (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
       if (!multiple && maxFiles === 1 && acceptedFiles.length > 1) {
-        toast.error("Cannot upload more than 1 file at a time");
+        toast({
+          title: "There was an error",
+          description: "Cannot upload more than one file",
+        });
         return;
       }
 
       if ((files?.length ?? 0) + acceptedFiles.length > maxFiles) {
-        toast.error(`Cannot upload more than ${maxFiles} files`);
+        toast({
+          title: "There was an error",
+          description: `Cannot upload more than ${maxFiles} files`,
+        });
         return;
       }
 
@@ -134,7 +142,10 @@ export function FileUploader(props: FileUploaderProps) {
 
       if (rejectedFiles.length > 0) {
         rejectedFiles.forEach(({ file }) => {
-          toast.error(`File ${file.name} was rejected`);
+          toast({
+            title: "There was an error",
+            description: `File ${file.name} was rejected`,
+          });
         });
       }
 
@@ -146,14 +157,20 @@ export function FileUploader(props: FileUploaderProps) {
         const target =
           updatedFiles.length > 0 ? `${updatedFiles.length} files` : `file`;
 
-        toast.promise(onUpload(updatedFiles), {
-          loading: `Uploading ${target}...`,
-          success: () => {
+        onUpload(updatedFiles)
+          .then(() => {
             setFiles([]);
-            return `${target} uploaded`;
-          },
-          error: `Failed to upload ${target}`,
-        });
+            toast({
+              title: "Files uploaded",
+              description: `${target} uploaded successfully`,
+            });
+          })
+          .catch(() => {
+            toast({
+              title: "There was an error",
+              description: `Failed to upload ${target}`,
+            });
+          });
       }
     },
 
@@ -271,7 +288,7 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
   return (
     <div className="relative flex items-center space-x-4">
       <div className="flex flex-1 space-x-4">
-        <DSAudioFile className="w-12 h-12 -ml-4" />
+        <DSAudioFile className="w-12 h-12" />
         <div className="flex w-full flex-col gap-2">
           <div className="space-y-px">
             <p className="line-clamp-1 text-sm font-medium text-foreground/80">
@@ -298,4 +315,8 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
       </div>
     </div>
   );
+}
+
+function isFileWithPreview(file: File): file is File & { preview: string } {
+  return "preview" in file && typeof file.preview === "string";
 }

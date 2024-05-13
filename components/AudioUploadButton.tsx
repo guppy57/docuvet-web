@@ -17,7 +17,12 @@ export default function AudioUploadButton() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size={"sm"} variant="default" className="text-xs h-6 rounded-full" animated>
+        <Button
+          size={"sm"}
+          variant="default"
+          className="text-xs h-6 rounded-full"
+          animated
+        >
           Upload audio
         </Button>
       </DialogTrigger>
@@ -29,10 +34,23 @@ export default function AudioUploadButton() {
           </DialogDescription>
         </DialogHeader>
         <FileUploader
+          value={files}
           maxFiles={10}
           maxSize={8 * 1024 * 1024 * 1024}
           onValueChange={setFiles}
+          multiple={true}
         />
+        {files.length > 0 && (
+          <div>
+            <Button
+              onClick={() => {
+                console.log(files);
+              }}
+            >
+              Save
+            </Button>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
