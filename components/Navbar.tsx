@@ -40,6 +40,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getClinic } from "@/lib/clinics";
 import { motion } from "framer-motion";
+import AudioUploadButton from "@/components/AudioUploadButton";
 
 interface NavbarProps {
   activeLink: string;
@@ -229,6 +230,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
             </div>
             <TooltipProvider>
               <div className="flex items-center justify-end space-x-2">
+                <AudioUploadButton />
+                
                 {/* <Tooltip>
                   <TooltipTrigger asChild>
                     <div
