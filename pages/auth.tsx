@@ -32,7 +32,7 @@ export default function AuthPage() {
     // takes the given key and creates a new cookie, then redirects user to admin page
     // adds the cookie for the client side
     setCookie("kreative_id_key", key, {
-      secure: true,
+      secure: process.env.NEXT_PUBLIC_ENV === "development" ? false : true,
       sameSite: "strict",
       path: "/",
     });
