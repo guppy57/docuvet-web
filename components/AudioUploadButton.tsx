@@ -29,7 +29,7 @@ export default function AudioUploadButton({
   const [docustream, setDocustream] = React.useState<any>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"uploading" | "creating" | "done">(
-    "uploading" // TODO: change to "uploading"
+    "uploading"
   );
 
   const createDocustreamMutation = useMutation({

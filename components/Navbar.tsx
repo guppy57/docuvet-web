@@ -20,6 +20,8 @@ import {
   Bell,
   MagnifyingGlass,
   CalendarBlank,
+  Record,
+  UploadSimple,
   Archive,
   Microphone,
   AddressBook,
@@ -44,6 +46,7 @@ import { getClinic } from "@/lib/clinics";
 import { motion } from "framer-motion";
 import AudioUploadButton from "@/components/AudioUploadButton";
 import ProviderOnlyDialog from "@/components/ProviderOnlyDialog";
+import RecordButton from "@/components/RecordButton";
 
 interface NavbarProps {
   activeLink: string;
@@ -248,10 +251,15 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     <Button
                       size={"sm"}
                       variant="default"
-                      className="text-xs h-6 rounded-full"
+                      className="text-xs h-6 rounded-full flex items-center justify-center"
                       animated
                     >
-                      Upload audio
+                      <UploadSimple
+                        weight="bold"
+                        size={12}
+                        className="mr-1.5 text-white"
+                      />
+                      Upload
                     </Button>
                   </AudioUploadButton>
                 )}
@@ -260,10 +268,49 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     <Button
                       size={"sm"}
                       variant="default"
-                      className="text-xs h-6 rounded-full"
+                      className="text-xs h-6 rounded-full flex items-center justify-center"
                       animated
                     >
-                      Upload audio
+                      <UploadSimple
+                        weight="bold"
+                        size={12}
+                        className="mr-1.5 text-white"
+                      />
+                      Upload
+                    </Button>
+                  </ProviderOnlyDialog>
+                )}
+                {isProvider && (
+                  <RecordButton>
+                    <Button
+                      size={"sm"}
+                      variant="default"
+                      className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
+                      animated
+                    >
+                      <Record
+                        weight="bold"
+                        size={12}
+                        className="mr-1.5 text-white"
+                      />
+                      Record
+                    </Button>
+                  </RecordButton>
+                )}
+                {!isProvider && (
+                  <ProviderOnlyDialog message="Recording audio is currently a feature that only Providers can use. If there has been a mistake, please contact your administrator or reach us at Kreative Support.">
+                    <Button
+                      size={"sm"}
+                      variant="default"
+                      className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
+                      animated
+                    >
+                      <Record
+                        weight="bold"
+                        size={12}
+                        className="mr-1.5 text-white"
+                      />
+                      Record
                     </Button>
                   </ProviderOnlyDialog>
                 )}
