@@ -21,9 +21,6 @@ export async function getAppointmentTypes(key: string) {
   });
 
   const data = await response.json();
-
-  console.log(data);
-
   return data;
 }
 

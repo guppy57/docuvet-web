@@ -12,3 +12,22 @@ export async function deleteAudioForDocustream({ key, docustreamId }: { key: str
 
   return response;
 }
+
+export async function uploadAudioForDocustream({ key, docustreamId, files }: { key: string, docustreamId: number, files: File[] }) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${docustreamId}/audio`;
+
+  const formData = new FormData();
+  files.forEach((file) => {
+    formData.append("audioFiles", file);
+  });
+
+  const response = await fetch(requestUrl, {
+    method: 'PUT',
+    headers: {
+      "Kreative-Id-Key": key,
+    },
+    body: formData,
+  });
+
+  return response;
+}

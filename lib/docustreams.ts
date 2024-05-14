@@ -1,11 +1,27 @@
+export async function createDocuStream(key: string) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams`;
+
+  const response = await fetch(requestUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
+}
+
 export async function getDocuStreamsForClinic(props: { key: string }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/docustreams`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -18,10 +34,10 @@ export async function getArchivedDocuStreams(props: { key: string }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/archive`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -30,14 +46,14 @@ export async function getArchivedDocuStreams(props: { key: string }) {
   return data;
 }
 
-export async function getDocuStreamById(props: { key: string, id: string }) {
+export async function getDocuStreamById(props: { key: string; id: string }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -46,14 +62,14 @@ export async function getDocuStreamById(props: { key: string, id: string }) {
   return data;
 }
 
-export async function deleteDocuStream(props: { key: string, id: number }) {
+export async function deleteDocuStream(props: { key: string; id: number }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}`;
 
   await fetch(requestUrl, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -61,14 +77,14 @@ export async function deleteDocuStream(props: { key: string, id: number }) {
   return true;
 }
 
-export async function archiveDocusStream(props: { key: string, id: number }) {
+export async function archiveDocusStream(props: { key: string; id: number }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/archive`;
 
   await fetch(requestUrl, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -76,14 +92,18 @@ export async function archiveDocusStream(props: { key: string, id: number }) {
   return true;
 }
 
-export async function updateDocuStream(props: { key: string, id: number, data: any }) {
+export async function updateDocuStream(props: {
+  key: string;
+  id: number;
+  data: any;
+}) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}`;
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify(props.data),
@@ -93,14 +113,14 @@ export async function updateDocuStream(props: { key: string, id: number, data: a
   return data;
 }
 
-export async function getDocuStreamEmail(props: { key: string, id: number }) {
+export async function getDocuStreamEmail(props: { key: string; id: number }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/email`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -109,15 +129,18 @@ export async function getDocuStreamEmail(props: { key: string, id: number }) {
   return data;
 }
 
-
-export async function reviseDocustreamEmail(props: { key: string, id: number, email: string }) {
+export async function reviseDocustreamEmail(props: {
+  key: string;
+  id: number;
+  email: string;
+}) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/email`;
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify({ email: props.email }),
@@ -127,15 +150,14 @@ export async function reviseDocustreamEmail(props: { key: string, id: number, em
   return data;
 }
 
-
-export async function getDocuStreamNotes(props: { key: string, id: number }) {
+export async function getDocuStreamNotes(props: { key: string; id: number }) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.id}/notes`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -155,10 +177,10 @@ export async function upsertDocustreamField(props: UpsertFieldProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.docustreamId}/field`;
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify({ field_id: props.fieldId, value: props.value }),
