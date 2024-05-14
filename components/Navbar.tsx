@@ -280,23 +280,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </ProviderOnlyDialog>
                 )}
-                {isProvider && (
-                  <RecordButton>
-                    <Button
-                      size={"sm"}
-                      variant="default"
-                      className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
-                      animated
-                    >
-                      <Record
-                        weight="bold"
-                        size={12}
-                        className="mr-1.5 text-white"
-                      />
-                      Record
-                    </Button>
-                  </RecordButton>
-                )}
+                {isProvider && <RecordButton />}
                 {!isProvider && (
                   <ProviderOnlyDialog message="Recording audio is currently a feature that only Providers can use. If there has been a mistake, please contact your administrator or reach us at Kreative Support.">
                     <Button
