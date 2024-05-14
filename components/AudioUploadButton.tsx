@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog2";
 import { useCookies } from "react-cookie";
 import { FileUploader } from "@/components/file-uploader";
-import { uploadAudioForDocustream } from "@/lib/audio";
 import { createDocuStream } from "@/lib/docustreams";
 import { useMutation } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
@@ -27,7 +26,6 @@ export default function AudioUploadButton() {
   const createDocustreamMutation = useMutation({
     mutationFn: async (key: string) => await createDocuStream(key),
     onSuccess: async (data) => {
-      console.log(data);
       setDocustream(data.docustream);
       setStage("creating");
     },
@@ -37,8 +35,6 @@ export default function AudioUploadButton() {
     const key = cookies.kreative_id_key;
     await createDocustreamMutation.mutateAsync(key);
   };
-
-  const uploadAudio = async () => {};
 
   return (
     <Dialog>

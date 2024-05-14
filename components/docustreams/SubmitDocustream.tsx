@@ -36,6 +36,8 @@ import { Button } from "@/components/ui/button";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { useToast } from "@/components/ui/use-toast";
+import { updateDocuStream } from "@/lib/docustreams";
+import { uploadAudioForDocustream } from "@/lib/audio";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import { getAppointmentTypes } from "@/lib/appointment_types";
 import { getPatients } from "@/lib/patients";
@@ -53,7 +55,7 @@ interface SubmitDocustreamProps {
 
 const FormSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
-  appt_type_id: z.string().nullable(),
+  appt_type_id: z.string(),
   patient_id: z.number().optional().nullable(),
 });
 
@@ -71,8 +73,6 @@ export default function SubmitDocustream({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       title: docustream?.title,
-      appt_type_id: null,
-      patient_id: null,
     },
   });
 
@@ -110,7 +110,27 @@ export default function SubmitDocustream({
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async (data: any) => {
       console.log(data);
-      // make sure to parse appt_type_id to int
+
+      const apptTypeId = parseInt(data.appt_type_id);
+
+      await updateDocuStream({
+        key: cookies.kreative_id_key,
+        id: docustream.id,
+        data: {
+          title: data.title,
+          appointment_type_id: apptTypeId,
+          patient_id: data.patient_id,
+          is_updating_patient: true,
+        },
+      });
+
+      console.log(files);
+
+      return await uploadAudioForDocustream({
+        key: cookies.kreative_id_key,
+        docustreamId: docustream.id,
+        files,
+      });
     },
     onSuccess: (data) => {
       console.log(data);
