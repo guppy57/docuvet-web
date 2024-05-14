@@ -20,6 +20,10 @@ export default function RecordButton() {
   const [recordingStatus, setRecordingStatus] = useState<string>("inactive");
   const [audioChunks, setAudioChunks] = useState<any>([]);
   const [audio, setAudio] = useState<any>(null);
+  const [duration, setDuration] = useState<number>(0);
+
+  // create a ref for an interval
+  const interval = useRef<any>(null);
 
   const [stage, setStage] = useState<"recording" | "creating" | "done">(
     "recording"
@@ -27,6 +31,11 @@ export default function RecordButton() {
 
   const clear = () => {
     setAudio(null);
+    setAudioChunks([]);
+    setDuration(0);
+    clearInterval(interval.current);
+    setRecordingStatus("inactive");
+    setStage("recording");
   };
 
   const startRecording = async () => {
@@ -76,6 +85,11 @@ export default function RecordButton() {
       mediaRecorder.current.onstart = (event: any) => {
         console.log("Recording started");
         console.log("timestamp", event.timeStamp);
+
+        // use the interval to track the duration of the recording
+        interval.current = setInterval(() => {
+          setDuration((prev) => prev + 1);
+        }, 1000);
       };
 
       // @ts-ignore
@@ -96,6 +110,7 @@ export default function RecordButton() {
       //creates a playable URL from the blob file.
       const audioUrl = URL.createObjectURL(audioBlob);
       // stop the interval
+      clearInterval(interval.current);
       setAudio(audioUrl);
       setAudioChunks([]);
     };
@@ -128,6 +143,7 @@ export default function RecordButton() {
               <DialogTitle>Record Audio</DialogTitle>
               <DialogClose />
             </DialogHeader>
+            <p>{duration}</p>
             {recordingStatus === "recording" ? (
               <button onClick={stopRecording} type="button">
                 Stop Recording
