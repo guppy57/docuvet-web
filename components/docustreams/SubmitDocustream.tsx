@@ -124,8 +124,6 @@ export default function SubmitDocustream({
         },
       });
 
-      console.log(files);
-
       return await uploadAudioForDocustream({
         key: cookies.kreative_id_key,
         docustreamId: docustream.id,
@@ -133,6 +131,7 @@ export default function SubmitDocustream({
       });
     },
     onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       console.log(data);
     },
   });
