@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useMemo } from "react";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
@@ -33,6 +34,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
 import useLogout from "@/hooks/useLogout";
 import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
@@ -40,6 +42,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getClinic } from "@/lib/clinics";
 import { motion } from "framer-motion";
+import AudioUploadButton from "@/components/AudioUploadButton";
+import ProviderOnlyDialog from "@/components/ProviderOnlyDialog";
 
 interface NavbarProps {
   activeLink: string;
@@ -68,6 +72,16 @@ export default function Navbar(props: NavbarProps): JSX.Element {
       return data;
     },
   });
+
+  const isProvider = useMemo(() => {
+    for (const role of account.roles) {
+      if (role.rid === "DOCUVET_PROVIDER") {
+        return true;
+      }
+    }
+
+    return false;
+  }, [account]);
 
   const handleLogout = (e: any) => {
     // prevents default button click behavior
@@ -229,6 +243,30 @@ export default function Navbar(props: NavbarProps): JSX.Element {
             </div>
             <TooltipProvider>
               <div className="flex items-center justify-end space-x-2">
+                {isProvider && (
+                  <AudioUploadButton>
+                    <Button
+                      size={"sm"}
+                      variant="default"
+                      className="text-xs h-6 rounded-full"
+                      animated
+                    >
+                      Upload audio
+                    </Button>
+                  </AudioUploadButton>
+                )}
+                {!isProvider && (
+                  <ProviderOnlyDialog message="Uploading audio is currently a feature that only Providers can use. If there has been a mistake, please contact your administrator or reach us at Kreative Support.">
+                    <Button
+                      size={"sm"}
+                      variant="default"
+                      className="text-xs h-6 rounded-full"
+                      animated
+                    >
+                      Upload audio
+                    </Button>
+                  </ProviderOnlyDialog>
+                )}
                 {/* <Tooltip>
                   <TooltipTrigger asChild>
                     <div

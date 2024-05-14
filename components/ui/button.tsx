@@ -38,6 +38,7 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   animated?: boolean;
+  animatedSize?: "shrink" | "grow";
   fullWidth?: boolean;
 }
 
@@ -48,7 +49,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <motion.div
           whileHover={{
-            scale: 0.95,
+            scale: props.animatedSize === "shrink" ? 0.95 : 1.02,
             transition: { duration: 0.1 },
           }}
           whileTap={{ scale: 0.92 }}
