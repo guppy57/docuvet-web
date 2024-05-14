@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogClose,
+  DialogFooter,
 } from "@/components/ui/dialog2";
 import { useCookies } from "react-cookie";
 import { FileUploader } from "@/components/file-uploader";
@@ -15,15 +16,20 @@ import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
+import PatientAvatar from "@/components/patients/PatientAvatar";
 
-export default function AudioUploadButton() {
+export default function AudioUploadButton({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const queryClient = useQueryClient();
   const [files, setFiles] = React.useState<File[]>([]);
   const [cookies] = useCookies(["kreative_id_key"]);
   const [docustream, setDocustream] = React.useState<any>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"uploading" | "creating" | "done">(
-    "uploading"
+    "uploading" // TODO: change to "uploading"
   );
 
   const createDocustreamMutation = useMutation({
@@ -53,33 +59,28 @@ export default function AudioUploadButton() {
     await createDocustreamMutation.mutateAsync(key);
   };
 
+  const clear = async () => {
+    setFiles([]);
+    setStage("uploading");
+    setErrorMessage(null);
+    if (stage === "creating" && docustream) {
+      await deleteDocuStream({
+        key: cookies.kreative_id_key,
+        id: docustream?.id,
+      });
+      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+    }
+  };
+
   return (
     <Dialog
       onOpenChange={async (isOpen) => {
         if (!isOpen) {
-          setFiles([]);
-          setStage("uploading");
-          setErrorMessage(null);
-          if (stage === "creating" && docustream) {
-            await deleteDocuStream({
-              key: cookies.kreative_id_key,
-              id: docustream?.id,
-            });
-            queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-          }
+          await clear();
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          size={"sm"}
-          variant="default"
-          className="text-xs h-6 rounded-full"
-          animated
-        >
-          Upload audio
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         {stage === "uploading" && (
           <div>
@@ -136,11 +137,67 @@ export default function AudioUploadButton() {
             <SubmitDocustream
               docustream={docustream}
               files={files}
-              onSuccess={() => setStage("done")}
+              onSuccess={(newDocustream: any) => {
+                setDocustream(newDocustream);
+                setStage("done");
+              }}
             />
           </div>
         )}
-        {stage === "done" && <div>Done</div>}
+        {stage === "done" && (
+          <div>
+            <DialogHeader>
+              <DialogTitle>Your notes are generating 🔥</DialogTitle>
+              <DialogDescription className="pb-4">
+                You will have your transcript, notes, and client facing email in
+                3-5 minutes.
+              </DialogDescription>
+              <div className="p-6 rounded-lg bg-white border border-neutrals-4 divide-y-2 space-y-1">
+                <div className="flex items-baseline justify-between">
+                  <p className="text-brand-forrest font-medium">Title</p>
+                  <p>{docustream?.title}</p>
+                </div>
+                <div className="flex items-baseline justify-between pt-1">
+                  <p className="text-brand-forrest font-medium">
+                    Appointment Type
+                  </p>
+                  <p>{docustream?.appointment_type.title}</p>
+                </div>
+                <div className="flex items-baseline justify-between pt-1">
+                  <p className="text-brand-forrest font-medium">
+                    Attached Patient
+                  </p>
+                  <p>
+                    {docustream?.patient ? (
+                      <span className="flex items-center">
+                        <PatientAvatar
+                          speciesName={docustream?.patient.species.name}
+                          iconInt={docustream?.patient.icon_int}
+                          className="mr-2 w-5 h-5"
+                        />
+                        {docustream?.patient.name}
+                      </span>
+                    ) : (
+                      <span className="italic text-neutrals-7">
+                        No patient attached
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+              <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
+                <DialogClose>
+                  <Button variant="secondary" className="w-full">
+                    Close this dialog
+                  </Button>
+                </DialogClose>
+                <Button onClick={async () => await clear()}>
+                  Upload more audio
+                </Button>
+              </DialogFooter>
+            </DialogHeader>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );

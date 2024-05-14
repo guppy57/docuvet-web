@@ -50,7 +50,7 @@ import { Spinner } from "@/components/ui/spinner";
 interface SubmitDocustreamProps {
   docustream: any;
   files: File[];
-  onSuccess: () => void;
+  onSuccess: (newDocustream: any) => void;
 }
 
 const FormSchema = z.object({
@@ -113,7 +113,7 @@ export default function SubmitDocustream({
 
       const apptTypeId = parseInt(data.appt_type_id);
 
-      await updateDocuStream({
+      const response = await updateDocuStream({
         key: cookies.kreative_id_key,
         id: docustream.id,
         data: {
@@ -124,15 +124,19 @@ export default function SubmitDocustream({
         },
       });
 
-      return await uploadAudioForDocustream({
+      console.log(response);
+
+      await uploadAudioForDocustream({
         key: cookies.kreative_id_key,
         docustreamId: docustream.id,
         files,
       });
+
+      return response.docustream;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-      console.log(data);
+      onSuccess(data);
     },
   });
 
@@ -366,7 +370,6 @@ export default function SubmitDocustream({
           </form>
         </Form>
         <Button
-          animated
           fullWidth
           animatedSize="grow"
           className="w-full mt-5"
@@ -377,7 +380,7 @@ export default function SubmitDocustream({
           {isPending ? (
             <div className="flex items-center justify-center">
               <Spinner size="small" className="text-white" />
-              <span className="ml-2">Submitting...</span>
+              <span className="ml-2">Uploading and submitting...</span>
             </div>
           ) : (
             `Submit Docustream with ${files.length} files`
