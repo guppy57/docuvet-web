@@ -152,7 +152,7 @@ export default function AudioUploadButton({
                 You will have your transcript, notes, and client facing email in
                 3-5 minutes.
               </DialogDescription>
-              <div className="p-6 rounded-lg bg-white border border-neutrals-5 divide-y-2 space-y-1">
+              <div className="px-6 py-4 rounded-lg bg-white border border-neutrals-5 divide-y-2 space-y-1">
                 <div className="flex items-baseline justify-between">
                   <p className="text-brand-forrest font-medium">Title</p>
                   <p>{docustream?.title}</p>
