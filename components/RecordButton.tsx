@@ -17,14 +17,16 @@ import { Spinner } from "@/components/ui/spinner";
 import { useCookies } from "react-cookie";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
+import { isChrome } from "react-device-detect";
 
-const mimeType = "audio/mp4";
+const mimeType = isChrome ? "audio/webm" : "audio/mp4";
 
 export default function RecordButton() {
   const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
   const [docustream, setDocustream] = useState<any>(null);
   const [permission, setPermission] = useState(false);
+  const [stream, setStream] = useState<any>(null);
   const mediaRecorder = useRef(null);
   const [recordingStatus, setRecordingStatus] = useState<string>("inactive");
   const [audioChunks, setAudioChunks] = useState<any>([]);
@@ -63,8 +65,8 @@ export default function RecordButton() {
       .then((streamData) => {
         setPermission(true);
 
-        console.log("Recording started", streamData);
-        setRecordingStatus("recording");
+        console.log("streamData", streamData);
+        setStream(streamData);
 
         //create new Media recorder instance using the stream
         const media = new MediaRecorder(streamData, { mimeType });
@@ -93,6 +95,7 @@ export default function RecordButton() {
         // @ts-ignore
         mediaRecorder.current.onstart = (event: any) => {
           console.log("Recording started");
+          setRecordingStatus("recording");
           console.log("timestamp", event.timeStamp);
 
           // use the interval to track the duration of the recording
