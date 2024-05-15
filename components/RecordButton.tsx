@@ -11,15 +11,15 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Record } from "@phosphor-icons/react/dist/ssr";
-import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
+import { createDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { useCookies } from "react-cookie";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
-import { isChrome } from "react-device-detect";
+import { isChrome, isFirefox } from "react-device-detect";
 
-const mimeType = isChrome ? "audio/webm" : "audio/mp4";
+const mimeType = (isChrome || isFirefox) ? "audio/webm" : "audio/mp4";
 
 export default function RecordButton() {
   const queryClient = useQueryClient();
@@ -61,7 +61,14 @@ export default function RecordButton() {
     }
 
     navigator.mediaDevices
-      .getUserMedia({ audio: true })
+      .getUserMedia({
+        video: false,
+        audio: {
+          autoGainControl: true,
+          echoCancellation: true,
+          noiseSuppression: true,
+        },
+      })
       .then((streamData) => {
         setPermission(true);
 
@@ -69,7 +76,7 @@ export default function RecordButton() {
         setStream(streamData);
 
         //create new Media recorder instance using the stream
-        const media = new MediaRecorder(streamData, { mimeType });
+        const media = new MediaRecorder(streamData);
 
         //set the MediaRecorder instance to the mediaRecorder ref
         // @ts-ignore
