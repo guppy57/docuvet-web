@@ -118,8 +118,13 @@ export default function RecordButton() {
     //stops the recording instance
     // @ts-ignore
     mediaRecorder.current.stop();
+
     // @ts-ignore
     mediaRecorder.current.onstop = () => {
+      stream.getTracks().forEach((track: any) => {
+        track.stop();
+        track.enabled = false;
+      });
       //creates a blob file from the audiochunks data
       const audioBlob = new Blob(audioChunks, { type: mimeType });
       //creates a playable URL from the blob file.
