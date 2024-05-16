@@ -143,11 +143,10 @@ export default function Transcript(props: TranscriptProps) {
               <div className="flex items-center space-x-2 justify-end">
                 <DialogTrigger asChild>
                   <Button
-                    variant={"outline"}
+                    variant="outline"
                     className="hover:border-red-100 hover:bg-red-100 hover:text-red-600"
                   >
-                    <TrashSimple weight="bold" className="w-4 h-4 mr-2" />
-                    <p className="text-md font-medium">Delete file</p>
+                    <TrashSimple weight="bold" className="w-4 h-4" />
                   </Button>
                 </DialogTrigger>
               </div>
