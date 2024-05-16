@@ -32,8 +32,12 @@ export default function RecordButton() {
   const [audioChunks, setAudioChunks] = useState<any>([]);
   const [audio, setAudio] = useState<any>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
+
+  const [startTime, setStartTime] = useState<Date>(0);
+  const [remaining, setRemaining] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
   const interval = useRef<any>(null);
+
   const [stage, setStage] = useState<"recording" | "creating" | "done">(
     "recording"
   );
@@ -46,6 +50,20 @@ export default function RecordButton() {
     setRecordingStatus("inactive");
     setStage("recording");
   };
+
+  const intervalCallback = () => {
+    if (mediaRecorder.current.state === "recording") {
+      setDuration((prev) => prev + 1);
+    }
+  };
+
+  const timeoutCallback = () => {
+    intervalCallback();
+
+    setStartTime(new Date());
+
+    interval.current = setInterval(intervalCallback, 1000);
+  }
 
   const startRecording = async () => {
     if (!("MediaRecorder" in window)) {
@@ -96,15 +114,12 @@ export default function RecordButton() {
         // @ts-ignore
         mediaRecorder.current.onstart = (event: any) => {
           console.log("Recording started");
+
+          setStartTime(new Date());
           setRecordingStatus("recording");
-          console.log("timestamp", event.timeStamp);
 
           // use the interval to track the duration of the recording
-          // interval.current = setInterval(() => {
-          //   if (mediaRecorder.current.state === "recording") {
-          //     setDuration((prev) => prev + 1);
-          //   }
-          // }, 1000);
+          interval.current = setInterval(intervalCallback, 1000);      
         };
 
         // @ts-ignore
@@ -131,11 +146,12 @@ export default function RecordButton() {
       const audioBlob = new Blob(audioChunks, { type: mimeType });
       //creates a playable URL from the blob file.
       const audioUrl = URL.createObjectURL(audioBlob);
+
       // create a File object from the blob
       const file = new File([audioBlob], "audio.mp4", { type: mimeType });
       setAudioFile(file);
       // stop the interval
-      // clearInterval(interval.current);
+      clearInterval(interval.current);
       setAudio(audioUrl);
       setAudioChunks([]);
       setRecordingStatus("inactive");
@@ -145,6 +161,14 @@ export default function RecordButton() {
   function pauseRecording() {
     if (mediaRecorder && mediaRecorder.current.state === "recording") {
       mediaRecorder.current.pause();
+
+      const remaining = (new Date() - startTime) - (1000 * duration);
+
+      console.log("remaining", remaining)
+
+      setRemaining(remaining);
+      clearInterval(interval.current);
+
       setRecordingStatus("paused");
     }
   }
@@ -152,7 +176,9 @@ export default function RecordButton() {
   function resumeRecording() {
     if (mediaRecorder && mediaRecorder.current.state === "paused") {
       mediaRecorder.current.resume();
+
       setRecordingStatus("recording");
+      setTimeout(timeoutCallback, remaining);
     }
   }
 
@@ -172,7 +198,8 @@ export default function RecordButton() {
 
     const formattedHours = hours < 10 ? `0${hours}` : hours;
     const formattedMins = minutes < 10 ? `0${minutes}` : minutes;
-    const formattedSecs = remainingSeconds < 10 ? `0${remainingSeconds}` : remainingSeconds;
+    const formattedSecs =
+      remainingSeconds < 10 ? `0${remainingSeconds}` : remainingSeconds;
 
     return `${formattedHours}:${formattedMins}:${formattedSecs}`;
   };
