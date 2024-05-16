@@ -1,4 +1,4 @@
-export async function createDocuStream(key: string) {
+export async function createDocuStream(key: string, startTime?: string) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams`;
 
   const response = await fetch(requestUrl, {
@@ -8,6 +8,7 @@ export async function createDocuStream(key: string) {
       Accept: "application/json",
       "Kreative-Id-Key": key,
     },
+    body: JSON.stringify({ start_time: startTime }),
   });
 
   const data = await response.json();
