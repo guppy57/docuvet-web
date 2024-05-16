@@ -17,16 +17,17 @@ import {
   TrashSimple,
   Stop,
   DownloadSimple,
+  HandWaving,
 } from "@phosphor-icons/react/dist/ssr";
 import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useCookies } from "react-cookie";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import { isChrome, isFirefox } from "react-device-detect";
-
 
 const mimeType = isChrome || isFirefox ? "audio/webm" : "audio/mp4";
 
@@ -224,7 +225,8 @@ export default function RecordButton() {
   }
 
   const createDocustreamMutation = useMutation({
-    mutationFn: async (key: string) => await createDocuStream(key, startTime.toUTCString()),
+    mutationFn: async (key: string) =>
+      await createDocuStream(key, trueStartTime.toUTCString()),
     onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       setDocustream(data.docustream);
@@ -255,7 +257,7 @@ export default function RecordButton() {
     }
 
     setIsPaused(!isPaused);
-  }
+  };
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -313,7 +315,7 @@ export default function RecordButton() {
           Record
         </Button>
       </DialogTrigger>
-      <DialogContent showDefaultClose={false}>
+      <DialogContent showDefaultClose={false} className="bg-neutrals-3">
         {stage === "recording" && (
           <div>
             <DialogHeader className="flex flex-row items-center justify-between">
@@ -442,6 +444,21 @@ export default function RecordButton() {
                     "Upload and create Docustream"
                   )}
                 </Button>
+                {isFirefox && (
+                  <Alert className="mt-4">
+                    <HandWaving
+                      weight="bold"
+                      size={20}
+                      className="text-neutrals-10"
+                    />
+                    <AlertTitle>Quick note about Firefox browsers</AlertTitle>
+                    <AlertDescription>
+                      We detected you&apos;re recording with Firefox. Please
+                      note that recordings in Firefox will be quieter than other
+                      browsers.
+                    </AlertDescription>
+                  </Alert>
+                )}
               </div>
             ) : null}
           </div>
