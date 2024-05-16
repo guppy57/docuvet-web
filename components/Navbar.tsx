@@ -282,7 +282,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </ProviderOnlyDialog>
                 )}
-                {isProvider && <RecordButton />}
+                {isProvider && !isMobile && <RecordButton />}
                 {isProvider && isMobile && (
                   <DownloadAppDialog
                     message="For the best recording experience on
