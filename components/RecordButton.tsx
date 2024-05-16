@@ -428,7 +428,7 @@ export default function RecordButton() {
                 <audio ref={audioRef} src={audio} controls={false}></audio>
                 <Progress
                   value={progress}
-                  className="w-full mt-4 h-3 text-brand-deepocean"
+                  className="w-full mt-4 h-3"
                   max={100}
                 />
                 <Button
