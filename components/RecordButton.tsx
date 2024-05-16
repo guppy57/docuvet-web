@@ -27,7 +27,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useCookies } from "react-cookie";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
-import { isChrome, isFirefox } from "react-device-detect";
+import { isChrome, isFirefox, isMobile } from "react-device-detect";
 
 const mimeType = isChrome || isFirefox ? "audio/webm" : "audio/mp4";
 
@@ -300,6 +300,12 @@ export default function RecordButton() {
       onOpenChange={async (value: boolean) => {
         if (!value) {
           await clear();
+        } else {
+          if (isMobile && isFirefox) {
+            alert(
+              "To use Kreative DocuVet on Firefox Mobile, please switch to Desktop Site."
+            );
+          }
         }
       }}
     >
@@ -390,7 +396,7 @@ export default function RecordButton() {
                       />
                     </Button>
                   )}
-                  <a download href={audio}>
+                  <a download="New Recording" href={audio}>
                     <Button
                       variant={"ghost"}
                       type="button"
