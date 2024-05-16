@@ -44,8 +44,8 @@ export default function RecordButton() {
   const [isPaused, setIsPaused] = useState<boolean>(true);
   const [progress, setProgress] = useState<number>(0);
   const audioRef = useRef(null);
-  const [startTime, setStartTime] = useState<Date>(0);
-  const [trueStartTime, setTrueStartTime] = useState<Date>(0);
+  const [startTime, setStartTime] = useState<any>(0);
+  const [trueStartTime, setTrueStartTime] = useState<any>(0);
   const [remaining, setRemaining] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
   const interval = useRef<any>(null);
@@ -88,6 +88,24 @@ export default function RecordButton() {
     interval.current = setInterval(intervalCallback, 1000);
   };
 
+  const getMediaConstraints = () => {
+    const constraints = {
+      video: false,
+      audio: {
+        autoGainControl: true,
+        echoCancellation: true,
+        noiseSuppression: true,
+      },
+    };
+
+    if (isFirefox) {
+      constraints.audio.noiseSuppression = false;
+      constraints.audio.echoCancellation = false;
+    }
+
+    return constraints;
+  };
+
   const startRecording = async () => {
     if (!("MediaRecorder" in window)) {
       alert(
@@ -96,14 +114,7 @@ export default function RecordButton() {
     }
 
     navigator.mediaDevices
-      .getUserMedia({
-        video: false,
-        audio: {
-          autoGainControl: true,
-          echoCancellation: true,
-          noiseSuppression: true,
-        },
-      })
+      .getUserMedia(getMediaConstraints())
       .then((streamData) => {
         setPermission(true);
 
