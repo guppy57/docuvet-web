@@ -19,7 +19,7 @@ import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import { isChrome, isFirefox } from "react-device-detect";
 
-const mimeType = (isChrome || isFirefox) ? "audio/webm" : "audio/mp4";
+const mimeType = isChrome || isFirefox ? "audio/webm" : "audio/mp4";
 
 export default function RecordButton() {
   const queryClient = useQueryClient();
@@ -48,12 +48,6 @@ export default function RecordButton() {
   };
 
   const startRecording = async () => {
-    // implement checking with the Permissions API (only works on chrome)
-    // const permission = await navigator.permissions.query( { name: "microphone" } );
-    // if (permission.state === "granted") {}
-
-    console.log("getMicrophonePermission");
-
     if (!("MediaRecorder" in window)) {
       alert(
         "The MediaRecorder API is not supported in your browser and you will not be able to record audio in this browser."
@@ -106,9 +100,11 @@ export default function RecordButton() {
           console.log("timestamp", event.timeStamp);
 
           // use the interval to track the duration of the recording
-          interval.current = setInterval(() => {
-            setDuration((prev) => prev + 1);
-          }, 1000);
+          // interval.current = setInterval(() => {
+          //   if (mediaRecorder.current.state === "recording") {
+          //     setDuration((prev) => prev + 1);
+          //   }
+          // }, 1000);
         };
 
         // @ts-ignore
@@ -121,7 +117,6 @@ export default function RecordButton() {
   };
 
   const stopRecording = () => {
-    setRecordingStatus("inactive");
     //stops the recording instance
     // @ts-ignore
     mediaRecorder.current.stop();
@@ -140,11 +135,26 @@ export default function RecordButton() {
       const file = new File([audioBlob], "audio.mp4", { type: mimeType });
       setAudioFile(file);
       // stop the interval
-      clearInterval(interval.current);
+      // clearInterval(interval.current);
       setAudio(audioUrl);
       setAudioChunks([]);
+      setRecordingStatus("inactive");
     };
   };
+
+  function pauseRecording() {
+    if (mediaRecorder && mediaRecorder.current.state === "recording") {
+      mediaRecorder.current.pause();
+      setRecordingStatus("paused");
+    }
+  }
+
+  function resumeRecording() {
+    if (mediaRecorder && mediaRecorder.current.state === "paused") {
+      mediaRecorder.current.resume();
+      setRecordingStatus("recording");
+    }
+  }
 
   const createDocustreamMutation = useMutation({
     mutationFn: async (key: string) => await createDocuStream(key),
@@ -154,6 +164,18 @@ export default function RecordButton() {
       setStage("creating");
     },
   });
+
+  const getDurationString = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+
+    const formattedHours = hours < 10 ? `0${hours}` : hours;
+    const formattedMins = minutes < 10 ? `0${minutes}` : minutes;
+    const formattedSecs = remainingSeconds < 10 ? `0${remainingSeconds}` : remainingSeconds;
+
+    return `${formattedHours}:${formattedMins}:${formattedSecs}`;
+  };
 
   return (
     <Dialog
@@ -179,14 +201,27 @@ export default function RecordButton() {
         {stage === "recording" && (
           <div>
             <DialogHeader>
-              <DialogTitle>Record Audio</DialogTitle>
-              <DialogClose />
+              <DialogTitle className="flex items-center justify-start">
+                <Record
+                  weight="fill"
+                  size={24}
+                  className={`mr-2 text-red-500 ${
+                    recordingStatus === "recording"
+                      ? "animate-pulse"
+                      : "opacity-50"
+                  }`}
+                />
+                {`${getDurationString(duration)}`}
+              </DialogTitle>
             </DialogHeader>
-            <p>{duration}</p>
-            {recordingStatus === "recording" ? (
-              <button onClick={stopRecording} type="button">
-                Stop Recording
-              </button>
+            {recordingStatus === "recording" || recordingStatus === "paused" ? (
+              <div>
+                <button onClick={stopRecording} type="button">
+                  Stop Recording
+                </button>
+                <button onClick={pauseRecording}>Pause Recording</button>
+                <button onClick={resumeRecording}>Resume Recording</button>
+              </div>
             ) : null}
             {audio ? (
               <div className="audio-container">
