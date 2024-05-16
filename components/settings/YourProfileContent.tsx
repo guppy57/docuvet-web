@@ -38,7 +38,7 @@ export default function YourProfileContent() {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["user", account.ksn],
     queryFn: async () => {
       const data = await getUser({
@@ -81,7 +81,7 @@ export default function YourProfileContent() {
     form.reset({
       title: data?.veterinarian.title || "",
     });
-  }, [isLoading, form, data]);
+  }, [isPending, form, data]);
 
   return (
     <Container>
@@ -97,7 +97,7 @@ export default function YourProfileContent() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    {isLoading ? <ChangeTitleSkeleton /> : null}
+                    {isPending ? <ChangeTitleSkeleton /> : null}
                     {isSuccess ? (
                       <div>
                         <FormControl>
@@ -245,7 +245,7 @@ export default function YourProfileContent() {
           are removed from our servers without having to manually delete them.
         </p>
         <div className="w-1/2">
-          {isLoading && <ChangeTitleSkeleton />}
+          {isPending && <ChangeTitleSkeleton />}
           {isSuccess && data && (
             <AutoDeleteForm
               ksn={account.ksn}

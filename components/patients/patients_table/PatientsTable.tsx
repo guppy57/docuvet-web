@@ -22,7 +22,7 @@ export default function PatientsTable() {
   const [speciesId, setSpeciesId] = useState(0);
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["patients"],
     queryFn: async () => {
       const patients = await getPatients({ key: cookies.kreative_id_key });
@@ -50,7 +50,7 @@ export default function PatientsTable() {
 
   return (
     <div>
-      {isLoading && <TableSkeleton count={15} />}
+      {isPending && <TableSkeleton count={15} />}
       {isSuccess && data && (
         <div>
           <Sheet open={open} onOpenChange={setOpen}>

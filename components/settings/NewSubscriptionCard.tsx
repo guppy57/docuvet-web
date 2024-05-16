@@ -165,7 +165,7 @@ function PriceDetails(props: PriceDetailsProps) {
 export default function NewSubscriptionCard() {
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["providers_count"],
     queryFn: async () => {
       return await getProviderCount({
@@ -174,7 +174,7 @@ export default function NewSubscriptionCard() {
     },
   });
 
-  if (isLoading) {
+  if (isPending) {
     return <TrialCardSkeleton />;
   }
 

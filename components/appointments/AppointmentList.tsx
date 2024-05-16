@@ -79,7 +79,7 @@ export default function AppointmentList({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isLoading,
+    isPending,
   } = useInfiniteQuery({
     queryKey: ["appointments", direction, providerFilter],
     queryFn: async ({ pageParam }) => {
@@ -233,7 +233,7 @@ export default function AppointmentList({
             />
           </p>
         )}
-        {isLoading &&
+        {isPending &&
           [...Array(5)].map((_, i) => (
             <div key={i} className="pb-12">
               <ApptCardSkeleton />

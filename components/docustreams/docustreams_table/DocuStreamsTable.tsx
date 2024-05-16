@@ -36,12 +36,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function DocuStreamsTable({
   data,
-  isLoading,
+  isPending,
   isSuccess,
   showingActive,
 }: {
   data: any;
-  isLoading: boolean;
+  isPending: boolean;
   isSuccess: boolean;
   showingActive: boolean;
 }) {
@@ -83,7 +83,7 @@ export default function DocuStreamsTable({
 
   return (
     <div>
-      {isLoading && <DSTableSkeleton />}
+      {isPending && <DSTableSkeleton />}
       {isSuccess && data && (
         <Sheet open={open} onOpenChange={setOpen}>
           {showingActive && (

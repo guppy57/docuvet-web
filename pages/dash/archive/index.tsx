@@ -10,7 +10,7 @@ import { getArchivedDocuStreams } from "@/lib/docustreams";
 export default function ArchivePage() {
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", "archived"],
     queryFn: async () => {
       return await getArchivedDocuStreams({
@@ -31,7 +31,7 @@ export default function ArchivePage() {
           </PageHeader>
           <DocuStreamsTable
             data={data}
-            isLoading={isLoading}
+            isPending={isPending}
             isSuccess={isSuccess}
             showingActive={false}
           />

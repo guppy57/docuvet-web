@@ -23,7 +23,7 @@ export default function CustomersTable() {
   const [email, setEmail] = useState("");
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["customers"],
     queryFn: async () => {
       const customers = await getCustomers({ key: cookies.kreative_id_key });
@@ -53,7 +53,7 @@ export default function CustomersTable() {
 
   return (
     <div>
-      {isLoading && <TableSkeleton count={15} />}
+      {isPending && <TableSkeleton count={15} />}
       {isSuccess && data && (
         <div>
           <Sheet open={open} onOpenChange={setOpen}>

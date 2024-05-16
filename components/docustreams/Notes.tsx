@@ -197,7 +197,7 @@ export default function Notes(props: NotesProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_notes", props.docustream_id],
     queryFn: async () => {
       return await getDocuStreamNotes({
@@ -473,7 +473,7 @@ export default function Notes(props: NotesProps) {
           </div>
         </div>
       )}
-      {isLoading && <SingleApptSkeleton />}
+      {isPending && <SingleApptSkeleton />}
     </div>
   );
 }

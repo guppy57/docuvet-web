@@ -77,7 +77,7 @@ function PatientItem(props: PatientItemProps) {
 export default function PatientManager(props: PatientManager) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["patients", props.customerId],
     queryFn: async () => {
       return await getPatients({
@@ -99,7 +99,7 @@ export default function PatientManager(props: PatientManager) {
           </Button>
         </NewPatientDialog>
       </div>
-      {isLoading && (
+      {isPending && (
         <div className="rounded-xl border border-neutrals-5 divide-y-2">
           <div className="flex items-center p-2">
             <Skeleton className="w-6 h-6 rounded-full" />
