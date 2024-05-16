@@ -300,13 +300,14 @@ export default function RecordButton() {
       onOpenChange={async (value: boolean) => {
         if (!value) {
           await clear();
-        } else {
-          if (isMobile && isFirefox) {
-            alert(
-              "To use Kreative DocuVet on Firefox Mobile, please switch to Desktop Site."
-            );
-          }
         }
+        // } else {
+        //   if (isMobile && isFirefox) {
+        //     alert(
+        //       "To use Kreative DocuVet on Firefox Mobile, please switch to Desktop Site."
+        //     );
+        //   }
+        // }
       }}
     >
       <DialogTrigger>
