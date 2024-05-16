@@ -300,7 +300,7 @@ export default function OnboardingIndex() {
                           <div className="mb-4 pt-2 font-medium text-brand-forrest">
                             Which species do you serve?
                           </div>
-                          {species.isLoading && (
+                          {species.isPending && (
                             <div className="grid grid-cols-2">
                               <div className="space-y-2">
                                 {Array.from({ length: 5 }).map((_, i) => (

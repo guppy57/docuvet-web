@@ -20,7 +20,7 @@ export default function Email(props: EmailProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["appointment_email", props.appointment_id],
     queryFn: async () => {
       return await getAppointmentEmail({
@@ -58,7 +58,7 @@ export default function Email(props: EmailProps) {
     return newText;
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <EmailSkeleton />;
   }
 

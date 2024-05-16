@@ -21,7 +21,7 @@ export default function BillingContent(props: BillingContentProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [spinning, setSpinning] = useState(false);
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["subscription"],
     queryFn: async () => {
       const data = await getSubscription({
@@ -54,7 +54,7 @@ export default function BillingContent(props: BillingContentProps) {
           </p>
         </div>
         <div className="col-span-2">
-          {isLoading && <SubscriptionCardSkeleton />}
+          {isPending && <SubscriptionCardSkeleton />}
           {isSuccess && data && data.status !== "canceled" && (
             <SubscriptionCard
               plan_type={data.plan_type}

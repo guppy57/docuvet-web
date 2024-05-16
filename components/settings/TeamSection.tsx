@@ -49,7 +49,7 @@ export default function TeamSection(props: TeamSectionProps) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["team"],
     queryFn: async () => {
       const data = await getAccountList({
@@ -202,7 +202,7 @@ export default function TeamSection(props: TeamSectionProps) {
           </div>
         </div>
       </div>
-      {isLoading && <TableSkeleton count={5} />}
+      {isPending && <TableSkeleton count={5} />}
       {isSuccess && (
         <Table
           pagination={false}

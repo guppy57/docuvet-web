@@ -33,7 +33,7 @@ export default function FreeTrialOnboarding() {
     if (userRoles.isSubscribed) router.push("/dash/docustreams");
   }, [userRoles, router]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["providers_count"],
     queryFn: async () => {
       return await getProviderCount({
@@ -86,7 +86,7 @@ export default function FreeTrialOnboarding() {
               </div>
             </div>
             <div className="col-span-2">
-              {isLoading && <TrialCardSkeleton />}
+              {isPending && <TrialCardSkeleton />}
               {isSuccess && <FreeTrialCard providers={data?.providers_count} />}
             </div>
           </div>

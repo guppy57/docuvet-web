@@ -48,7 +48,7 @@ export default function Transcript(props: TranscriptProps) {
     return `${patientName}_${species}.m4a`;
   }, []);
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
     queryFn: async () => {
       const transcript = await getDocuStreamTranscript({
@@ -112,7 +112,7 @@ export default function Transcript(props: TranscriptProps) {
     },
   });
 
-  if (isLoading) {
+  if (isPending) {
     return <TranscriptSkeleton />;
   }
 

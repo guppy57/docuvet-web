@@ -25,7 +25,7 @@ export default function AppointmentTypesManager(
 ) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["appointment_types"],
     queryFn: async () => {
       return await getAppointmentTypes(cookies.kreative_id_key);
@@ -64,7 +64,7 @@ export default function AppointmentTypesManager(
               />
             )}
           </div>
-          {isLoading && <TypesListSkeleton />}
+          {isPending && <TypesListSkeleton />}
           {isSuccess && data && sectionsQuery.data && (
             <TabsList
               dir="vertical"
@@ -88,7 +88,7 @@ export default function AppointmentTypesManager(
           )}
         </div>
         <div className="col-span-2 pl-4 -mt-4">
-          {isLoading && <SingleApptSkeleton />}
+          {isPending && <SingleApptSkeleton />}
           {isSuccess &&
             sectionsQuery.isSuccess &&
             sortedTypes.map((type: any, index: number) => {

@@ -48,7 +48,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
     withDefault(StringParam, tab.toString())
   );
 
-  const { isLoading, isError, isSuccess, data } = useQuery({
+  const { isPending, isError, isSuccess, data } = useQuery({
     queryKey: ["docustream", id],
     queryFn: async () => {
       const response = await getDocuStreamById({
@@ -69,7 +69,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
     setTab(tab);
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <ApptPageSkeleton />;
   }
 
@@ -259,7 +259,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
             </Tabs>
           </div>
         )}
-        {tab && isLoading && <div>Loading</div>}
+        {tab && isPending && <div>Loading</div>}
       </div>
     );
   }

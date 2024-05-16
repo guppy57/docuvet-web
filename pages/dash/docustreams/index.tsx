@@ -47,7 +47,7 @@ export default function DocuStreams() {
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams"],
     queryFn: async () => {
       return await getDocuStreamsForClinic({
@@ -81,7 +81,7 @@ export default function DocuStreams() {
           </PageHeader>
           <DocuStreamsTable
             data={data}
-            isLoading={isLoading}
+            isPending={isPending}
             isSuccess={isSuccess}
             showingActive={true}
           />

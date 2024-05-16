@@ -16,7 +16,7 @@ export default function DSRowRight({
 }) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isSuccess, isLoading } = useQuery({
+  const { data, isSuccess, isPending } = useQuery({
     queryKey: ["providers"],
     queryFn: async () => {
       const data = await getProviders({ key: cookies.kreative_id_key });
@@ -24,7 +24,7 @@ export default function DSRowRight({
     },
   });
 
-  if (isLoading) {
+  if (isPending) {
     return <Skeleton className="w-12 h-3" />;
   }
 

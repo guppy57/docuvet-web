@@ -61,7 +61,7 @@ export default function ClinicContent(props: ClinicContentProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["clinic", account.ksn],
     queryFn: async () => {
       const data = await getClinic({
@@ -157,7 +157,7 @@ export default function ClinicContent(props: ClinicContentProps) {
       zip: data?.clinic.zip || "",
       country: data?.clinic.country || "",
     });
-  }, [isLoading, clinicNameForm, addressForm, data]);
+  }, [isPending, clinicNameForm, addressForm, data]);
 
   return (
     <Container>
@@ -190,7 +190,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    {isLoading ? <FormSkeleton /> : null}
+                    {isPending ? <FormSkeleton /> : null}
                     {isSuccess ? (
                       <div>
                         <FormControl>
@@ -233,7 +233,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                   name="address1"
                   render={({ field }) => (
                     <FormItem>
-                      {isLoading ? <FormSkeleton /> : null}
+                      {isPending ? <FormSkeleton /> : null}
                       {isSuccess ? (
                         <div>
                           <FormControl>
@@ -254,7 +254,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                   name="address2"
                   render={({ field }) => (
                     <FormItem>
-                      {isLoading ? <FormSkeleton /> : null}
+                      {isPending ? <FormSkeleton /> : null}
                       {isSuccess ? (
                         <div>
                           <FormControl>
@@ -276,7 +276,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                     name="city"
                     render={({ field }) => (
                       <FormItem>
-                        {isLoading ? <FormSkeleton /> : null}
+                        {isPending ? <FormSkeleton /> : null}
                         {isSuccess ? (
                           <div>
                             <FormControl>
@@ -297,7 +297,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                     name="state"
                     render={({ field }) => (
                       <FormItem>
-                        {isLoading ? <FormSkeleton /> : null}
+                        {isPending ? <FormSkeleton /> : null}
                         {isSuccess ? (
                           <div>
                             <FormControl>
@@ -321,7 +321,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                       name="zip"
                       render={({ field }) => (
                         <FormItem>
-                          {isLoading ? <FormSkeleton /> : null}
+                          {isPending ? <FormSkeleton /> : null}
                           {isSuccess ? (
                             <div>
                               <FormControl>
@@ -344,7 +344,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                       name="country"
                       render={({ field }) => (
                         <FormItem>
-                          {isLoading ? <FormSkeleton /> : null}
+                          {isPending ? <FormSkeleton /> : null}
                           {isSuccess ? (
                             <div>
                               <FormControl>
@@ -392,7 +392,7 @@ export default function ClinicContent(props: ClinicContentProps) {
           </span>
         </p>
         <div className="w-1/2">
-          {isLoading && <ChangeTitleSkeleton />}
+          {isPending && <ChangeTitleSkeleton />}
           {isSuccess && data && (
             <ClinicAutoDeleteForm
               ksn={account.ksn}

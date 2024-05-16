@@ -81,7 +81,7 @@ export default function NaBehaviorManager() {
   const [account] = useAtom(accountStore);
   const [cookies] = useCookies(["kreative_id_key"]);
 
-  const { data, isLoading } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["fieldPreferences", account.ksn],
     queryFn: async () => {
       const data = await getFieldPreferences({
@@ -106,7 +106,7 @@ export default function NaBehaviorManager() {
         with the default output you set here.
       </p>
       <div>
-        {isLoading ? (
+        {isPending ? (
           <ManagerSkeleton />
         ) : (
           <div>

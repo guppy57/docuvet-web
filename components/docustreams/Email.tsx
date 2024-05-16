@@ -38,7 +38,7 @@ export default function Email(props: EmailProps) {
     "idle" | "loading" | "success" | "error"
   >("idle");
 
-  const { isLoading, isSuccess, data } = useQuery({
+  const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_email", props.docustream_id],
     queryFn: async () => {
       return await getDocuStreamEmail({
@@ -89,7 +89,7 @@ export default function Email(props: EmailProps) {
     );
   }
 
-  if (isLoading) {
+  if (isPending) {
     return <EmailSkeleton />;
   }
 
