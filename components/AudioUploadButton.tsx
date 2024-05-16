@@ -9,7 +9,7 @@ import {
   DialogTrigger,
   DialogClose,
   DialogFooter,
-} from "@/components/ui/dialog2";
+} from "@/components/ui/dialog";
 import { useCookies } from "react-cookie";
 import { FileUploader } from "@/components/file-uploader";
 import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
@@ -29,7 +29,7 @@ export default function AudioUploadButton({
   const [docustream, setDocustream] = React.useState<any>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"uploading" | "creating" | "done">(
-    "uploading" // TODO: change to "uploading"
+    "uploading"
   );
 
   const createDocustreamMutation = useMutation({
@@ -81,7 +81,7 @@ export default function AudioUploadButton({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent onInteractOutside={(e) => e.preventDefault()} className="bg-neutrals-3">
         {stage === "uploading" && (
           <div>
             <DialogHeader className="pb-3">
@@ -152,7 +152,7 @@ export default function AudioUploadButton({
                 You will have your transcript, notes, and client facing email in
                 3-5 minutes.
               </DialogDescription>
-              <div className="p-6 rounded-lg bg-white border border-neutrals-4 divide-y-2 space-y-1">
+              <div className="px-6 py-4 rounded-lg bg-white border border-neutrals-5 divide-y-2 space-y-1">
                 <div className="flex items-baseline justify-between">
                   <p className="text-brand-forrest font-medium">Title</p>
                   <p>{docustream?.title}</p>
@@ -187,7 +187,7 @@ export default function AudioUploadButton({
               </div>
               <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
                 <DialogClose>
-                  <Button variant="secondary" className="w-full">
+                  <Button variant="ghost" className="w-full hover:bg-neutrals-5/70">
                     Close this dialog
                   </Button>
                 </DialogClose>

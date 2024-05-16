@@ -157,14 +157,14 @@ export default function DocuStreamsTable({
                   <path
                     d="M0.15 4C0.15 2.97827 0.978273 2.15 2 2.15H23.4879L31.25 9.91213V39.25C31.25 40.2717 30.4217 41.1 29.4 41.1H2C0.978273 41.1 0.15 40.2717 0.15 39.25V4Z"
                     stroke="#E5E5E5"
-                    stroke-width="0.3"
+                    strokeWidth="0.3"
                   />
                   <g filter="url(#filter1_d_1082_906)">
                     <path d="M23.5 10V2L31.5 10H23.5Z" fill="#FBFBFB" />
                     <path
                       d="M23.6 9.9V2.24142L31.2586 9.9H23.6Z"
                       stroke="#F3F3F3"
-                      stroke-width="0.2"
+                      strokeWidth="0.2"
                     />
                   </g>
                   <path
@@ -179,7 +179,7 @@ export default function DocuStreamsTable({
                       width="31.4"
                       height="39.25"
                       filterUnits="userSpaceOnUse"
-                      color-interpolation-filters="sRGB"
+                      colorInterpolationFilters="sRGB"
                     >
                       <feFlood floodOpacity="0" result="BackgroundImageFix" />
                       <feBlend
