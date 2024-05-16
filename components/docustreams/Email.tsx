@@ -96,51 +96,53 @@ export default function Email(props: EmailProps) {
   if (isSuccess && data && !editing) {
     return (
       <div>
-        <PatientTag />
         <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
-          <div className="flex items-center justify-end space-x-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={() => setEditing(!editing)}
-                  >
-                    <PencilSimpleLine
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Edit this note
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={handleCopy}
-                  >
-                    <ClipboardText
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Copy to clipboard
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          <div className="flex items-center justify-between">
+            <PatientTag />
+            <div className="flex items-center justify-end space-x-1">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={() => setEditing(!editing)}
+                    >
+                      <PencilSimpleLine
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Edit this note
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={handleCopy}
+                    >
+                      <ClipboardText
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Copy to clipboard
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
             Client-facing email

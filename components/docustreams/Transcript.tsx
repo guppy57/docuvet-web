@@ -120,23 +120,24 @@ export default function Transcript(props: TranscriptProps) {
     return (
       <Dialog open={open} onOpenChange={setIsOpen}>
         <div className="mb-24">
-          <div className="flex items-center mb-3 font-bold">
-            <PatientAvatar
-              speciesName={props.patientSpecies}
-              iconInt={props.patientIcon}
-              className="w-5 h-5 mr-1.5"
-            />
-            {props.patientName}
-          </div>
           <div className="rounded-xl bg-white border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <DSAudioFile className="h-16" />
               <div>
                 <p className="text-lg font-bold">{audioFileName}</p>
-                <DSProvider
-                  provider_id={props.provider_id}
-                  prefix="recorded by"
-                />
+                <div className="flex items-center justify-start space-x-2">
+                  <DSProvider
+                    provider_id={props.provider_id}
+                    prefix="recorded by"
+                  />
+                  <p>for</p>
+                  <PatientAvatar
+                    speciesName={props.patientSpecies}
+                    iconInt={props.patientIcon}
+                    className="w-5 h-5"
+                  />
+                  <p>{props.patientName}</p>
+                </div>
               </div>
             </div>
             {hasAudio ? (
@@ -193,10 +194,11 @@ export default function Transcript(props: TranscriptProps) {
             <p className="font-bold tracking-tight text-2xl">Are you sure?</p>
           </DialogHeader>
           <p className="text-md">
-            Deleting this audio will permanently delete this file them for all users across your
-            clinic.{" "}
+            Deleting this audio will permanently delete this file them for all
+            users across your clinic.{" "}
             <span className="text-red-600 font-medium">
-              This action is irreversible and you will not be able to recover it.
+              This action is irreversible and you will not be able to recover
+              it.
             </span>
           </p>
           <DialogFooter className="flex items-center gap-2">
