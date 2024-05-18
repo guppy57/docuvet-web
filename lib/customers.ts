@@ -19,13 +19,12 @@ export async function getCustomers({ key }: GetCustomersProps) {
 }
 
 interface NewCustomerProps {
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   key: string;
 }
 
-export async function createCustomer({ firstName, lastName, email, key }: NewCustomerProps) {
+export async function createCustomer({ name, email, key }: NewCustomerProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/customers`;
 
   const response = await fetch(requestUrl, {
@@ -36,8 +35,7 @@ export async function createCustomer({ firstName, lastName, email, key }: NewCus
       "Kreative-Id-Key": key,
     },
     body: JSON.stringify({
-      first_name: firstName,
-      last_name: lastName,
+      name,
       email: email,
     }),
   });
@@ -68,26 +66,24 @@ export async function deleteCustomer({ id, key }: DeleteCustomerProps) {
 
 interface EditCustomerProps {
   id: number;
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   key: string;
 }
 
-export async function editCustomer(props: EditCustomerProps) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/customers/${props.id}`;
+export async function editCustomer({id, key, name, email}: EditCustomerProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/customers/${id}`;
 
   const response = await fetch(requestUrl, {
     method: 'PUT',
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
-      "Kreative-Id-Key": props.key,
+      "Kreative-Id-Key": key,
     },
     body: JSON.stringify({
-      first_name: props.firstName,
-      last_name: props.lastName,
-      email: props.email,
+      name,
+      email: email,
     }),
   });
 

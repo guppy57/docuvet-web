@@ -32,8 +32,7 @@ interface NewCustomerDialogProps {
 }
 
 const FormSchema = z.object({
-  firstName: z.string().min(1, { message: "First name is required" }),
-  lastName: z.string().min(1, { message: "Last name is required" }),
+  name: z.string().min(1, { message: "Name is required" }),
   email: z.string().optional(),
 });
 
@@ -46,8 +45,7 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
       return await createCustomer({
-        firstName: data.firstName,
-        lastName: data.lastName,
+        name: data.name,
         email: data.email || "",
         key: cookies.kreative_id_key,
       });
@@ -70,8 +68,7 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      firstName: "",
-      lastName: "",
+      name: "",
     },
   });
 
@@ -100,26 +97,12 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
-                name="firstName"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
                     <div>
                       <FormControl>
-                        <Input placeholder="First name" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <div>
-                      <FormControl>
-                        <Input placeholder="Last name" {...field} />
+                        <Input placeholder="Name" {...field} />
                       </FormControl>
                     </div>
                     <FormMessage />
