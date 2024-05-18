@@ -80,7 +80,7 @@ export default function PatientsTable() {
                         <span className="text-sm font-medium text-neutrals-8">
                           owned by
                         </span>
-                        <span className="font-bold text-neutrals-13">{`${patient?.customer.first_name} ${patient?.customer.last_name}`}</span>
+                        <span className="font-bold text-neutrals-13">{patient?.customer.name}</span>
                       </span>
                     ) : (
                       <span className="text-sm font-medium text-neutrals-8">

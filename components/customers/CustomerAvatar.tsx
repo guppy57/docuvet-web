@@ -3,14 +3,17 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface CustomerAvatarProps {
   className?: string;
-  customerInitials?: string;
+  customerName?: string;
   iconInt: number;
   key?: number | string;
 }
 
 export default function CustomerAvatar(props: CustomerAvatarProps) {
   const icon = props.iconInt || 1;
-  const fallback = props.customerInitials || "C";
+
+  const nameArray = props.customerName?.split(/\s+/);
+  const initials = nameArray?.map((name) => name.charAt(0)).join("") || "";
+  const fallback = initials || "C";
 
   return (
     <Avatar key={props.key} className={cn("w-6 h-6 text-sm", props.className)}>

@@ -73,10 +73,10 @@ export function DataTable<TData, TValue>({
           }
           placeholder="Filter by name..."
           value={
-            (table.getColumn("first_name")?.getFilterValue() as string) ?? ""
+            (table.getColumn("name")?.getFilterValue() as string) ?? ""
           }
           onChange={(event) =>
-            table.getColumn("first_name")?.setFilterValue(event.target.value)
+            table.getColumn("name")?.setFilterValue(event.target.value)
           }
           className="w-full bg-white/65 rounded-lg"
         />

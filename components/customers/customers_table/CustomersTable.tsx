@@ -18,8 +18,7 @@ export default function CustomersTable() {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
   const [customer, setCustomer] = useState<ICustomer | null>(null);
-  const [fname, setFname] = useState("");
-  const [lname, setLname] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const queryClient = useQueryClient();
 
@@ -32,8 +31,7 @@ export default function CustomersTable() {
   });
 
   function handleRowClick(customer: ICustomer) {
-    setFname(customer.first_name);
-    setLname(customer.last_name);
+    setName(customer.name);
     setEmail(customer.email);
     setCustomer(customer);
     setOpen(true);
@@ -45,8 +43,7 @@ export default function CustomersTable() {
   }
 
   function handleEdit(customer: ICustomer) {
-    setFname(customer.first_name);
-    setLname(customer.last_name);
+    setName(customer.name);
     setEmail(customer.email);
     setCustomer(customer);
   }
@@ -68,12 +65,10 @@ export default function CustomersTable() {
                   <CustomerAvatar
                     className="h-12 w-12"
                     iconInt={customer?.avatar_bg_int!}
-                    customerInitials={`${customer?.first_name!.charAt(
-                      0
-                    )}${customer?.last_name!.charAt(0)}`}
+                    customerName={name}
                   />
                   <div className="flex flex-col justify-center">
-                    <p className="text-2xl font-medium tracking-tight">{`${fname} ${lname}`}</p>
+                    <p className="text-2xl font-medium tracking-tight">{name}</p>
                     <p className="text-sm font-medium text-neutrals-8">
                       {email}
                     </p>
@@ -104,7 +99,7 @@ export default function CustomersTable() {
                         />
                       </div>
                       <p className="font-medium text-neutrals-13">
-                        Edit {fname}&apos;s information
+                        Edit {name}&apos;s information
                       </p>
                     </div>
                   </motion.div>
@@ -129,7 +124,7 @@ export default function CustomersTable() {
                         />
                       </div>
                       <p className="font-medium text-neutrals-13">
-                        Delete {fname} {lname}
+                        Delete {name}
                       </p>
                     </div>
                   </motion.div>
