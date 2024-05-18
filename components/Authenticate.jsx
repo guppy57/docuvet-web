@@ -38,7 +38,11 @@ export default function Authenticate({ children, permissions }) {
 
         if (process.env.NEXT_PUBLIC_ENV === "development") {
           // if the environment is development, we will just redirect the user to the signin page
-          window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&testing=true`;
+          window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&testing=true+local`;
+          return;
+        } else if (process.env.NEXT_PUBLIC_ENV === "staging") {
+          // if the environment is staging, we will just redirect the user to the signin page with different info
+          window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&testing=true+dev`;
           return;
         }
 
