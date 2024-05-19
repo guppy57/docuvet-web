@@ -9,6 +9,7 @@ import {
   FormField,
   FormItem,
   FormMessage,
+  FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
@@ -100,7 +101,8 @@ export default function YourProfileContent() {
                     {isPending ? <ChangeTitleSkeleton /> : null}
                     {isSuccess ? (
                       <div>
-                        <FormControl>
+                        <FormLabel className="text-brand-forrest">Job Title / Position</FormLabel>
+                        <FormControl className="mt-1">
                           <Input
                             placeholder="Associate Veterinarian"
                             {...field}

@@ -16,6 +16,7 @@ import {
   FormField,
   FormItem,
   FormMessage,
+  FormLabel,
 } from "@/components/ui/form";
 import {
   Popover,
@@ -49,7 +50,7 @@ import { getSpecies } from "@/lib/species";
 import { getCustomers } from "@/lib/customers";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { CaretUpDown, Check, Plus } from "@phosphor-icons/react/dist/ssr";
+import { CaretUpDown, Check, Plus, X } from "@phosphor-icons/react/dist/ssr";
 import NewCustomerDialog from "../customers/NewCustomerDialog";
 import CustomerAvatar from "@/components/customers/CustomerAvatar";
 import PatientAvatar from "@/components/patients/PatientAvatar";
@@ -70,7 +71,9 @@ const FormSchema = z.object({
   customer_id: z
     .number()
     .int()
-    .positive("Please select a customer for this patient"),
+    .positive("Please select a customer for this patient")
+    .nullable()
+    .optional(),
   species_id: z
     .string()
     .min(1, { message: "Please select a species for this patient" }),
@@ -98,10 +101,7 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
     let data: any;
 
     if (props.useCustomerIdQuery) {
-      data = await queryClient.getQueryData([
-        "patients",
-        props.customerId,
-      ]);
+      data = await queryClient.getQueryData(["patients", props.customerId]);
     } else {
       data = await queryClient.getQueryData(["patients"]);
     }
@@ -115,6 +115,7 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
   useEffect(() => {
     getPatientFromCache().then((data: IPatient) => {
       setPatient(data);
+      setCustomer(props.customerId);
       form.reset({
         name: data?.name,
         species_id: data?.species.id.toString(),
@@ -213,135 +214,18 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="mt-3">
-                <FormField
-                  control={form.control}
-                  name="customer_id"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <Popover open={popOpen} onOpenChange={setPopOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn(
-                                "w-full justify-between",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value ? (
-                                <span className="flex items-center space-x-2">
-                                  <CustomerAvatar
-                                    iconInt={
-                                      cleanedCustomers.find(
-                                        (customer: any) =>
-                                          customer.value === field.value
-                                      )?.icon
-                                    }
-                                    className="w-6 h-6"
-                                  />
-                                  <span className="font-medium">
-                                    {
-                                      cleanedCustomers.find(
-                                        (customer: any) =>
-                                          customer.value === field.value
-                                      )?.name
-                                    }
-                                  </span>
-                                  <span className="text-neutrals-7 text-[13px]">
-                                    {
-                                      cleanedCustomers.find(
-                                        (customer: any) =>
-                                          customer.value === field.value
-                                      )?.email
-                                    }
-                                  </span>
-                                </span>
-                              ) : (
-                                "Select customer..."
-                              )}
-                              <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent align="start" className="w-[400px] p-0">
-                          <Command className="h-[250px]">
-                            <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
-                              <CommandInput placeholder="Search customers..." />
-                              <NewCustomerDialog
-                                parentCallback={handleNewCustomer}
-                              >
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="flex items-center space-x-1 m-1"
-                                >
-                                  <Plus className="h-4 w-4 shrink-0" />
-                                  <span className="text-xs">Add new</span>
-                                </Button>
-                              </NewCustomerDialog>
-                            </div>
-                            <CommandEmpty>No customer found.</CommandEmpty>
-                            <CommandGroup>
-                              {cleanedCustomers.map((customer: any) => {
-                                return (
-                                  <CommandItem
-                                    value={customer.value}
-                                    key={customer.value}
-                                    className="mb-1.5"
-                                    onSelect={() => {
-                                      form.setValue(
-                                        "customer_id",
-                                        customer.value
-                                      );
-                                      setCustomer(customer.value);
-                                      setPopOpen(false);
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        customer.value === field.value
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      )}
-                                    />
-                                    <span className="flex items-center space-x-2">
-                                      <CustomerAvatar
-                                        iconInt={customer.icon}
-                                        className="w-5 h-5"
-                                      />
-                                      <span className="font-medium">
-                                        {customer.name}
-                                      </span>
-                                      <span className="text-neutrals-7 text-[13px]">
-                                        {customer.email}
-                                      </span>
-                                    </span>
-                                  </CommandItem>
-                                );
-                              })}
-                            </CommandGroup>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
               <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <div>
-                        <FormControl>
-                          <Input placeholder="Patient name" {...field} />
-                        </FormControl>
-                      </div>
+                      <FormLabel className="text-brand-forrest">
+                        Patient name
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder="E.g. Sparky" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -355,6 +239,9 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
+                        <FormLabel className="text-brand-forrest">
+                          Species
+                        </FormLabel>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select species..." />
@@ -384,6 +271,147 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
                   )}
                 />
               </div>
+              <div>
+                <FormLabel className="text-brand-forrest pb-1">
+                  Attach a Customer (optional)
+                </FormLabel>
+                <div className="flex items-center gap-2 pt-3">
+                  <FormField
+                    control={form.control}
+                    name="customer_id"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col flex-grow">
+                        <Popover open={popOpen} onOpenChange={setPopOpen}>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                role="combobox"
+                                className={cn(
+                                  "w-full justify-between",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value ? (
+                                  <span className="flex items-center space-x-2">
+                                    <CustomerAvatar
+                                      iconInt={
+                                        cleanedCustomers.find(
+                                          (customer: any) =>
+                                            customer.value === field.value
+                                        )?.icon
+                                      }
+                                      className="w-6 h-6"
+                                    />
+                                    <span className="font-medium">
+                                      {
+                                        cleanedCustomers.find(
+                                          (customer: any) =>
+                                            customer.value === field.value
+                                        )?.name
+                                      }
+                                    </span>
+                                    <span className="text-neutrals-7 text-[13px]">
+                                      {
+                                        cleanedCustomers.find(
+                                          (customer: any) =>
+                                            customer.value === field.value
+                                        )?.email
+                                      }
+                                    </span>
+                                  </span>
+                                ) : (
+                                  "Select customer..."
+                                )}
+                                <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            align="start"
+                            className="w-[400px] p-0"
+                          >
+                            <Command className="h-[250px]">
+                              <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
+                                <CommandInput placeholder="Search customers..." />
+                                <NewCustomerDialog
+                                  parentCallback={handleNewCustomer}
+                                >
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex items-center space-x-1 m-1"
+                                  >
+                                    <Plus className="h-4 w-4 shrink-0" />
+                                    <span className="text-xs">Add new</span>
+                                  </Button>
+                                </NewCustomerDialog>
+                              </div>
+                              <CommandEmpty>No customer found.</CommandEmpty>
+                              <CommandGroup>
+                                {cleanedCustomers.map((customer: any) => {
+                                  return (
+                                    <CommandItem
+                                      value={customer.value}
+                                      key={customer.value}
+                                      className="mb-1.5"
+                                      onSelect={() => {
+                                        form.setValue(
+                                          "customer_id",
+                                          customer.value
+                                        );
+                                        setCustomer(customer.value);
+                                        setPopOpen(false);
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          customer.value === field.value
+                                            ? "opacity-100"
+                                            : "opacity-0"
+                                        )}
+                                      />
+                                      <span className="flex items-center space-x-2">
+                                        <CustomerAvatar
+                                          iconInt={customer.icon}
+                                          className="w-5 h-5"
+                                        />
+                                        <span className="font-medium">
+                                          {customer.name}
+                                        </span>
+                                        <span className="text-neutrals-7 text-[13px]">
+                                          {customer.email}
+                                        </span>
+                                      </span>
+                                    </CommandItem>
+                                  );
+                                })}
+                              </CommandGroup>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {form.getValues("customer_id") && _customer && (
+                    <div className="flex items-center justify-center">
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        onClick={() => {
+                          form.setValue("customer_id", null);
+                          setCustomer(undefined);
+                        }}
+                        type="button"
+                      >
+                        <X size={16} weight="bold" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
             </form>
           </Form>
           <DialogFooter>
@@ -391,7 +419,6 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
               type="submit"
               className="w-full"
               onClick={form.handleSubmit(onSubmit)}
-              animated
               fullWidth
             >
               {form.formState.isSubmitting ? (

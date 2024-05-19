@@ -24,9 +24,9 @@ export async function getPatients(props: GetPatientsProps) {
 }
 
 interface CreateNewPatientProps {
-  name: string;
+      name: string;
   species_id: number;
-  customer_id: number;
+  customer_id?: number;
   key: string;
 }
 
@@ -56,7 +56,7 @@ interface EditPatientProps {
   name: string;
   speciesId: number;
   key: string;
-  customerId: number;
+  customerId?: number;
 }
 
 export async function editPatient(props: EditPatientProps) {

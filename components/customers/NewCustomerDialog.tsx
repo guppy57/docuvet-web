@@ -14,6 +14,7 @@ import {
   FormField,
   FormItem,
   FormMessage,
+  FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -90,39 +91,35 @@ export default function NewCustomerDialog(props: NewCustomerDialogProps) {
           <DialogClose />
         </DialogHeader>
         <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4"
-          >
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-4">
               <FormField
                 control={form.control}
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <div>
-                      <FormControl>
-                        <Input placeholder="Name" {...field} />
-                      </FormControl>
-                    </div>
+                    <FormLabel className="text-brand-forrest">
+                      Customer Name
+                    </FormLabel>
+                    <FormControl>
+                      <Input placeholder="E.g. Richard Branson" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <p className="font-medium text-sm text-neutrals-8 pt-2">
-              Optional fields
-            </p>
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <div>
-                    <FormControl>
-                      <Input placeholder="Email address" {...field} />
-                    </FormControl>
-                  </div>
+                  <FormLabel className="text-brand-forrest">
+                    Email address (optional)
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="Email address" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
