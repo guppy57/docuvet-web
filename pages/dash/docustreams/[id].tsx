@@ -6,7 +6,7 @@ import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import Error from "@/components/Error";
-import ApptPageSkeleton from "@/components/appointments/ApptPageSkeleton";
+import ApptPageSkeleton from "@/components/docustreams/ApptPageSkeleton";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import {
   CaretLeft,
