@@ -77,6 +77,11 @@ export default function Transcript(props: TranscriptProps) {
 
   function FormattedText(props: { text: string }) {
     const text = props.text;
+
+    if (text === "No audio transcript available") {
+      return <p className="text-neutrals-8 italic">{text}</p>;
+    }
+
     const newText = text.split("\n").map((str: string, index: number) => {
       if (str.length === 12) return null;
       return (
