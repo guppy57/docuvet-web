@@ -19,7 +19,7 @@ export default function PatientAvatar(props: PatientAvatarProps) {
     icon = 3;
   }
 
-  if (speciesName && species.includes(props.speciesName)) {
+  if (speciesName && species.includes(props.speciesName.toLowerCase())) {
     return (
       <Avatar
         key={props.key}
