@@ -66,6 +66,9 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
           Override my clinic&apos;s audio file auto-delete schedule?
         </label>
       </div>
+      <p className="mt-4 mb-2 font-medium text-brand-forrest">
+        Delete audio files after...
+      </p>
       <Select
         disabled={!isOverriding || !props.isAdmin}
         onValueChange={(value: string) => {
@@ -93,7 +96,12 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
         <Button
           animated
           className="mt-6"
-          disabled={mutation.isPending || !props.isAdmin || (isOverriding === props.currentIsOverriding && ttl === props.currentTtl)}
+          disabled={
+            mutation.isPending ||
+            !props.isAdmin ||
+            (isOverriding === props.currentIsOverriding &&
+              ttl === props.currentTtl)
+          }
           onClick={() => {
             mutation.mutateAsync(ttl);
           }}

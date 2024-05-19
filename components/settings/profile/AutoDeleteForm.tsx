@@ -45,6 +45,9 @@ export default function AutoDeleteForm(props: AutoDeleteFormProps) {
 
   return (
     <div className={props.className}>
+      <p className="mb-2 font-medium text-brand-forrest">
+        Delete audio files after...
+      </p>
       <Select
         onValueChange={(value: string) => {
           setTtl(parseInt(value));
