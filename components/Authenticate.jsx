@@ -1,5 +1,5 @@
 import wretch from "wretch";
-import React, { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -26,27 +26,26 @@ export default function Authenticate({ children, permissions }) {
   const [userRoles, setUserRoles] = useAtom(userRolesStore);
   const [intercom, setIntercom] = useAtom(intercomStore);
 
+  const testingInfo = useMemo(() => {
+    if (process.env.NEXT_PUBLIC_ENV === "development") {
+      return "&testing=true+local";
+    } else if (process.env.NEXT_PUBLIC_ENV === "staging") {
+      return "&testing=true+dev";
+    } else {
+      return "";
+    }
+  },[]);
+
   // in every Kreative application, this sort of function has to take place before
   // the actual business logic occurs, as there needs to be an authenticated user
-  React.useEffect(() => {
+  useEffect(() => {
     const authenticate = () => {
       console.log("authenticating");
       // gets cookies on the client side, if none are found, return false
       if (cookies.kreative_id_key === undefined) {
         // takes the user to the sign in page since there is no key
         console.log("no cookie found for key");
-
-        if (process.env.NEXT_PUBLIC_ENV === "development") {
-          // if the environment is development, we will just redirect the user to the signin page
-          window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&testing=true+local`;
-          return;
-        } else if (process.env.NEXT_PUBLIC_ENV === "staging") {
-          // if the environment is staging, we will just redirect the user to the signin page with different info
-          window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&testing=true+dev`;
-          return;
-        }
-
-        window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}`;
+        window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}${testingInfo}`;
       } else {
         // gets the key from cookie and parses it as a string for the POST request
         const keyFromCookie = cookies.kreative_id_key;
@@ -64,7 +63,7 @@ export default function Authenticate({ children, permissions }) {
             console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
-            window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}`;
+            window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}${testingInfo}`;
           })
           .forbidden((error) => {
             // aidn given is not the same as the one on the keychain
@@ -73,7 +72,7 @@ export default function Authenticate({ children, permissions }) {
             console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
-            window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}`;
+            window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}${testingInfo}`;
           })
           .internalError((error) => {
             // since there is something on the server side that isn't working reauthenticating wont work
@@ -81,7 +80,7 @@ export default function Authenticate({ children, permissions }) {
             console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
-            window.location.href = `https://id.kreativeusa.comerror?cause=ise&aidn=${AIDN}&message=${error.message}`;
+            window.location.href = `https://id.kreativeusa.comerror?cause=ise&aidn=${AIDN}&message=${error.message}${testingInfo}`;
           })
           .notFound((error) => {
             // the keychain does not exist, meaning that the user has never signed in
@@ -89,7 +88,7 @@ export default function Authenticate({ children, permissions }) {
             console.log(error);
             removeCookie("kreative_id_key");
             removeCookie("keychain_id");
-            window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}`;
+            window.location.href = `https://id.kreativeusa.com/signin?aidn=${AIDN}&message=${error.message}${testingInfo}`;
           })
           .json((response) => {
             const account = response.data.account;
