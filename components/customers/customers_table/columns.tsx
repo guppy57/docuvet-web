@@ -12,7 +12,7 @@ import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
 
 export const columns: ColumnDef<ICustomer>[] = [
   {
-    accessorKey: "first_name",
+    accessorKey: "name",
     header: ({ column }) => {
       return (
         <div className="flex items-center justify-start">
@@ -35,13 +35,11 @@ export const columns: ColumnDef<ICustomer>[] = [
           <CustomerAvatar
             className="w-7 h-7"
             iconInt={customer.avatar_bg_int!}
-            customerInitials={`${customer.first_name!.charAt(
-              0
-            )}${customer.last_name!.charAt(0)}`}
+            customerName={customer.name}
           />
           <div className="flex items-center space-x-2 flex-wrap">
             <h3 className="text-neutrals-13 font-medium text-[16px] tracking-tight">
-              {`${customer.first_name} ${customer.last_name}`}
+              {customer.name}
             </h3>
             {customer.email && (
               <p className="text-neutrals-8 text-md">
@@ -97,7 +95,7 @@ export const columns: ColumnDef<ICustomer>[] = [
               <TooltipContent>
                 <p className="text-neutrals-8 text-sm">
                   {`${
-                    customer.first_name
+                    customer.name
                   } was created on ${date.toLocaleDateString("en-US", {
                     month: "long",
                     day: "numeric",

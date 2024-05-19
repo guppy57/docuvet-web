@@ -140,7 +140,7 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
   const cleanedCustomers = useMemo(() => {
     return customersQuery.data?.customers.map((customer: any) => ({
       value: customer.id,
-      name: `${customer.first_name} ${customer.last_name}`,
+      name: customer.name,
       email: customer.email,
       icon: customer.avatar_bg_int,
     }));

@@ -43,7 +43,7 @@ export const columns: ColumnDef<IPatient>[] = [
             </h3>
             {patient.customer_id && (
               <p className="text-neutrals-8 text-md">
-                {`owned by ${patient.customer.first_name} ${patient.customer.last_name}`}
+                {`owned by ${patient.customer.name}`}
               </p>
             )}
           </div>

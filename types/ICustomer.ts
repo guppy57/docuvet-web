@@ -4,8 +4,7 @@ interface ICustomer {
   id: number;
   ksn?: number;
   clinic_id: string;
-  first_name: string;
-  last_name: string;
+  name: string;
   email: string;
   avatar_bg_int?: number;
   phone?: string;

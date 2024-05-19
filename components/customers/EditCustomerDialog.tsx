@@ -34,8 +34,7 @@ interface EditCustomerDialogProps {
 }
 
 const FormSchema = z.object({
-  firstName: z.string().min(1, { message: "First name is required" }),
-  lastName: z.string().min(1, { message: "Last name is required" }),
+  name: z.string().min(1, { message: "Name is required" }),
   email: z.string().optional(),
 });
 
@@ -48,8 +47,7 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      firstName: customer?.first_name,
-      lastName: customer?.last_name,
+      name: customer?.name,
       email: customer?.email,
     },
   });
@@ -67,8 +65,7 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
     getCustomerFromCache().then((data: ICustomer) => {
       setCustomer(data);
       form.reset({
-        firstName: data?.first_name,
-        lastName: data?.last_name,
+        name: data?.name,
         email: data?.email,
       });
     });
@@ -79,8 +76,7 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
       return await editCustomer({
         id: props.customerId,
         key: cookies.kreative_id_key,
-        firstName: data.firstName,
-        lastName: data.lastName,
+        name: data.name,
         email: data.email || "",
       });
     },
@@ -123,31 +119,17 @@ export default function EditCustomerDialog(props: EditCustomerDialogProps) {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4 mt-4"
+            className="space-y-4"
           >
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4">
               <FormField
                 control={form.control}
-                name="firstName"
+                name="name"
                 render={({ field }) => (
                   <FormItem>
                     <div>
                       <FormControl>
-                        <Input placeholder="First name" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <div>
-                      <FormControl>
-                        <Input placeholder="Last name" {...field} />
+                        <Input placeholder="Name" {...field} />
                       </FormControl>
                     </div>
                     <FormMessage />
