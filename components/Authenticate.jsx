@@ -1,5 +1,5 @@
 import wretch from "wretch";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
