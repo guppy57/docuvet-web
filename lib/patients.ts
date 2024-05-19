@@ -24,7 +24,7 @@ export async function getPatients(props: GetPatientsProps) {
 }
 
 interface CreateNewPatientProps {
-      name: string;
+  name: string;
   species_id: number;
   customer_id?: number;
   key: string;
@@ -43,7 +43,7 @@ export async function createPatient(props: CreateNewPatientProps) {
     body: JSON.stringify({ 
       name: props.name, 
       species_id: props.species_id,
-      customer_id: props.customer_id 
+      customer_id: props.customer_id,
     }),
   });
 

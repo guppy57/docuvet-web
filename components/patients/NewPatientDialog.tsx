@@ -112,6 +112,7 @@ export default function NewPatientDialog(props: NewPatientDialogProps) {
       return await createPatient({
         name: data.name,
         species_id: parseInt(data.species_id),
+        // @ts-ignore
         customer_id: data.customer_id,
         key: cookies.kreative_id_key,
       });
