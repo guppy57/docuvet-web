@@ -19,7 +19,7 @@ import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDocuStreamTranscript } from "@/lib/transcripts";
 import { useToast } from "@/components/ui/use-toast";
-import TranscriptSkeleton from "@/components/appointments/TranscriptSkeleton";
+import TranscriptSkeleton from "@/components/docustreams/TranscriptSkeleton";
 import PatientAvatar from "../patients/PatientAvatar";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";

@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { getDocuStreamEmail } from "@/lib/docustreams";
-import EmailSkeleton from "@/components/appointments/EmailSkeleton";
+import EmailSkeleton from "@/components/docustreams/EmailSkeleton";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import EditEmail from "@/components/docustreams/EditEmail";
