@@ -153,6 +153,7 @@ export default function EditPatientDialog(props: EditPatientDialogProps) {
         id: props.patientId,
         name: data.name,
         speciesId: parseInt(data.species_id),
+        // @ts-ignore
         customerId: data.customer_id,
         key: cookies.kreative_id_key,
       });
