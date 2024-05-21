@@ -13,8 +13,19 @@ import {
   DialogClose,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  PDFDownloadLink,
+} from "@react-pdf/renderer";
 import { Button } from "@/components/ui/button";
-import { ClipboardText, TrashSimple } from "@phosphor-icons/react/dist/ssr";
+import {
+  ClipboardText,
+  TrashSimple,
+  FilePdf,
+} from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getDocuStreamTranscript } from "@/lib/transcripts";
@@ -123,6 +134,65 @@ export default function Transcript(props: TranscriptProps) {
     },
   });
 
+  const FormattedPDFText = () => {
+    const text = data.transcript;
+
+    if (text === "No audio transcript available") {
+      return (
+        <Text style={{ fontStyle: "italic", color: "#6d6c6d" }}>{text}</Text>
+      );
+    }
+
+    const newText = text.split("\n").map((str: string, index: number) => {
+      if (str.length === 12) return null;
+
+      const label = str.slice(0, 13).replace("_", " ");
+      let textColor = "#076448";
+
+      if (label.includes("1")) {
+        textColor = "#086268";
+      }
+
+      return (
+        <Text key={index} style={{ marginBottom: 6, fontSize: 12 }}>
+          <Text style={{ fontWeight: "bold", color: textColor }}>{label}</Text>
+          <Text style={{ color: textColor }}>{str.slice(13, str.length)}</Text>
+        </Text>
+      );
+    });
+
+    return newText;
+  };
+
+  const Pdf = () => (
+    <Document>
+      <Page
+        size="A4"
+        style={{
+          padding: 24,
+          backgroundColor: "white",
+        }}
+      >
+        <View style={{ flexDirection: "column", width: "100%" }}>
+          <Text
+            style={{
+              fontSize: 24,
+              textAlign: "center",
+              fontWeight: 700,
+              letterSpacing: -0.02,
+              paddingVertical: 24,
+            }}
+          >
+            Transcript
+          </Text>
+          <View style={{ flexDirection: "column", width: "100%" }}>
+            <FormattedPDFText />
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+
   if (isPending) {
     return <TranscriptSkeleton />;
   }
@@ -187,6 +257,32 @@ export default function Transcript(props: TranscriptProps) {
                   <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
                     <p className="text-[14px] text-neutrals-10 font-medium text-center">
                       Copy transcript to clipboard
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <PDFDownloadLink
+                      document={<Pdf />}
+                      fileName="transcript.pdf"
+                    >
+                      {({ blob, url, loading, error }) => (
+                        <Button
+                          variant={"ghost"}
+                          size={"icon"}
+                          className="text-neutrals-8"
+                        >
+                          <FilePdf
+                            weight="bold"
+                            className="w-4 h-4 text-neutrals-8"
+                          />
+                        </Button>
+                      )}
+                    </PDFDownloadLink>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Export this transcript as PDF
                     </p>
                   </TooltipContent>
                 </Tooltip>
