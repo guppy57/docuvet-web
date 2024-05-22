@@ -4,7 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { useCookies } from "react-cookie";
 import { accountStore } from "@/stores/account";
-import { getFieldPreferences, updateNaDefault } from "@/lib/user_field_preferences";
+import {
+  getFieldPreferences,
+  updateNaDefault,
+} from "@/lib/user_field_preferences";
 import { Skeleton } from "@/components/ui/skeleton";
 import IFieldPreference from "@/types/IFieldPreference";
 import { Input } from "@/components/ui/ghost-input";
@@ -23,10 +26,17 @@ function ManagerSkeleton() {
   );
 }
 
-function NaInput(props: { id: number; value: string; title: string, ksn: number }) {
+function NaInput(props: {
+  id: number;
+  value: string;
+  title: string;
+  ksn: number;
+}) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [defaultValue, setDefaultValue] = useState(props.value || "");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
 
@@ -37,7 +47,7 @@ function NaInput(props: { id: number; value: string; title: string, ksn: number 
 
     timeoutIdRef.current = setTimeout(async () => {
       await updateNaDefault({
-        key: cookies.kreative_id_key,        
+        key: cookies.kreative_id_key,
         fieldPreferenceId: props.id,
         newValue,
       });
@@ -52,7 +62,7 @@ function NaInput(props: { id: number; value: string; title: string, ksn: number 
         setStatus("idle");
       }, 1200);
     }, 750);
-  }
+  };
 
   return (
     <div className="flex justify-between items-baseline py-1 gap-4">
@@ -103,7 +113,12 @@ export default function NaBehaviorManager() {
       <p className="text-md text-neutrals-10 mb-6">
         If our AI detects that content for a certain field or section is missing
         from the recording, it will automatically fill in the missing content
-        with the default output you set here.
+        with the default output you set here.{" "}
+        <span className="font-bold tracking-tight text-brand-deepocean">
+          For example, if you don&apos;t want our AI to fill in &quot;Not
+          mentioned&quot; for a given field, but rather &quot;Withing normal
+          limits&quot;, you can set that up here.
+        </span>
       </p>
       <div>
         {isPending ? (
