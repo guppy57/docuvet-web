@@ -25,6 +25,7 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
+import SpeciesEditor from "@/components/settings/clinic/SpeciesEditor";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -372,6 +373,8 @@ export default function ClinicContent(props: ClinicContentProps) {
           </Form>
         </div>
       </div>
+      <SectionDivider />
+      <SpeciesEditor isAdmin={props.isAdmin} />
       <SectionDivider />
       <div>
         <div className="mb-4">
