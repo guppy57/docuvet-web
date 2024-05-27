@@ -72,6 +72,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
       setClinic({
         id: data.clinic.id,
         name: data.clinic.name,
+        species: data.species,
       });
 
       return data;
