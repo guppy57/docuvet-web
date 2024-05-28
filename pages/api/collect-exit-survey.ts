@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from "next";
-import { Analytics } from '@segment/analytics-node'
+import analytics from "@/lib/analytics";
 
 interface SurveyRequest extends NextApiRequest {
   body: {
@@ -8,8 +8,6 @@ interface SurveyRequest extends NextApiRequest {
     feedback?: string;
   };
 }
-
-const analytics = new Analytics({ writeKey: process.env.SEGMENT_WRITE_KEY! })
 
 export default async function handler(req: SurveyRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
