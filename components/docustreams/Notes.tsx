@@ -80,7 +80,7 @@ function Field({
             className={cn(
               "pb-2 hover:cursor-pointer",
               style,
-              hovering ? "bg-seafoam-50" : null,
+              hovering ? "bg-seafoam-50" : null
             )}
             onClick={handleCopy}
           >
@@ -130,8 +130,6 @@ function Section({
   fields: any[];
   tracker: (type: string, data?: any) => void;
 }) {
-  console.log(fields);
-
   const [hovering, setHovering] = useState(false);
   const sectionId = title.replace(/\s/g, "_").toLowerCase();
   const { toast } = useToast();
@@ -163,7 +161,9 @@ function Section({
               className={cn(titleStyle, hovering ? "bg-seafoam-50" : null)}
               onClick={handleCopy}
             >
-              {title}
+              {title === "Other (Not in Appointment Type)"
+                ? "Other (no longer in Note Type)"
+                : title}
             </h3>
           </TooltipTrigger>
           <TooltipContent side="right" className="w-[180px]">
@@ -324,7 +324,7 @@ export default function Notes(props: NotesProps) {
                               </Text>
                             </View>
                           );
-                        },
+                        }
                       )}
                   </View>
                 </View>
@@ -350,76 +350,76 @@ export default function Notes(props: NotesProps) {
               {props.patientName}
             </div>
             <div className="flex items-center justify-end space-x-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={() => setEditing(!editing)}
-                  >
-                    <PencilSimpleLine
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Edit this note
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={handleCopy}
-                  >
-                    <ClipboardText
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Copy to clipboard
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger>
-                  <PDFDownloadLink
-                    document={<Pdf />}
-                    fileName={`${props.patientName}_${
-                      props.patientSpecies
-                    }_${props.appointment_type.replace(" ", "_")}_notes.pdf`}
-                  >
-                    {({ blob, url, loading, error }) => (
-                      <Button
-                        variant={"ghost"}
-                        size={"icon"}
-                        className="text-neutrals-8"
-                      >
-                        <FilePdf
-                          weight="bold"
-                          className="w-4 h-4 text-neutrals-8"
-                        />
-                      </Button>
-                    )}
-                  </PDFDownloadLink>
-                </TooltipTrigger>
-                <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Export this note as PDF
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={() => setEditing(!editing)}
+                    >
+                      <PencilSimpleLine
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Edit this note
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={handleCopy}
+                    >
+                      <ClipboardText
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Copy to clipboard
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <PDFDownloadLink
+                      document={<Pdf />}
+                      fileName={`${props.patientName}_${
+                        props.patientSpecies
+                      }_${props.appointment_type.replace(" ", "_")}_notes.pdf`}
+                    >
+                      {({ blob, url, loading, error }) => (
+                        <Button
+                          variant={"ghost"}
+                          size={"icon"}
+                          className="text-neutrals-8"
+                        >
+                          <FilePdf
+                            weight="bold"
+                            className="w-4 h-4 text-neutrals-8"
+                          />
+                        </Button>
+                      )}
+                    </PDFDownloadLink>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Export this note as PDF
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
@@ -427,6 +427,13 @@ export default function Notes(props: NotesProps) {
           </h2>
           <div className="space-y-6" id="medical_notes">
             {data?.note_sections.map((section: any) => {
+              if (
+                section.name.includes("Other") &&
+                section.fields.length === 0
+              ) {
+                return;
+              }
+
               return (
                 <Section
                   key={section.id}

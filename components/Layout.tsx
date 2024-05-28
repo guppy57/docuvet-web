@@ -9,7 +9,6 @@ export default function Layout(props: LayoutProps) {
   useEffect(() => {
     const handleRouteChange = (url: string) => {
       if (url) {
-        console.log("pageview", url);
         global.analytics.page(url);
       }
     };
