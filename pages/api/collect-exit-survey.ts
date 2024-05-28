@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from "next";
-import analytics from "@/lib/analytics";
+import analytics from "@/lib/analytics-node";
 
 interface SurveyRequest extends NextApiRequest {
   body: {
