@@ -14,7 +14,8 @@ interface UpdateClinicProps {
     state?: string;
     zip?: string;
     country?: string;
-  }
+  },
+  species?: number[],
 }
 
 interface CreateClinicProps {
@@ -74,6 +75,7 @@ export async function updateClinic(props: UpdateClinicProps) {
       state: props.address?.state,
       zip: props.address?.zip,
       country: props.address?.country,
+      species: props?.species,
     }),
   });
 

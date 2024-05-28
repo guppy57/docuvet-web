@@ -12,12 +12,16 @@ import { useForm } from "react-hook-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useQuery } from "@tanstack/react-query";
+import { Spinner } from "@/components/ui/spinner";
+import { useToast } from "@/components/ui/use-toast";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { getSpecies } from "@/lib/species";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAtom } from "jotai";
 import { clinicStore } from "@/stores/clinic";
+import { updateClinic } from "@/lib/clinics";
+import IClinicSpecies from "@/types/IClinicSpecies";
 
 const formSchema = z.object({
   species: z.array(z.string()).refine((value) => value.some((item) => item), {
@@ -32,11 +36,27 @@ interface SpeciesEditorProps {
 export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [clinic] = useAtom(clinicStore);
+  const { toast } = useToast();
 
   const species = useQuery({
     queryKey: ["species"],
     queryFn: async () => {
       return await getSpecies({ key: cookies.kreative_id_key });
+    },
+  });
+
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: async (data: any) => {
+      return await updateClinic({
+        key: cookies.kreative_id_key,
+        species: data.species.map((specie: string) => parseInt(specie)),
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Species updated",
+        description: "Your clinic's species have been updated.",
+      });
     },
   });
 
@@ -54,13 +74,15 @@ export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
     form.reset({
       species:
         clinic !== undefined
-          ? clinic?.species?.map((species) => species.id.toString())
+          ? clinic?.species?.map((clinicSpecies: IClinicSpecies) =>
+              clinicSpecies.species_id.toString()
+            )
           : [],
     });
   }, [clinic, form]);
 
   function handleSubmit(data: z.infer<typeof formSchema>) {
-    console.log("submitting");
+    mutateAsync(data);
   }
 
   return (
@@ -77,7 +99,7 @@ export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
                   Species you serve
                 </h2>
                 <p className="text-neutrals-8 pb-4 text-md">
-                  If there are any species you serve that aren&apos;t listed
+                  We use this setting to ensure you&apos;re able to access all species-specific fields and sections (e.g. &apos;Hoof Condition&apos; for equine). If there are any species you serve that aren&apos;t listed
                   here, please{" "}
                   <Link
                     href="https://support.kreativeusa.com/docuvet/#submit-issue"
@@ -184,8 +206,13 @@ export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
             )}
           />
           <div className="flex justify-start mt-8">
-            <Button disabled={!props.isAdmin} type="submit" animated>
-              Update your species
+            <Button disabled={!props.isAdmin || isPending} type="submit" animated>
+              {isPending ? (
+                <div className="flex items-center justify-center">
+                  <Spinner size="small" className="text-white mr-2" />
+                  <span>Updating...</span>
+                </div>
+              ) : "Update your species"}
             </Button>
           </div>
         </form>
