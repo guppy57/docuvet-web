@@ -38,7 +38,7 @@ export default function ApptTypesOnboarding() {
             </span>
           </div>
           <h1 className="text-3xl font-bold pt-3 tracking-tight pb-3">
-            Appointment Types dictates what information you want in your medical
+            Note Types dictates what information you want in your medical
             records for your providers.
           </h1>
           <h2 className="font-medium text-xl pb-6 tracking-tight text-neutrals-8">

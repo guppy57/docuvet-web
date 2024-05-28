@@ -41,7 +41,7 @@ export default function Settings() {
             <TabsList className="space-x-4 pt-6">
               <TabsTrigger value="profile">Account</TabsTrigger>
               <TabsTrigger value="clinic">Clinic</TabsTrigger>
-              <TabsTrigger value="appt_types">Appointment Types</TabsTrigger>
+              <TabsTrigger value="appt_types">Note Types</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
             </TabsList>
           </Container>
@@ -51,7 +51,10 @@ export default function Settings() {
             <YourProfileContent />
           </TabsContent>
           <TabsContent value="clinic" className="pb-16 pt-9">
-            <ClinicContent isAdmin={userRoles.isAdmin} isSubscribed={userRoles.isSubscribed} />
+            <ClinicContent
+              isAdmin={userRoles.isAdmin}
+              isSubscribed={userRoles.isSubscribed}
+            />
           </TabsContent>
           <TabsContent value="appt_types" className="pb-16 pt-9">
             <ApptTypesContent isAdmin={userRoles.isAdmin} />
