@@ -14,6 +14,7 @@ import {
   FilePdf,
   PencilSimpleLine,
   X,
+  Printer,
 } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
@@ -25,6 +26,7 @@ import {
   Text,
   View,
   PDFDownloadLink,
+  BlobProvider,
 } from "@react-pdf/renderer";
 import EditNotes from "@/components/docustreams/EditNotes";
 import PatientAvatar from "../patients/PatientAvatar";
@@ -262,7 +264,10 @@ export default function Notes(props: NotesProps) {
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
             {data?.note_sections.map((section: any) => {
-              if (section.name.includes("Other") && section.fields.length === 0) {
+              if (
+                section.name.includes("Other") &&
+                section.fields.length === 0
+              ) {
                 return;
               }
 
@@ -420,6 +425,31 @@ export default function Notes(props: NotesProps) {
                   <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
                     <p className="text-[14px] text-neutrals-10 font-medium">
                       Export this note as PDF
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <BlobProvider document={<Pdf />}>
+                      {({ url, blob }) => (
+                        <a href={url!} target="_blank">
+                          <Button
+                            variant={"ghost"}
+                            size={"icon"}
+                            className="text-neutrals-8"
+                          >
+                            <Printer
+                              weight="bold"
+                              className="w-4 h-4 text-neutrals-8"
+                            />
+                          </Button>
+                        </a>
+                      )}
+                    </BlobProvider>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Print this note
                     </p>
                   </TooltipContent>
                 </Tooltip>

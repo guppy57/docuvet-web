@@ -25,6 +25,8 @@ export function SingleApptSkeleton() {
       <div className="flex items-center justify-end space-x-3 pb-6">
         <Skeleton className="w-5 h-5" />
         <Skeleton className="w-5 h-5" />
+        <Skeleton className="w-5 h-5" />
+        <Skeleton className="w-5 h-5" />
       </div>
       <div className="flex items-center justify-center pb-10">
         <Skeleton className="h-10 w-[65%]" />
