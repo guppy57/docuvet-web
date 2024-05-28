@@ -262,6 +262,10 @@ export default function Notes(props: NotesProps) {
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
             {data?.note_sections.map((section: any) => {
+              if (section.name.includes("Other") && section.fields.length === 0) {
+                return;
+              }
+
               return (
                 <View key={section.id} style={{ paddingBottom: 12 }}>
                   <Text
