@@ -9,6 +9,7 @@ export default function Layout(props: LayoutProps) {
   useEffect(() => {
     const handleRouteChange = (url: string) => {
       if (url) {
+        // @ts-ignore
         global.analytics.page(url);
       }
     };
