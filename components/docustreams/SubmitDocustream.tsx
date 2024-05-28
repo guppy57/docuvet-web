@@ -185,7 +185,7 @@ export default function SubmitDocustream({
                   <Select onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select an appointment type" />
+                        <SelectValue placeholder="Select an note type" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

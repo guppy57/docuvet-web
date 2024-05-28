@@ -21,7 +21,7 @@ interface AppointmentTypesManagerProps {
 }
 
 export default function AppointmentTypesManager(
-  props: AppointmentTypesManagerProps,
+  props: AppointmentTypesManagerProps
 ) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
@@ -53,9 +53,7 @@ export default function AppointmentTypesManager(
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-1">
           <div className="flex items-center justify-between pb-2 border-b border-neutrals-5 text-[14px] mb-4">
-            <span className="font-regular text-neutrals-10">
-              Appointment Types
-            </span>
+            <span className="font-regular text-neutrals-10">Note Types</span>
             {props.isAdmin && sectionsQuery.data && (
               <NewApptTypeButton
                 invalidate={() => {}}
@@ -118,7 +116,7 @@ export default function AppointmentTypesManager(
                             };
                           }),
                         };
-                      },
+                      }
                     )}
                   />
                 </TabsContent>

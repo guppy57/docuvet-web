@@ -161,8 +161,8 @@ export default function TeamSection(props: TeamSectionProps) {
             <DialogTitle>Edit roles for {props.name}</DialogTitle>
             <DialogDescription>
               Providers count towards licenses you&apos;re billed for. Admins
-              have full access to manage your clinic details, billing, and
-              appointment types.
+              have full access to manage your clinic details, billing, and note
+              types.
             </DialogDescription>
             {props.isSelf && (
               <DialogDescription className="italic">

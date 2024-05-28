@@ -81,7 +81,10 @@ export default function AudioUploadButton({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent onInteractOutside={(e) => e.preventDefault()} className="bg-neutrals-3">
+      <DialogContent
+        onInteractOutside={(e) => e.preventDefault()}
+        className="bg-neutrals-3"
+      >
         {stage === "uploading" && (
           <div>
             <DialogHeader className="pb-3">
@@ -130,7 +133,7 @@ export default function AudioUploadButton({
             <DialogHeader>
               <DialogTitle>Submit new Docustream</DialogTitle>
               <DialogDescription>
-                Choose the appointment type for the notes you want to create and
+                Choose the note type for the notes you want to create and
                 submit.
               </DialogDescription>
             </DialogHeader>
@@ -158,9 +161,7 @@ export default function AudioUploadButton({
                   <p>{docustream?.title}</p>
                 </div>
                 <div className="flex items-baseline justify-between pt-1">
-                  <p className="text-brand-forrest font-medium">
-                    Appointment Type
-                  </p>
+                  <p className="text-brand-forrest font-medium">Note Type</p>
                   <p>{docustream?.appointment_type.title}</p>
                 </div>
                 <div className="flex items-baseline justify-between pt-1">
@@ -187,7 +188,10 @@ export default function AudioUploadButton({
               </div>
               <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
                 <DialogClose>
-                  <Button variant="ghost" className="w-full hover:bg-neutrals-5/70">
+                  <Button
+                    variant="ghost"
+                    className="w-full hover:bg-neutrals-5/70"
+                  >
                     Close this dialog
                   </Button>
                 </DialogClose>
