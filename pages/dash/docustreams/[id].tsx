@@ -12,6 +12,8 @@ import {
   CaretLeft,
   SealCheck,
   FlagCheckered,
+  Trash,
+  PencilSimpleLine,
 } from "@phosphor-icons/react/dist/ssr";
 import { getDocuStreamById } from "@/lib/docustreams";
 import {
@@ -29,6 +31,8 @@ import Transcript from "@/components/docustreams/Transcript";
 import Email from "@/components/docustreams/Email";
 import Notes from "@/components/docustreams/Notes";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
+import EditDSButton from "@/components/docustreams/EditDSButton";
+import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -49,7 +53,7 @@ function Page(): JSX.Element | undefined {
   );
 
   const { isPending, isError, isSuccess, data } = useQuery({
-    queryKey: ["docustream", id],
+    queryKey: ["docustreams", id],
     queryFn: async () => {
       const response = await getDocuStreamById({
         id: id!.toString(),
@@ -61,12 +65,20 @@ function Page(): JSX.Element | undefined {
   });
 
   function handleStatusChange() {
-    queryClient.invalidateQueries({ queryKey: ["docustream", id] });
+    queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
     router.reload();
   }
 
   function handleTabChange(tab: string) {
     setTab(tab);
+  }
+
+  async function handleEdit() {
+    await queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
+  }
+
+  function handleDelete() {
+    window.location.href = "/dash/docustreams";
   }
 
   if (isPending) {
@@ -150,32 +162,66 @@ function Page(): JSX.Element | undefined {
                     </div>
                   </div>
                 </div>
-                {data.status === "Ready" && (
-                  <StatusChangeButton
-                    docustreamId={data.id}
-                    status="Completed"
-                    toastMessage="DocuStream has been marked as complete."
-                    parentCallback={handleStatusChange}
-                  >
-                    <Button className="flex items-center bg-yellow-600 hover:bg-yellow-500">
-                      <SealCheck weight="bold" size={16} className="mr-2" />
-                      Mark complete
-                    </Button>
-                  </StatusChangeButton>
-                )}
-                {data.status === "Completed" && (
-                  <StatusChangeButton
-                    docustreamId={data.id}
-                    status="Ready"
-                    toastMessage="DocuStream has been moved back in review."
-                    parentCallback={handleStatusChange}
-                  >
-                    <Button className="flex items-center">
-                      <FlagCheckered weight="bold" size={16} className="mr-2" />
-                      Change to in review
-                    </Button>
-                  </StatusChangeButton>
-                )}
+                <div className="flex space-x-4 flex-wrap">
+                  {data.status === "Ready" && (
+                    <StatusChangeButton
+                      docustreamId={data.id}
+                      status="Completed"
+                      toastMessage="DocuStream has been marked as complete."
+                      parentCallback={handleStatusChange}
+                    >
+                      <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                        <SealCheck size={16} className="mr-1" weight={"bold"} />
+                        Complete
+                      </div>
+                    </StatusChangeButton>
+                  )}
+                  {data.status === "Completed" && (
+                    <StatusChangeButton
+                      docustreamId={data.id}
+                      status="Ready"
+                      toastMessage="DocuStream has been moved back in review."
+                      parentCallback={handleStatusChange}
+                    >
+                      <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                        <FlagCheckered
+                          size={16}
+                          className="mr-1"
+                          weight={"bold"}
+                        />
+                        Set Reviewing
+                      </div>
+                    </StatusChangeButton>
+                  )}
+                  {id && (
+                    <div className="text-md text-neutrals-10 flex items-center justify-end space-x-4">
+                      <EditDSButton
+                        docustreamId={parseInt(id.toString())}
+                        queryKey={["docustreams", id]}
+                        parentCallback={handleEdit}
+                      >
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                          <PencilSimpleLine
+                            size={16}
+                            className="mr-1"
+                            weight={"bold"}
+                          />
+                          Edit
+                        </div>
+                      </EditDSButton>
+                      <DeleteDSButton
+                        docustreamId={parseInt(id.toString())}
+                        parentCallback={handleDelete}
+                        isArchived={false}
+                      >
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                          <Trash size={16} className="mr-1" weight={"bold"} />
+                          Delete
+                        </div>
+                      </DeleteDSButton>
+                    </div>
+                  )}
+                </div>
               </div>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
