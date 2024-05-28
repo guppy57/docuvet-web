@@ -21,6 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAtom } from "jotai";
 import { clinicStore } from "@/stores/clinic";
 import { updateClinic } from "@/lib/clinics";
+import PatientAvatar from "@/components/patients/PatientAvatar";
 import IClinicSpecies from "@/types/IClinicSpecies";
 
 const formSchema = z.object({
@@ -194,7 +195,13 @@ export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
                                 />
                               </FormControl>
                               <FormLabel className="font-normal">
-                                {species.name}
+                                <div className="flex items-center justify-start">
+                                  <PatientAvatar
+                                    speciesName={species.name}
+                                    className="w-5 h-5 mr-2"
+                                  />
+                                  {species.name}
+                                </div>
                               </FormLabel>
                             </FormItem>
                           );

@@ -37,6 +37,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { getSpecies } from "@/lib/species";
+import PatientAvatar from "@/components/patients/PatientAvatar";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -362,7 +363,13 @@ export default function OnboardingIndex() {
                                           />
                                         </FormControl>
                                         <FormLabel className="font-normal">
-                                          {species.name}
+                                          <div className="flex items-center justify-start">
+                                            <PatientAvatar
+                                              speciesName={species.name}
+                                              className="w-5 h-5 mr-2"
+                                            />
+                                            {species.name}
+                                          </div>
                                         </FormLabel>
                                       </FormItem>
                                     );
