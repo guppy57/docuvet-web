@@ -10,6 +10,7 @@ import * as snippet from "@segment/snippet";
 import { IntercomProvider } from "@/components/IntercomProvider";
 import NextAdapterPages from "next-query-params/pages";
 import { QueryParamProvider } from "use-query-params";
+import Layout from "@/components/Layout";
 
 const queryClient = new QueryClient();
 
@@ -111,11 +112,11 @@ const satoshi = localFont({
 
 function renderSnippet() {
   const opts = {
-    apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
+    apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY!,
     page: false,
   };
 
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NEXT_PUBLIC_ENV === "development") {
     return snippet.max(opts);
   }
 
@@ -123,9 +124,8 @@ function renderSnippet() {
 }
 
 export default function App({ Component, pageProps }: AppProps) {
-
   return (
-    <IntercomProvider>
+    <div>
       <QueryClientProvider client={queryClient}>
         <QueryParamProvider adapter={NextAdapterPages}>
           <style jsx global>{`
@@ -133,16 +133,18 @@ export default function App({ Component, pageProps }: AppProps) {
               font-family: ${satoshi.style.fontFamily};
             }
           `}</style>
-          <Script
-            id="segment-script"
-            dangerouslySetInnerHTML={{ __html: renderSnippet() }}
-          />
-          <Component {...pageProps} />
+          <Layout>
+            <Script
+              id="segment-script"
+              dangerouslySetInnerHTML={{ __html: renderSnippet() }}
+            />
+            <Component {...pageProps} />
+          </Layout>
           <ReactQueryDevtools initialIsOpen={false} />
           <DevTools />
         </QueryParamProvider>
       </QueryClientProvider>
       <Toaster />
-    </IntercomProvider>
+    </div>
   );
 }
