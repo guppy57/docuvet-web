@@ -90,7 +90,7 @@ export default function DocuStreamsTable({
                 <MicrophoneStage weight="bold" className="h-6 w-6" />
                 <span className="text-xl font-bold">In Progress</span>
               </div>
-              <div className="rounded-full h-6 w-6 text-sm text-white bg-neutrals-8 flex items-center justify-center font-bold">
+              <div className="text-sm text-neutrals-8  flex items-center justify-center font-bold">
                 {!isPending ? (
                   <p>
                     {
@@ -119,7 +119,7 @@ export default function DocuStreamsTable({
                 <Brain weight="bold" className="h-6 w-6" />
                 <span className="text-xl font-bold">Generating</span>
               </div>
-              <div className="rounded-full h-6 w-6 text-sm text-white bg-medicalblue-700 flex items-center justify-center font-bold">
+              <div className="text-sm text-medicalblue-700 flex items-center justify-center font-bold">
                 {!isPending ? (
                   <p>
                     {
@@ -149,7 +149,7 @@ export default function DocuStreamsTable({
             <FlagCheckered weight="bold" className="h-6 w-6" />
             <span className="text-xl font-bold">Ready for review</span>
           </div>
-          <div className="rounded-full h-6 w-6 text-sm text-white bg-seafoam-700 flex items-center justify-center font-bold">
+          <div className="text-sm text-seafoam-700 flex items-center justify-center font-bold">
             {!isPending ? (
               <p>
                 {
@@ -177,7 +177,7 @@ export default function DocuStreamsTable({
             <SealCheck weight="bold" className="h-6 w-6" />
             <span className="text-xl font-bold">Marked complete</span>
           </div>
-          <div className="rounded-full h-6 w-6 text-sm text-white bg-[#4DAE2A] flex items-center justify-center font-bold">
+          <div className="text-sm text-[#4DAE2A] flex items-center justify-center font-bold">
             {!isPending ? (
               <p>
                 {
