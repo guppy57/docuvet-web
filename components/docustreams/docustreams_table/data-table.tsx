@@ -114,9 +114,9 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center font-medium text-md text-neutrals-8"
+                  className="h-12 text-center font-medium text-md text-neutrals-8"
                 >
-                  <div className="flex items-center justify-center space-x-2">
+                 <div className="flex items-center justify-center space-x-2 italic">
                     <Spinner className="w-6 h-6 mr-2" />
                     <p>Fetching ...</p>
                   </div>
@@ -146,7 +146,7 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center font-medium text-md text-neutrals-8"
+                  className="h-12 text-center font-medium text-md text-neutrals-8 italic"
                 >
                   None in the pipeline!
                 </TableCell>

@@ -85,9 +85,24 @@ export default function DocuStreamsTable({
       <Sheet open={open} onOpenChange={setOpen}>
         {showingActive && (
           <div>
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-neutrals-8 mb-6">
-              <MicrophoneStage weight="bold" className="h-6 w-6" />
-              <span className="text-xl font-bold">In Progress</span>
+            <div className="flex items-center justify-between rounded-full text-neutrals-8 my-6">
+              <div className="flex items-center justify-start space-x-1.5">
+                <MicrophoneStage weight="bold" className="h-6 w-6" />
+                <span className="text-xl font-bold">In Progress</span>
+              </div>
+              <div className="rounded-full h-6 w-6 text-sm text-white bg-neutrals-8 flex items-center justify-center font-bold">
+                {!isPending ? (
+                  <p>
+                    {
+                      _.filter(data?.docustreams, (docustream) => {
+                        return docustream.status === "In Progress";
+                      }).length
+                    }
+                  </p>
+                ) : (
+                  "0"
+                )}
+              </div>
             </div>
             <DataTable
               hideSearch={true}
@@ -99,9 +114,24 @@ export default function DocuStreamsTable({
                 return docustream.status === "In Progress";
               })}
             />
-            <div className="flex items-center justify-start rounded-full space-x-1.5 text-medicalblue-700 mb-6">
-              <Brain weight="bold" className="h-6 w-6" />
-              <span className="text-xl font-bold">Generating</span>
+            <div className="flex items-center justify-between rounded-full text-medicalblue-700 my-6">
+              <div className="flex items-center justify-start space-x-1.5">
+                <Brain weight="bold" className="h-6 w-6" />
+                <span className="text-xl font-bold">Generating</span>
+              </div>
+              <div className="rounded-full h-6 w-6 text-sm text-white bg-medicalblue-700 flex items-center justify-center font-bold">
+                {!isPending ? (
+                  <p>
+                    {
+                      _.filter(data?.docustreams, (docustream) => {
+                        return docustream.status === "Generating";
+                      }).length
+                    }
+                  </p>
+                ) : (
+                  "0"
+                )}
+              </div>
             </div>
             <DataTable
               hideSearch={true}
@@ -114,9 +144,24 @@ export default function DocuStreamsTable({
             />
           </div>
         )}
-        <div className="flex items-center justify-start rounded-full space-x-1.5 text-seafoam-700 mb-6">
-          <FlagCheckered weight="bold" className="h-6 w-6" />
-          <span className="text-xl font-bold">Ready for review</span>
+        <div className="flex items-center justify-between rounded-full text-seafoam-700 my-6">
+          <div className="flex items-center justify-start space-x-1.5">
+            <FlagCheckered weight="bold" className="h-6 w-6" />
+            <span className="text-xl font-bold">Ready for review</span>
+          </div>
+          <div className="rounded-full h-6 w-6 text-sm text-white bg-seafoam-700 flex items-center justify-center font-bold">
+            {!isPending ? (
+              <p>
+                {
+                  _.filter(data?.docustreams, (docustream) => {
+                    return docustream.status === "Ready";
+                  }).length
+                }
+              </p>
+            ) : (
+              "0"
+            )}
+          </div>
         </div>
         <DataTable
           hideSearch={true}
@@ -127,9 +172,24 @@ export default function DocuStreamsTable({
             return docustream.status === "Ready";
           })}
         />
-        <div className="flex items-center justify-start rounded-full space-x-1.5 text-[#4DAE2A] mb-6">
-          <SealCheck weight="bold" className="h-6 w-6" />
-          <span className="text-xl font-bold">Marked complete</span>
+        <div className="flex items-center justify-between rounded-full text-[#4DAE2A] my-6">
+          <div className="flex items-center justify-start space-x-1.5">
+            <SealCheck weight="bold" className="h-6 w-6" />
+            <span className="text-xl font-bold">Marked complete</span>
+          </div>
+          <div className="rounded-full h-6 w-6 text-sm text-white bg-[#4DAE2A] flex items-center justify-center font-bold">
+            {!isPending ? (
+              <p>
+                {
+                  _.filter(data?.docustreams, (docustream) => {
+                    return docustream.status === "Completed";
+                  }).length
+                }
+              </p>
+            ) : (
+              "0"
+            )}
+          </div>
         </div>
         <DataTable
           hideSearch={true}

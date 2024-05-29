@@ -82,10 +82,10 @@ export default function DocuStreams() {
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", providerFilter, date],
     queryFn: async () => {
-      const start = new Date(date);
+      const start = new Date(date! as Date);
       start.setHours(0, 0, 0, 0);
 
-      const end = new Date(date);
+      const end = new Date(date! as Date);
       end.setHours(23, 59, 59, 999);
 
       if (providerFilter === "all") {
@@ -213,7 +213,7 @@ export default function DocuStreams() {
                 <Calendar
                   mode="single"
                   selected={date}
-                  onSelect={setDate}
+                  onSelect={(value) => value && setDate(value)}
                   initialFocus
                 />
               </PopoverContent>
