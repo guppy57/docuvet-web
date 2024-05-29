@@ -96,7 +96,7 @@ export default function Email(props: EmailProps) {
   if (isSuccess && data && !editing) {
     return (
       <div>
-        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+        <div className="rounded-xl bg-white/80 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">
             <PatientTag />
             <div className="flex items-center justify-end space-x-1">

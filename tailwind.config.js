@@ -24,6 +24,9 @@ module.exports = {
       sans: ["Satoshi", "sans-serif", "system-ui"],
     },
     extend: {
+      backgroundImage: {
+        "green-gradient": "url('/green-gradient.svg')",
+      },
       colors: {
         "brand-forrest": "#076448",
         "brand-deepocean": "#086268",
