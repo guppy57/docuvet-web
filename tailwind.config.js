@@ -26,6 +26,7 @@ module.exports = {
     extend: {
       backgroundImage: {
         "green-gradient": "url('/green-gradient.svg')",
+        "blue-gradient": "url('/blue-gradient.svg')",
       },
       colors: {
         "brand-forrest": "#076448",

@@ -348,7 +348,7 @@ export default function Notes(props: NotesProps) {
   return (
     <div>
       {isSuccess && !editing && (
-        <div className="rounded-xl bg-white/80 border border-neutrals-4 w-full pt-6 pb-12 px-10">
+        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center font-bold">
               <PatientAvatar

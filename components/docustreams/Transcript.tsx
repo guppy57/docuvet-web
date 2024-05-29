@@ -200,7 +200,7 @@ export default function Transcript(props: TranscriptProps) {
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={setIsOpen}>
-        <div className="rounded-xl bg-white/80 border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
+        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <DSAudioFile className="h-16" />
             <div>
@@ -236,7 +236,7 @@ export default function Transcript(props: TranscriptProps) {
             <p className="text-neutrals-8 italic">Audio deleted</p>
           )}
         </div>
-        <div className="rounded-xl bg-white/80 border border-neutrals-4 w-full py-8 px-10">
+        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full py-8 px-10">
           <div className="flex items-center justify-end space-x-1">
             <TooltipProvider>
               <Tooltip>

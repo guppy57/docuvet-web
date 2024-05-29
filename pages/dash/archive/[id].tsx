@@ -161,7 +161,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                     </div>
                   </div>
                 </div>
-                <div className="flex space-x-4 flex-wrap">
+                <div className="flex space-x-4 flex-wrap text-black/80">
                   <div
                     className="flex justify-start items-center space-x-2.5"
                     onClick={async () => {
@@ -179,7 +179,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                       window.location.href = `/dash/docustreams/${id}`;
                     }}
                   >
-                    <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                    <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
                       <ArrowCounterClockwise
                         size={16}
                         className="mr-1"
@@ -189,13 +189,13 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                     </div>
                   </div>
                   {id && (
-                    <div className="text-md text-neutrals-10 flex items-center justify-end space-x-4">
+                    <div className="text-md flex items-center justify-end space-x-4">
                       <EditDSButton
                         docustreamId={parseInt(id.toString())}
                         queryKey={["docustreams", id.toString()]}
                         parentCallback={handleEdit}
                       >
-                        <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
                           <PencilSimpleLine
                             size={16}
                             className="mr-1"
@@ -209,7 +209,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                         parentCallback={handleDelete}
                         isArchived={true}
                       >
-                        <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
                           <Trash size={16} className="mr-1" weight={"bold"} />
                           Delete
                         </div>
@@ -309,8 +309,10 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
 export default function SingleDocuStreamPage(): JSX.Element {
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
-      <Navbar activeLink="archive" gradientType="regular" />
-      <ArchivedDocustreamPage />
+      <div className="bg-blue-gradient bg-cover bg-no-repeat pb-24 min-h-screen">
+        <Navbar activeLink="archive" gradientType="regular" />
+        <ArchivedDocustreamPage />
+      </div>
     </Authenticate>
   );
 }
