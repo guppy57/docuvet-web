@@ -197,7 +197,7 @@ function Page(): JSX.Element | undefined {
                     <div className="text-md text-neutrals-10 flex items-center justify-end space-x-4">
                       <EditDSButton
                         docustreamId={parseInt(id.toString())}
-                        queryKey={["docustreams", id]}
+                        queryKey={["docustreams", id.toString()]}
                         parentCallback={handleEdit}
                       >
                         <div className="flex items-center justify-center space-x-1 hover:underline hover:text-brand-forrest hover:cursor-pointer">
