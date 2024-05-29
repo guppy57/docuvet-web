@@ -4,7 +4,6 @@ import { useState } from "react";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
 import { useQueryClient } from "@tanstack/react-query";
-import DSTableSkeleton from "../DSTableSkeleton";
 import { useToast } from "@/components/ui/use-toast";
 import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
 import {
