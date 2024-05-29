@@ -77,10 +77,7 @@ export default function DocuStreams() {
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
-
  const [date, setDate] = useState<Date>(new Date());
-
-  console.log(date)
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", providerFilter, date],
