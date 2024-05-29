@@ -100,8 +100,10 @@ export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
                   Species you serve
                 </h2>
                 <p className="text-neutrals-8 pb-4 text-md">
-                  We use this setting to ensure you&apos;re able to access all species-specific fields and sections (e.g. &apos;Hoof Condition&apos; for equine). If there are any species you serve that aren&apos;t listed
-                  here, please{" "}
+                  We use this setting to ensure you&apos;re able to access all
+                  species-specific fields and sections (e.g. &apos;Hoof
+                  Condition&apos; for equine). If there are any species you
+                  serve that aren&apos;t listed here, please{" "}
                   <Link
                     href="https://support.kreativeusa.com/docuvet/#submit-issue"
                     className="underline text-neutrals-13 hover:text-brand-seafoam"
@@ -160,66 +162,74 @@ export default function SpeciesEditor(props: SpeciesEditorProps): JSX.Element {
                     </div>
                   </div>
                 )}
-                <div className="grid grid-cols-4 gap-2">
-                  {species.isSuccess &&
-                    species.data &&
-                    species.data.species.map((species: any) => (
-                      <FormField
-                        key={species.id}
-                        control={form.control}
-                        name="species"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={species.id}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(
-                                    species.id.toString()
-                                  )}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([
-                                          ...field.value,
-                                          species.id.toString(),
-                                        ])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) =>
-                                              value !== species.id.toString()
-                                          )
-                                        );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                <div className="flex items-center justify-start">
-                                  <PatientAvatar
-                                    speciesName={species.name}
-                                    className="w-5 h-5 mr-2"
+                <div className="rounded-xl p-6 bg-white border border-neutrals-4">
+                  <div className="grid grid-cols-4 gap-2">
+                    {species.isSuccess &&
+                      species.data &&
+                      species.data.species.map((species: any) => (
+                        <FormField
+                          key={species.id}
+                          control={form.control}
+                          name="species"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={species.id}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(
+                                      species.id.toString()
+                                    )}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([
+                                            ...field.value,
+                                            species.id.toString(),
+                                          ])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) =>
+                                                value !== species.id.toString()
+                                            )
+                                          );
+                                    }}
                                   />
-                                  {species.name}
-                                </div>
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    ))}
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  <div className="flex items-center justify-start">
+                                    <PatientAvatar
+                                      speciesName={species.name}
+                                      className="w-5 h-5 mr-2"
+                                    />
+                                    {species.name}
+                                  </div>
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                  </div>
                 </div>
               </FormItem>
             )}
           />
           <div className="flex justify-start mt-8">
-            <Button disabled={!props.isAdmin || isPending} type="submit" animated>
+            <Button
+              disabled={!props.isAdmin || isPending}
+              type="submit"
+              animated
+            >
               {isPending ? (
                 <div className="flex items-center justify-center">
                   <Spinner size="small" className="text-white mr-2" />
                   <span>Updating...</span>
                 </div>
-              ) : "Update your species"}
+              ) : (
+                "Update your species"
+              )}
             </Button>
           </div>
         </form>
