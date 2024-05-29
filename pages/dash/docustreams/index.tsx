@@ -1,4 +1,5 @@
 import _ from "lodash";
+import { useState } from "react";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -9,8 +10,23 @@ import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
-import { getDocuStreamsForClinic } from "@/lib/docustreams";
+import {
+  getDocuStreamsForClinic,
+  getDocuStreamsForProvider,
+} from "@/lib/docustreams";
+import { getProviders } from "@/lib/users";
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import IAccount from "@/types/IAccount";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Calendar } from "@/components/ui/calendar";
 
 function WelcomeMessage({
   firstName,
@@ -45,14 +61,30 @@ export default function DocuStreams() {
   const [account] = useAtom(accountStore);
   const [clinic] = useAtom(clinicStore);
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
+  const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
 
   const { data, isPending, isSuccess } = useQuery({
-    queryKey: ["docustreams"],
+    queryKey: ["docustreams", providerFilter],
     queryFn: async () => {
-      return await getDocuStreamsForClinic({
-        key: cookies.kreative_id_key,
-      });
+      if (providerFilter === "all") {
+        return await getDocuStreamsForClinic({
+          key: cookies.kreative_id_key,
+        });
+      } else {
+        return await getDocuStreamsForProvider({
+          key: cookies.kreative_id_key,
+          ksn: parseInt(providerFilter),
+        });
+      }
+    },
+  });
+
+  const providers = useQuery({
+    queryKey: ["providersList"],
+    queryFn: async () => {
+      const data = await getProviders({ key: cookies.kreative_id_key });
+      return data.providers;
     },
   });
 
@@ -79,6 +111,67 @@ export default function DocuStreams() {
               </h1>
             )}
           </PageHeader>
+          <div>
+            {!(providers.isSuccess && providers.data) ? (
+              <Skeleton className="w-[200px] h-9" />
+            ) : (
+              <Select
+                defaultValue="all"
+                onValueChange={(value) => {
+                  if (value === "all") {
+                    _setProviderFilter({
+                      filterValue: value,
+                      provider: "all",
+                    });
+                    setProviderFilter(value);
+                    return;
+                  }
+                  const p = _.find(providers?.data, (n) => {
+                    if (n.ksn === parseInt(value)) {
+                      return true;
+                    }
+                  });
+                  const name = `${p.prefix} ${p.firstName} ${p.lastName}`;
+                  _setProviderFilter({
+                    filterValue: value,
+                    provider: value === "all" ? "all" : name,
+                  });
+                  setProviderFilter(value);
+                }}
+              >
+                <SelectTrigger className="w-[200px] bg-white">
+                  <SelectValue placeholder="Theme" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All providers</SelectItem>
+                  {providers?.data
+                    ? (providers?.data || []).map((provider: IAccount) => (
+                        <SelectItem
+                          key={provider.ksn}
+                          value={provider.ksn.toString()}
+                        >
+                          <div className="flex items-center justify-start gap-2">
+                            <Avatar className="w-5 h-5">
+                              <AvatarImage
+                                src={provider.profilePicture}
+                                alt={`${provider.firstName} ${provider.lastName} avatar`}
+                              />
+                              <AvatarFallback>
+                                {provider.firstName.charAt(0)}
+                                {provider.lastName.charAt(0)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <p>
+                              {provider.firstName} {provider.lastName}
+                            </p>
+                          </div>
+                        </SelectItem>
+                      ))
+                    : null}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
           <DocuStreamsTable
             data={data}
             isPending={isPending}
