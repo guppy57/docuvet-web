@@ -26,7 +26,21 @@ import {
 } from "@/components/ui/select";
 import IAccount from "@/types/IAccount";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+
+
+import { addDays, format } from "date-fns";
+import { Calendar as CalendarIcon } from "lucide-react";
+import { DateRange } from "react-day-picker";
+
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
 
 function WelcomeMessage({
   firstName,
@@ -64,17 +78,31 @@ export default function DocuStreams() {
   const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
 
+ const [date, setDate] = useState<Date>(new Date());
+
+  console.log(date)
+
   const { data, isPending, isSuccess } = useQuery({
-    queryKey: ["docustreams", providerFilter],
+    queryKey: ["docustreams", providerFilter, date],
     queryFn: async () => {
+      const start = new Date(date);
+      start.setHours(0, 0, 0, 0);
+
+      const end = new Date(date);
+      end.setHours(23, 59, 59, 999);
+
       if (providerFilter === "all") {
         return await getDocuStreamsForClinic({
           key: cookies.kreative_id_key,
+          start: start.toISOString(),
+          end: end.toISOString(),
         });
       } else {
         return await getDocuStreamsForProvider({
           key: cookies.kreative_id_key,
           ksn: parseInt(providerFilter),
+          start: start.toISOString(),
+          end: end.toISOString(),
         });
       }
     },
@@ -111,7 +139,7 @@ export default function DocuStreams() {
               </h1>
             )}
           </PageHeader>
-          <div>
+          <div className="flex items-center justify-end space-x-2">
             {!(providers.isSuccess && providers.data) ? (
               <Skeleton className="w-[200px] h-9" />
             ) : (
@@ -171,6 +199,28 @@ export default function DocuStreams() {
                 </SelectContent>
               </Select>
             )}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn(
+                    "w-[200px] justify-start text-left font-normal",
+                    !date && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {date ? format(date, "PPP") : <span>Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0">
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={setDate}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
           </div>
           <DocuStreamsTable
             data={data}

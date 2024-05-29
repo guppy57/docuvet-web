@@ -19,11 +19,11 @@ export async function getDocuStreamsForClinic(props: { key: string, start?: stri
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/clinic?`;
 
   if (props.start) {
-    requestUrl += `&start=${props.start}`;
+    requestUrl += `&start_time=${props.start}`;
   }
 
   if (props.end) {
-    requestUrl += `&end=${props.end}`;
+    requestUrl += `&end_time=${props.end}`;
   }
 
   const response = await fetch(requestUrl, {
@@ -43,11 +43,11 @@ export async function getDocuStreamsForProvider(props: { key: string, ksn: numbe
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams?ksn=${props.ksn}`;
 
   if (props.start) {
-    requestUrl += `&start=${props.start}`;
+    requestUrl += `&start_time=${props.start}`;
   }
 
   if (props.end) {
-    requestUrl += `&end=${props.end}`;
+    requestUrl += `&end_time=${props.end}`;
   }
 
   const response = await fetch(requestUrl, {
