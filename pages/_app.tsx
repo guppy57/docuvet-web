@@ -10,6 +10,7 @@ import * as snippet from "@segment/snippet";
 import NextAdapterPages from "next-query-params/pages";
 import { QueryParamProvider } from "use-query-params";
 import Layout from "@/components/Layout";
+import { VercelToolbar } from "@vercel/toolbar/next";
 
 const queryClient = new QueryClient();
 
@@ -138,6 +139,7 @@ export default function App({ Component, pageProps }: AppProps) {
               dangerouslySetInnerHTML={{ __html: renderSnippet() }}
             />
             <Component {...pageProps} />
+            {process.env.NEXT_PUBLIC_ENV === "staging" && <VercelToolbar />}
           </Layout>
           <ReactQueryDevtools initialIsOpen={false} />
           <DevTools />
