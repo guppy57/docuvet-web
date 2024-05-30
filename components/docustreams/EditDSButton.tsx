@@ -96,8 +96,6 @@ export default function EditDSButton(props: EditDSButtonProps) {
       },
     });
 
-    console.log(data);
-
     if (Array.isArray(data.docustreams)) {
       return data.docustreams.find(
         (docustream: IDocuStream) => docustream.id === props.docustreamId

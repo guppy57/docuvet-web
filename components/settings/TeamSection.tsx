@@ -110,8 +110,8 @@ export default function TeamSection(props: TeamSectionProps) {
   });
 
   const removeMember = useMutation({
-    mutationFn: ({ ksn, email }: { ksn: number; email: string }) => {
-      return removeUser({ ksn, email, key: cookies.kreative_id_key });
+    mutationFn: async ({ ksn, email }: { ksn: number; email: string }) => {
+      return await removeUser({ ksn, email, key: cookies.kreative_id_key });
     },
     onError: (error) => {
       console.log("there is an error");
@@ -146,8 +146,12 @@ export default function TeamSection(props: TeamSectionProps) {
             </DropdownMenuItem>
             {props.isSelf ? null : (
               <DropdownMenuItem
-                onClick={() => {
-                  removeMember.mutate({ ksn: props.ksn, email: props.email });
+                onClick={async () => {
+                  toast({
+                    title: "Removing user...",
+                    description: "We'll ping you in a sec when we're done!",
+                  })
+                  await removeMember.mutateAsync({ ksn: props.ksn, email: props.email });
                 }}
                 className="hover:cursor-pointer"
               >
