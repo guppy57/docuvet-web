@@ -29,7 +29,8 @@ import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import { isChrome, isFirefox, isMobile } from "react-device-detect";
 
-const mimeType = isChrome || isFirefox ? "audio/webm" : "audio/mp4";
+const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
+const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
 
 export default function RecordButton() {
   const queryClient = useQueryClient();
@@ -90,9 +91,17 @@ export default function RecordButton() {
   };
 
   const getMediaConstraints = () => {
+    const isTypeSupported = MediaRecorder.isTypeSupported(mimeType);
+
+    if (!isTypeSupported) {
+      console.log(`MIME type ${mimeType} is not supported by this browser.`);
+      return { audio: true };
+    }
+
     const constraints = {
       video: false,
       audio: {
+        mimeType,
         autoGainControl: true,
         echoCancellation: true,
         noiseSuppression: true,
@@ -119,7 +128,6 @@ export default function RecordButton() {
       .then((streamData) => {
         setPermission(true);
 
-        console.log("streamData", streamData);
         setStream(streamData);
 
         //create new Media recorder instance using the stream
@@ -140,16 +148,11 @@ export default function RecordButton() {
         mediaRecorder.current.ondataavailable = (event: any) => {
           if (typeof event.data === "undefined") return;
           if (event.data.size === 0) return;
-
-          console.log("data", event.data);
-
           localAudioChunks.push(event.data);
         };
 
         // @ts-ignore
         mediaRecorder.current.onstart = (event: any) => {
-          console.log("Recording started");
-
           setStartTime(new Date());
           setTrueStartTime(new Date());
           setRecordingStatus("recording");
@@ -184,7 +187,8 @@ export default function RecordButton() {
       const audioUrl = URL.createObjectURL(audioBlob);
 
       // create a File object from the blob
-      const file = new File([audioBlob], "audio.mp4", { type: mimeType });
+      const file = new File([audioBlob], fileName, { type: mimeType });
+
       setAudioFile(file);
       setProgress(0);
       // stop the interval
@@ -203,8 +207,6 @@ export default function RecordButton() {
 
       // @ts-ignore
       const remaining = new Date() - startTime - 1000 * duration;
-
-      console.log("remaining", remaining);
 
       setRemaining(remaining);
       clearInterval(interval.current);
@@ -226,7 +228,10 @@ export default function RecordButton() {
 
   const createDocustreamMutation = useMutation({
     mutationFn: async (key: string) =>
-      await createDocuStream(key, trueStartTime.toUTCString()),
+      await createDocuStream({
+        key,
+        startTime: trueStartTime.toUTCString(),
+      }),
     onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       setDocustream(data.docustream);
@@ -272,8 +277,6 @@ export default function RecordButton() {
           setIsPaused(true);
         }
 
-        console.log(_progress);
-
         setProgress(_progress);
       };
 
@@ -301,13 +304,6 @@ export default function RecordButton() {
         if (!value) {
           await clear();
         }
-        // } else {
-        //   if (isMobile && isFirefox) {
-        //     alert(
-        //       "To use Kreative DocuVet on Firefox Mobile, please switch to Desktop Site."
-        //     );
-        //   }
-        // }
       }}
     >
       <DialogTrigger>
@@ -482,6 +478,7 @@ export default function RecordButton() {
             <SubmitDocustream
               docustream={docustream}
               files={[audioFile!]}
+              fallbackDuration={duration}
               onSuccess={(newDocustream: any) => {
                 setDocustream(newDocustream);
                 setStage("done");

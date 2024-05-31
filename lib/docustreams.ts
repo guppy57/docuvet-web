@@ -1,4 +1,9 @@
-export async function createDocuStream(key: string, startTime?: string) {
+interface createDocuStreamProps {
+  key: string;
+  startTime?: string;
+}
+
+export async function createDocuStream(props: createDocuStreamProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams`;
 
   const response = await fetch(requestUrl, {
@@ -6,9 +11,11 @@ export async function createDocuStream(key: string, startTime?: string) {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      "Kreative-Id-Key": key,
+      "Kreative-Id-Key": props.key,
     },
-    body: JSON.stringify({ start_time: startTime }),
+    body: JSON.stringify({
+      start_time: props.startTime
+    }),
   });
 
   const data = await response.json();
