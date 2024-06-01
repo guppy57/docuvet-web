@@ -26,7 +26,7 @@ export async function getDocuStreamsForClinic(props: { key: string, start?: stri
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/clinic?`;
 
   if (props.start) {
-    requestUrl += `&start_time=${props.start}`;
+    requestUrl += `start_time=${props.start}`;
   }
 
   if (props.end) {

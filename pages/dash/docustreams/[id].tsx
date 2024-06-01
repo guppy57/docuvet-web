@@ -254,12 +254,12 @@ function Page(): JSX.Element | undefined {
                     patientName={
                       data.patient
                         ? data.patient.name
-                        : data.inferred_patient_name
+                        : data.inferred_patient_name || "Unknown"
                     }
                     patientSpecies={
                       data.patient
                         ? data.patient.species.name
-                        : data.inferred_patient_species
+                        : data.inferred_patient_species || "Unknown"
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
@@ -272,12 +272,12 @@ function Page(): JSX.Element | undefined {
                     patientName={
                       data.patient
                         ? data.patient.name
-                        : data.inferred_patient_name
+                        : data.inferred_patient_name || "Unknown"
                     }
                     patientSpecies={
                       data.patient
                         ? data.patient.species.name
-                        : data.inferred_patient_species
+                        : data.inferred_patient_species || "Unknown"
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
@@ -289,12 +289,12 @@ function Page(): JSX.Element | undefined {
                     patientName={
                       data.patient
                         ? data.patient.name
-                        : data.inferred_patient_name
+                        : data.inferred_patient_name || "Unknown"
                     }
                     patientSpecies={
                       data.patient
                         ? data.patient.species.name
-                        : data.inferred_patient_species
+                        : data.inferred_patient_species || "Unknown"
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
