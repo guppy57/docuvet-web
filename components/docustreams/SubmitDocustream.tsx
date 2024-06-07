@@ -35,7 +35,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
-import { useToast } from "@/components/ui/use-toast";
 import { updateDocuStream } from "@/lib/docustreams";
 import { uploadAudioForDocustream } from "@/lib/audio";
 import PatientAvatar from "@/components/patients/PatientAvatar";
@@ -46,10 +45,12 @@ import { Check, Plus, CaretUpDown, X } from "@phosphor-icons/react/dist/ssr";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { Spinner } from "@/components/ui/spinner";
+import getTotalAudioDuration from "@/lib/getTotalAudioDuration";
 
 interface SubmitDocustreamProps {
   docustream: any;
   files: File[];
+  fallbackDuration?: number;
   onSuccess: (newDocustream: any) => void;
 }
 
@@ -62,6 +63,7 @@ const FormSchema = z.object({
 export default function SubmitDocustream({
   docustream,
   files,
+  fallbackDuration,
   onSuccess,
 }: SubmitDocustreamProps) {
   const queryClient = useQueryClient();
@@ -109,9 +111,12 @@ export default function SubmitDocustream({
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async (data: any) => {
-      console.log(data);
-
       const apptTypeId = parseInt(data.appt_type_id);
+      let totalDuration = await getTotalAudioDuration(files);
+
+      if ((!totalDuration || totalDuration === Infinity) && fallbackDuration) {
+        totalDuration = fallbackDuration;
+      }
 
       const response = await updateDocuStream({
         key: cookies.kreative_id_key,
@@ -121,10 +126,9 @@ export default function SubmitDocustream({
           appointment_type_id: apptTypeId,
           patient_id: data.patient_id,
           is_updating_patient: true,
+          length: totalDuration,
         },
       });
-
-      console.log(response);
 
       await uploadAudioForDocustream({
         key: cookies.kreative_id_key,
@@ -185,7 +189,7 @@ export default function SubmitDocustream({
                   <Select onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select an appointment type" />
+                        <SelectValue placeholder="Select an note type" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

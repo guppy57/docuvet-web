@@ -99,7 +99,7 @@ export default function SingleType(props: SingleTypeProps) {
         .then(() => {
           toast({
             title: `"${props.title}" deleted successfully!`,
-            description: `The appointment type has been deleted successfully.`,
+            description: `The note type has been deleted successfully.`,
           });
         });
     },
@@ -176,8 +176,8 @@ export default function SingleType(props: SingleTypeProps) {
           setOpen(false);
 
           toast({
-            title: "Appointment Type edited successfully!",
-            description: `The appointment type ${props.title} has been successfully modified!.`,
+            title: "Note Type edited successfully!",
+            description: `The note type ${props.title} has been successfully modified!.`,
           });
         });
     },
@@ -186,8 +186,8 @@ export default function SingleType(props: SingleTypeProps) {
   const handleDelete = () => {
     if (props.numberOfTypes === 1) {
       toast({
-        title: "You can't delete the last appointment type!",
-        description: "You need at least one appointment type in your clinic.",
+        title: "You can't delete the last note type!",
+        description: "You need at least one note type in your clinic.",
       });
       return;
     }
@@ -298,7 +298,7 @@ export default function SingleType(props: SingleTypeProps) {
                   </TooltipTrigger>
                   <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
                     <p className="text-[12px] text-neutrals-10 font-medium">
-                      Edit Appointment Type
+                      Edit Note Type
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -317,7 +317,7 @@ export default function SingleType(props: SingleTypeProps) {
                   </TooltipTrigger>
                   <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
                     <p className="text-[12px] text-red-600 font-medium">
-                      Delete Appointment Type (irreversible)
+                      Delete Note Type (irreversible)
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -341,7 +341,7 @@ export default function SingleType(props: SingleTypeProps) {
       </div>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Appointment Type</DialogTitle>
+          <DialogTitle>Edit Note Type</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -351,7 +351,7 @@ export default function SingleType(props: SingleTypeProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Title</FormLabel>
-                  <Input placeholder="Appointment Type title" {...field} />
+                  <Input placeholder="Note Type title" {...field} />
                   <FormMessage />
                 </FormItem>
               )}
@@ -363,7 +363,7 @@ export default function SingleType(props: SingleTypeProps) {
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <AutosizeTextarea
-                    placeholder="Appointment Type description"
+                    placeholder="Note Type description"
                     {...field}
                   />
                   <FormMessage />

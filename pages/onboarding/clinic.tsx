@@ -37,6 +37,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { getSpecies } from "@/lib/species";
+import PatientAvatar from "@/components/patients/PatientAvatar";
+import getReorderedCountriesList from "@/lib/getRecorderCountriesList";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -89,10 +91,10 @@ export default function OnboardingIndex() {
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
 
-  useEffect(() => {
-    if (!userRoles) return;
-    if (userRoles.isSubscribed) router.push("/dash/docustreams");
-  }, [userRoles, router]);
+  // useEffect(() => {
+  //   if (!userRoles) return;
+  //   if (userRoles.isSubscribed) router.push("/dash/docustreams");
+  // }, [userRoles, router]);
 
   const species = useQuery({
     queryKey: ["species"],
@@ -362,7 +364,13 @@ export default function OnboardingIndex() {
                                           />
                                         </FormControl>
                                         <FormLabel className="font-normal">
-                                          {species.name}
+                                          <div className="flex items-center justify-start">
+                                            <PatientAvatar
+                                              speciesName={species.name}
+                                              className="w-5 h-5 mr-2"
+                                            />
+                                            {species.name}
+                                          </div>
                                         </FormLabel>
                                       </FormItem>
                                     );
@@ -468,11 +476,28 @@ export default function OnboardingIndex() {
                           name="country"
                           render={({ field }) => (
                             <FormItem>
-                              <div>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                              >
                                 <FormControl>
-                                  <Input placeholder="Country" {...field} />
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select country..."></SelectValue>
+                                  </SelectTrigger>
                                 </FormControl>
-                              </div>
+                                <SelectContent>
+                                  {Object.entries(getReorderedCountriesList()).map(
+                                    ([code, country]) => (
+                                      <SelectItem
+                                        key={code}
+                                        value={country.name}
+                                      >
+                                        {country.name}
+                                      </SelectItem>
+                                    )
+                                  )}
+                                </SelectContent>
+                              </Select>
                               <FormMessage />
                             </FormItem>
                           )}

@@ -39,7 +39,11 @@ import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { updateDocuStream } from "@/lib/docustreams";
+import {
+  updateDocuStream,
+  getDocuStreamsForClinic,
+  getArchivedDocuStreams,
+} from "@/lib/docustreams";
 import IDocuStream from "@/types/IDocuStream";
 import { motion } from "framer-motion";
 import { Check, Plus, CaretUpDown, X } from "@phosphor-icons/react/dist/ssr";
@@ -77,12 +81,30 @@ export default function EditDSButton(props: EditDSButtonProps) {
   });
 
   const getDocuStreamFromCache = useCallback(async () => {
-    const data: any = await queryClient.getQueryData(props.queryKey);
-    // return the object that has the same docustream_id in the data array
-    return data.docustreams.find(
-      (docustream: IDocuStream) => docustream.id === props.docustreamId
-    );
-  }, [props, queryClient]);
+    const data: any = await queryClient.ensureQueryData({
+      queryKey: props.queryKey,
+      queryFn: async () => {
+        if (_.isEqual(props.queryKey, ["docustreams", "archived"])) {
+          return await getArchivedDocuStreams({
+            key: cookies.kreative_id_key,
+          });
+        } else if (_.isEqual(props.queryKey, ["docustreams"])) {
+          return await getDocuStreamsForClinic({
+            key: cookies.kreative_id_key,
+          });
+        }
+      },
+    });
+
+    if (Array.isArray(data.docustreams)) {
+      return data.docustreams.find(
+        (docustream: IDocuStream) => docustream.id === props.docustreamId
+      );
+    } else {
+      return data;
+    }
+
+  }, [props, queryClient, cookies]);
 
   const patientsQuery = useQuery({
     queryKey: ["patients"],
@@ -133,22 +155,23 @@ export default function EditDSButton(props: EditDSButtonProps) {
         },
       });
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setLoading(true);
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] }).then(() => {
-        if (props.parentCallback) {
-          props.parentCallback(data.docustream);
-        }
-        toast({
-          title: "DocuStream has been successfully updated! 🎉",
-          description: "Everyone at your clinic will see the changes.",
-        });
-        setOpen(false);
-        setLoading(false);
-        setTimeout(() => {
-          form.reset();
-        }, 300);
+      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+
+      if (props.parentCallback) {
+        props.parentCallback(data.docustream);
+      }
+
+      toast({
+        title: "DocuStream has been successfully updated! 🎉",
+        description: "Everyone at your clinic will see the changes.",
       });
+      setOpen(false);
+      setLoading(false);
+      setTimeout(() => {
+        form.reset();
+      }, 300);
     },
   });
 
@@ -341,7 +364,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
             onClick={form.handleSubmit(onSubmit)}
             fullWidth
           >
-            {(form.formState.isSubmitting || loading) ? (
+            {form.formState.isSubmitting || loading ? (
               <div className="flex justify-center items-center space-x-3">
                 <motion.span
                   className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"

@@ -29,11 +29,11 @@ export default function ApptTypesOnboardingMember() {
           <Steps steps={steps} />
           <div className="mb-4">
             <span className="text-brand-forrest px-4 py-[6px] rounded-full border border-brand-forrest">
-              Your appointment types
+              Your note types
             </span>
           </div>
           <h1 className="text-3xl font-bold pt-3 tracking-tight pb-3">
-            These are your clinic&apos;s Appointment Types. They dictate what
+            These are your clinic&apos;s Note Types. They dictate what
             information is shown in your medical records.
           </h1>
           <h2 className="font-medium text-xl pb-6 tracking-tight text-neutrals-8">

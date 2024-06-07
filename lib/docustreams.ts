@@ -1,4 +1,9 @@
-export async function createDocuStream(key: string, startTime?: string) {
+interface createDocuStreamProps {
+  key: string;
+  startTime?: string;
+}
+
+export async function createDocuStream(props: createDocuStreamProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams`;
 
   const response = await fetch(requestUrl, {
@@ -6,17 +11,27 @@ export async function createDocuStream(key: string, startTime?: string) {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      "Kreative-Id-Key": key,
+      "Kreative-Id-Key": props.key,
     },
-    body: JSON.stringify({ start_time: startTime }),
+    body: JSON.stringify({
+      start_time: props.startTime
+    }),
   });
 
   const data = await response.json();
   return data;
 }
 
-export async function getDocuStreamsForClinic(props: { key: string }) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/docustreams`;
+export async function getDocuStreamsForClinic(props: { key: string, start?: string, end?: string }) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/clinic?`;
+
+  if (props.start) {
+    requestUrl += `start_time=${props.start}`;
+  }
+
+  if (props.end) {
+    requestUrl += `&end_time=${props.end}`;
+  }
 
   const response = await fetch(requestUrl, {
     method: "GET",
@@ -29,6 +44,31 @@ export async function getDocuStreamsForClinic(props: { key: string }) {
 
   const data = await response.json();
   return data;
+}
+
+export async function getDocuStreamsForProvider(props: { key: string, ksn: number, start?: string, end?: string }) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams?ksn=${props.ksn}`;
+
+  if (props.start) {
+    requestUrl += `&start_time=${props.start}`;
+  }
+
+  if (props.end) {
+    requestUrl += `&end_time=${props.end}`;
+  }
+
+  const response = await fetch(requestUrl, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
+
 }
 
 export async function getArchivedDocuStreams(props: { key: string }) {

@@ -10,6 +10,7 @@ import {
   ClipboardText,
   PencilSimpleLine,
   X,
+  PaperPlaneTilt,
 } from "@phosphor-icons/react/dist/ssr";
 import { useToast } from "@/components/ui/use-toast";
 import { useQuery } from "@tanstack/react-query";
@@ -96,11 +97,41 @@ export default function Email(props: EmailProps) {
   if (isSuccess && data && !editing) {
     return (
       <div>
-        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">
             <PatientTag />
             <div className="flex items-center justify-end space-x-1">
               <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={() => {
+                        const body = data.email
+                          .split("\n")
+                          .map((parts: string) => encodeURIComponent(parts))
+                          .join("%0D%0A");
+
+                        window.open(
+                          `mailto:customer@example.com?body=${body}`,
+                          "_blank"
+                        );
+                      }}
+                    >
+                      <PaperPlaneTilt
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[200px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Open this email in your mail client to send
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
                 <Tooltip>
                   <TooltipTrigger>
                     <Button

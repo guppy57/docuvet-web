@@ -55,11 +55,11 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
       const orderedSections = new Array();
-      
+
       data.sections.forEach((section: string, index: number) => {
         orderedSections.push({ id: parseInt(section), order: index });
       });
-      
+
       const type: any = {
         title: data.title,
         additional_description: data.additional_description,
@@ -73,7 +73,7 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
         .invalidateQueries({ queryKey: ["appointment_types"] })
         .then(() => {
           toast({
-            title: "New Appointment Type created! 🎉",
+            title: "New Note Type created! 🎉",
           });
           setTimeout(() => {
             setOpen(false);
@@ -108,7 +108,7 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add new Appointment Type</DialogTitle>
+          <DialogTitle>Add new Note Type</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -122,7 +122,7 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
                 <FormItem>
                   <div>
                     <FormControl>
-                      <Input placeholder="Appointment Type title" {...field} />
+                      <Input placeholder="Note Type title" {...field} />
                     </FormControl>
                   </div>
                   <FormMessage />
@@ -215,7 +215,7 @@ export default function NewApptTypeButton(props: NewTypeButtonProps) {
                     <span>Creating...</span>
                   </div>
                 ) : (
-                  "Create Appointment Type"
+                  "Create Note Type"
                 )}
               </Button>
               <DialogClose className="hidden" id="new_user_close_btn" asChild>

@@ -12,6 +12,8 @@ import {
   CaretLeft,
   SealCheck,
   FlagCheckered,
+  Trash,
+  PencilSimpleLine,
 } from "@phosphor-icons/react/dist/ssr";
 import { getDocuStreamById } from "@/lib/docustreams";
 import {
@@ -20,7 +22,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs2";
-import { Button } from "@/components/ui/button";
 import StatusChangeButton from "@/components/docustreams/StatusChangeButton";
 import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
@@ -29,6 +30,8 @@ import Transcript from "@/components/docustreams/Transcript";
 import Email from "@/components/docustreams/Email";
 import Notes from "@/components/docustreams/Notes";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
+import EditDSButton from "@/components/docustreams/EditDSButton";
+import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -49,7 +52,7 @@ function Page(): JSX.Element | undefined {
   );
 
   const { isPending, isError, isSuccess, data } = useQuery({
-    queryKey: ["docustream", id],
+    queryKey: ["docustreams", id],
     queryFn: async () => {
       const response = await getDocuStreamById({
         id: id!.toString(),
@@ -61,12 +64,20 @@ function Page(): JSX.Element | undefined {
   });
 
   function handleStatusChange() {
-    queryClient.invalidateQueries({ queryKey: ["docustream", id] });
+    queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
     router.reload();
   }
 
   function handleTabChange(tab: string) {
     setTab(tab);
+  }
+
+  async function handleEdit() {
+    await queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
+  }
+
+  function handleDelete() {
+    window.location.href = "/dash/docustreams";
   }
 
   if (isPending) {
@@ -150,32 +161,66 @@ function Page(): JSX.Element | undefined {
                     </div>
                   </div>
                 </div>
-                {data.status === "Ready" && (
-                  <StatusChangeButton
-                    docustreamId={data.id}
-                    status="Completed"
-                    toastMessage="DocuStream has been marked as complete."
-                    parentCallback={handleStatusChange}
-                  >
-                    <Button className="flex items-center bg-yellow-600 hover:bg-yellow-500">
-                      <SealCheck weight="bold" size={16} className="mr-2" />
-                      Mark complete
-                    </Button>
-                  </StatusChangeButton>
-                )}
-                {data.status === "Completed" && (
-                  <StatusChangeButton
-                    docustreamId={data.id}
-                    status="Ready"
-                    toastMessage="DocuStream has been moved back in review."
-                    parentCallback={handleStatusChange}
-                  >
-                    <Button className="flex items-center">
-                      <FlagCheckered weight="bold" size={16} className="mr-2" />
-                      Change to in review
-                    </Button>
-                  </StatusChangeButton>
-                )}
+                <div className="flex space-x-4 flex-wrap text-black/70">
+                  {data.status === "Ready" && (
+                    <StatusChangeButton
+                      docustreamId={data.id}
+                      status="Completed"
+                      toastMessage="DocuStream has been marked as complete."
+                      parentCallback={handleStatusChange}
+                    >
+                      <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                        <SealCheck size={16} className="mr-1" weight={"bold"} />
+                        Complete
+                      </div>
+                    </StatusChangeButton>
+                  )}
+                  {data.status === "Completed" && (
+                    <StatusChangeButton
+                      docustreamId={data.id}
+                      status="Ready"
+                      toastMessage="DocuStream has been moved back in review."
+                      parentCallback={handleStatusChange}
+                    >
+                      <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                        <FlagCheckered
+                          size={16}
+                          className="mr-1"
+                          weight={"bold"}
+                        />
+                        Set Reviewing
+                      </div>
+                    </StatusChangeButton>
+                  )}
+                  {id && (
+                    <div className="text-md flex items-center justify-end space-x-4">
+                      <EditDSButton
+                        docustreamId={parseInt(id.toString())}
+                        queryKey={["docustreams", id.toString()]}
+                        parentCallback={handleEdit}
+                      >
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                          <PencilSimpleLine
+                            size={16}
+                            className="mr-1"
+                            weight={"bold"}
+                          />
+                          Edit
+                        </div>
+                      </EditDSButton>
+                      <DeleteDSButton
+                        docustreamId={parseInt(id.toString())}
+                        parentCallback={handleDelete}
+                        isArchived={false}
+                      >
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                          <Trash size={16} className="mr-1" weight={"bold"} />
+                          Delete
+                        </div>
+                      </DeleteDSButton>
+                    </div>
+                  )}
+                </div>
               </div>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
@@ -209,12 +254,12 @@ function Page(): JSX.Element | undefined {
                     patientName={
                       data.patient
                         ? data.patient.name
-                        : data.inferred_patient_name
+                        : data.inferred_patient_name || "Unknown"
                     }
                     patientSpecies={
                       data.patient
                         ? data.patient.species.name
-                        : data.inferred_patient_species
+                        : data.inferred_patient_species || "Unknown"
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
@@ -227,12 +272,12 @@ function Page(): JSX.Element | undefined {
                     patientName={
                       data.patient
                         ? data.patient.name
-                        : data.inferred_patient_name
+                        : data.inferred_patient_name || "Unknown"
                     }
                     patientSpecies={
                       data.patient
                         ? data.patient.species.name
-                        : data.inferred_patient_species
+                        : data.inferred_patient_species || "Unknown"
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
@@ -244,12 +289,12 @@ function Page(): JSX.Element | undefined {
                     patientName={
                       data.patient
                         ? data.patient.name
-                        : data.inferred_patient_name
+                        : data.inferred_patient_name || "Unknown"
                     }
                     patientSpecies={
                       data.patient
                         ? data.patient.species.name
-                        : data.inferred_patient_species
+                        : data.inferred_patient_species || "Unknown"
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
@@ -268,8 +313,10 @@ function Page(): JSX.Element | undefined {
 export default function SingleDocuStreamPage(): JSX.Element {
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
-      <Navbar activeLink="docustreams" gradientType="regular" />
-      <Page />
+      <div className="bg-green-gradient bg-cover bg-no-repeat min-h-screen pb-24">
+        <Navbar activeLink="docustreams" gradientType="regular" />
+        <Page />
+      </div>
     </Authenticate>
   );
 }

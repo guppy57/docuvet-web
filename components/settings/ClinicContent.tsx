@@ -8,6 +8,13 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
@@ -25,6 +32,8 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
+import SpeciesEditor from "@/components/settings/clinic/SpeciesEditor";
+import getReorderedCountriesList from "@/lib/getRecorderCountriesList";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -347,13 +356,28 @@ export default function ClinicContent(props: ClinicContentProps) {
                           {isPending ? <FormSkeleton /> : null}
                           {isSuccess ? (
                             <div>
-                              <FormControl>
-                                <Input
-                                  disabled={!props.isAdmin}
-                                  placeholder="Country"
-                                  {...field}
-                                />
-                              </FormControl>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                              >
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select country..."></SelectValue>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {Object.entries(getReorderedCountriesList()).map(
+                                    ([code, country]) => (
+                                      <SelectItem
+                                        key={code}
+                                        value={country.name}
+                                      >
+                                        {country.name}
+                                      </SelectItem>
+                                    )
+                                  )}
+                                </SelectContent>
+                              </Select>
                             </div>
                           ) : null}
                           <FormMessage />
@@ -372,6 +396,8 @@ export default function ClinicContent(props: ClinicContentProps) {
           </Form>
         </div>
       </div>
+      <SectionDivider />
+      <SpeciesEditor isAdmin={props.isAdmin} />
       <SectionDivider />
       <div>
         <div className="mb-4">

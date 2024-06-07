@@ -72,6 +72,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
       setClinic({
         id: data.clinic.id,
         name: data.clinic.name,
+        species: data.species,
       });
 
       return data;
@@ -407,7 +408,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                         Your profile
                       </p>
                     </TooltipContent>
-                    <PopoverContent className="mt-1 max-w-64 z-[100]">
+                    <PopoverContent className="mt-1 max-w-64 z-[110]">
                       <div>
                         <div className="border-neutrals-4 flex items-start space-x-2 border-b-2 pb-2 align-top">
                           <Image

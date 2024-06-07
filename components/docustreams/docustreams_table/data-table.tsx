@@ -26,6 +26,7 @@ import {
   MagnifyingGlass,
 } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -34,6 +35,7 @@ interface DataTableProps<TData, TValue> {
   hideSearch?: boolean;
   onRowClick?: (row: TData) => void;
   pageSizeForPagination?: number;
+  isLoading: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -43,6 +45,7 @@ export function DataTable<TData, TValue>({
   hidePagination = false,
   hideSearch,
   pageSizeForPagination = 20,
+  isLoading,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -107,7 +110,21 @@ export function DataTable<TData, TValue>({
             ))}
           </TableHeader>
           <TableBody className="bg-white">
-            {table.getRowModel().rows?.length ? (
+            {isLoading && (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-12 text-center font-medium text-md text-neutrals-8"
+                >
+                 <div className="flex items-center justify-center space-x-2 italic">
+                    <Spinner className="w-6 h-6 mr-2" />
+                    <p>Fetching ...</p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )}
+            {table.getRowModel().rows?.length > 0 &&
+              !isLoading &&
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
@@ -124,12 +141,12 @@ export function DataTable<TData, TValue>({
                     </TableCell>
                   ))}
                 </TableRow>
-              ))
-            ) : (
+              ))}
+            {!table.getRowModel().rows?.length && !isLoading && (
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center font-medium text-md text-neutrals-8"
+                  className="h-12 text-center font-medium text-md text-neutrals-8 italic"
                 >
                   None in the pipeline!
                 </TableCell>
@@ -138,7 +155,11 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      <div className={`flex items-center justify-end space-x-2 py-4 ${hidePagination ? "hidden" : "block"}`}>
+      <div
+        className={`flex items-center justify-end space-x-2 py-4 ${
+          hidePagination ? "hidden" : "block"
+        }`}
+      >
         <Button
           variant="outline"
           size="sm"
