@@ -82,7 +82,7 @@ export default function OnboardingIndex() {
   const [account] = useAtom(accountStore);
   const [userRoles] = useAtom(userRolesStore);
   const [clinic, setClinic] = useAtom(clinicStore);
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const [cookies, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "current" },
@@ -114,6 +114,15 @@ export default function OnboardingIndex() {
       return response;
     },
     onSuccess: (data: any) => {
+      // set the new keychain for the user with their actual claims on it
+      if (data.data.keychain) {
+        removeCookie("kreative_id_key");
+        setCookie("kreative_id_key", data.data.keychain, {
+          secure: process.env.NEXT_PUBLIC_ENV === "development" ? false : true,
+          sameSite: "strict",
+          path: "/",
+        });
+      }
       setClinic({ id: data.data.clinic.id, name: data.data.clinic.name });
       router.push("/onboarding/appt-types");
     },
@@ -486,16 +495,13 @@ export default function OnboardingIndex() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {Object.entries(getReorderedCountriesList()).map(
-                                    ([code, country]) => (
-                                      <SelectItem
-                                        key={code}
-                                        value={country.name}
-                                      >
-                                        {country.name}
-                                      </SelectItem>
-                                    )
-                                  )}
+                                  {Object.entries(
+                                    getReorderedCountriesList()
+                                  ).map(([code, country]) => (
+                                    <SelectItem key={code} value={country.name}>
+                                      {country.name}
+                                    </SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                               <FormMessage />
