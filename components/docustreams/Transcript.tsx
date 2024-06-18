@@ -94,9 +94,8 @@ export default function Transcript(props: TranscriptProps) {
     }
 
     const newText = text.split("\n").map((str: string, index: number) => {
-      if (str.length === 12) return null;
 
-      const label = str.slice(0, 13).replace("_", " ");
+      const label = str.split(":")[0].replace("_", " ");
       let textColor = "text-brand-forrest";
 
       if (label.includes("1")) {
@@ -105,8 +104,8 @@ export default function Transcript(props: TranscriptProps) {
 
       return (
         <p key={index} className="mb-3">
-          <span className={`font-bold ${textColor}`}>{label}</span>
-          <span className={textColor}>{str.slice(13, str.length)}</span>
+          <span className={`font-bold ${textColor}`}>{label}:</span>
+          <span className={textColor}>{str.split(':')[1]}</span>
         </p>
       );
     });

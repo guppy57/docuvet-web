@@ -138,8 +138,8 @@ export default function SubmitDocustream({
 
       return response.docustream;
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       onSuccess(data);
     },
   });

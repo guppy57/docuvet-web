@@ -7,9 +7,6 @@ const getTotalAudioDuration = async (audioFiles: File[]): Promise<number> => {
   for (const file of audioFiles) {
     const audio = new Audio(URL.createObjectURL(file));
 
-    console.log("audio")
-    console.log(audio)
-
     // Wait for the audio metadata to load
     await new Promise((resolve: any) => {
       audio.addEventListener("loadedmetadata", () => {

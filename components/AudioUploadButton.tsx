@@ -33,7 +33,10 @@ export default function AudioUploadButton({
   );
 
   const createDocustreamMutation = useMutation({
-    mutationFn: async (key: string) => await createDocuStream({ key }),
+    mutationFn: async (key: string) => await createDocuStream({ 
+      key,
+      startTime: new Date().toUTCString(),
+    }),
     onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       setDocustream(data.docustream);
@@ -140,11 +143,12 @@ export default function AudioUploadButton({
             <SubmitDocustream
               docustream={docustream}
               files={files}
+              fallbackDuration={0}
               onSuccess={(newDocustream: any) => {
                 setDocustream(newDocustream);
                 setStage("done");
               }}
-            />
+           />
           </div>
         )}
         {stage === "done" && (
