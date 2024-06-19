@@ -25,6 +25,7 @@ import {
   ClipboardText,
   TrashSimple,
   FilePdf,
+  Sparkle,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ import PatientAvatar from "../patients/PatientAvatar";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import { deleteAudioForDocustream } from "@/lib/audio";
+import Summary from "@/components/docustreams/Summary";
 
 interface TranscriptProps {
   docustream_id: number;
@@ -43,6 +45,7 @@ interface TranscriptProps {
   patientIcon?: number;
   provider_id: number;
   hasAudio: boolean;
+  summary?: string;
 }
 
 export default function Transcript(props: TranscriptProps) {
@@ -94,7 +97,6 @@ export default function Transcript(props: TranscriptProps) {
     }
 
     const newText = text.split("\n").map((str: string, index: number) => {
-
       const label = str.split(":")[0].replace("_", " ");
       let textColor = "text-brand-forrest";
 
@@ -105,7 +107,7 @@ export default function Transcript(props: TranscriptProps) {
       return (
         <p key={index} className="mb-3">
           <span className={`font-bold ${textColor}`}>{label}:</span>
-          <span className={textColor}>{str.split(':')[1]}</span>
+          <span className={textColor}>{str.split(":")[1]}</span>
         </p>
       );
     });
@@ -199,6 +201,7 @@ export default function Transcript(props: TranscriptProps) {
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={setIsOpen}>
+       <Summary summary={props.summary} /> 
         <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <DSAudioFile className="h-16" />

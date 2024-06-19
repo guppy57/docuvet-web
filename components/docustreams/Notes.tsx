@@ -30,6 +30,7 @@ import {
 } from "@react-pdf/renderer";
 import EditNotes from "@/components/docustreams/EditNotes";
 import PatientAvatar from "../patients/PatientAvatar";
+import Summary from "@/components/docustreams/Summary";
 
 interface NotesProps {
   patientName: string;
@@ -37,6 +38,7 @@ interface NotesProps {
   patientIcon?: number;
   docustream_id: number;
   appointment_type: string;
+  summary?: string;
 }
 
 function Field({
@@ -347,6 +349,7 @@ export default function Notes(props: NotesProps) {
 
   return (
     <div>
+      <Summary summary={props.summary} />
       {isSuccess && !editing && (
         <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">

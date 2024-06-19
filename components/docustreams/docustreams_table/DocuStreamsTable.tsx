@@ -18,6 +18,7 @@ import {
   EnvelopeSimple,
   ArrowLineLeft,
   ArrowBendUpLeft,
+  Sparkle,
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
 import getMonth from "@/lib/getMonth";
@@ -202,7 +203,7 @@ export default function DocuStreamsTable({
         />
         <SheetContent side="right" className="w-[600px]">
           <ScrollArea className="h-full overflow-y-auto">
-            <SheetHeader className="flex flex-col items-start mt-6">
+            <SheetHeader className="flex flex-col items-start mt-6 mb-6">
               <svg
                 viewBox="0 0 33 42"
                 fill="none"
@@ -334,6 +335,21 @@ export default function DocuStreamsTable({
                   </span>
                 </p>
               )}
+              {["Ready", "Completed"].includes(docustream?.status || "") && (
+                <div className="pt-4 font-medium">
+                  <p className="flex items-center justify-start font-medium text-sm text-brand-forrest pb-1">
+                    <Sparkle weight="bold" size={16} className="mr-2" />
+                    Summary
+                  </p>
+                  {docustream?.summary &&
+                  docustream?.summary !== "" &&
+                  docustream?.summary !== "NA" ? (
+                    docustream?.summary
+                  ) : (
+                    <p className="text-neutrals-10 italic">Unavailable for this Docustream</p>
+                  )}
+                </div>
+              )}
               {docustream?.start_time && (
                 <div className="flex items-center justify-start space-x-3 pt-6">
                   <CalendarIcon
@@ -378,7 +394,7 @@ export default function DocuStreamsTable({
               ["Generating", "Ready", "Completed"].includes(
                 docustream?.status || ""
               ) && (
-                <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
+                <div className="flex justify-start items-center space-x-3">
                   <PatientAvatar
                     speciesName={docustream?.patient.species.name}
                     iconInt={docustream?.patient.icon_int}
@@ -401,7 +417,7 @@ export default function DocuStreamsTable({
               ["Ready", "Completed"].includes(docustream?.status || "") &&
               docustream?.inferred_patient_name &&
               docustream?.inferred_patient_species && (
-                <div className="flex justify-start items-center px-3 py-2.5 rounded-xl border border-neutrals-5 bg-white space-x-3 mt-6">
+                <div className="flex justify-start items-center space-x-3">
                   <PatientAvatar
                     speciesName={docustream?.inferred_patient_species}
                     iconInt={2}
