@@ -43,7 +43,7 @@ export default function EditEmail(props: EditEmailProps) {
       <AutosizeTextarea
         value={email}
         placeholder="Client-facing email"
-        className="text-md"
+        className="text-md p-4 rounded-xl bg-white/50"
         onChange={(e) => {
           setEmail(e.target.value);
           props.changeStatus("loading");

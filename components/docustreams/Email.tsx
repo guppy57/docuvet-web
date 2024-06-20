@@ -81,7 +81,7 @@ export default function Email(props: EmailProps) {
 
   function PatientTag() {
     return (
-      <div className="flex items-center mb-3 font-bold">
+      <div className="flex items-center font-bold">
         <PatientAvatar
           speciesName={props.patientSpecies}
           iconInt={props.patientIcon}
@@ -90,10 +90,6 @@ export default function Email(props: EmailProps) {
         {props.patientName}
       </div>
     );
-  }
-
-  if (isPending) {
-    return <EmailSkeleton />;
   }
 
   return (
@@ -190,10 +186,12 @@ export default function Email(props: EmailProps) {
       )}
       {isSuccess && data && editing && (
         <div>
-          <PatientTag />
-          <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+          <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
             <div className="flex items-center justify-between space-x-1">
-              <StatusIndicator status={status} />
+              <div className="flex items-center justify-start space-x-4">
+                <PatientTag />
+                <StatusIndicator status={status} />
+              </div>
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger>
@@ -227,6 +225,7 @@ export default function Email(props: EmailProps) {
           </div>
         </div>
       )}
+      {isPending && <EmailSkeleton />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -347,20 +347,27 @@ export default function Notes(props: NotesProps) {
     </Document>
   );
 
+  const PatientTag = useMemo(
+    () => (
+      <div className="flex items-center font-bold">
+        <PatientAvatar
+          speciesName={props.patientSpecies}
+          iconInt={props.patientIcon}
+          className="w-5 h-5 mr-1.5"
+        />
+        {props.patientName}
+      </div>
+    ),
+    [props]
+  );
+
   return (
     <div>
       <Summary summary={props.summary} />
       {isSuccess && !editing && (
         <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">
-            <div className="flex items-center font-bold">
-              <PatientAvatar
-                speciesName={props.patientSpecies}
-                iconInt={props.patientIcon}
-                className="w-5 h-5 mr-1.5"
-              />
-              {props.patientName}
-            </div>
+            {PatientTag}
             <div className="flex items-center justify-end space-x-1">
               <TooltipProvider>
                 <Tooltip>
@@ -484,27 +491,30 @@ export default function Notes(props: NotesProps) {
         </div>
       )}
       {isSuccess && editing && (
-        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
-          <div className="flex items-center justify-end space-x-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={() => setEditing(!editing)}
-                  >
-                    <X weight="bold" className="w-4 h-4 text-neutrals-8" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[170px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Go back to view mode
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+          <div className="flex items-center justify-between">
+            {PatientTag}
+            <div className="flex items-center justify-end space-x-1">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={() => setEditing(!editing)}
+                    >
+                      <X weight="bold" className="w-4 h-4 text-neutrals-8" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[170px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Go back to view mode
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
             {props.appointment_type}
