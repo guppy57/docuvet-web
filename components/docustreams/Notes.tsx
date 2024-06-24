@@ -18,7 +18,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { getDocuStreamNotes } from "@/lib/docustreams";
+import { getDocuStreamNotes, getDocustreamFields } from "@/lib/docustreams";
 import { SingleApptSkeleton } from "@/components/appointment_types/ApptTypesSkeleton";
 import {
   Document,
@@ -44,15 +44,11 @@ interface NotesProps {
 function Field({
   title,
   value,
-  fieldLength,
-  style,
   format,
   tracker,
 }: {
   title: string;
   value: string;
-  fieldLength: number;
-  style: string;
   format: string;
   tracker: (type: string, data?: any) => void;
 }) {
@@ -82,21 +78,14 @@ function Field({
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
             className={cn(
-              "pb-2 hover:cursor-pointer",
-              style,
-              hovering ? "bg-seafoam-50" : null
+              "p-2 hover:cursor-pointer rounded-md transition-all duration-200 ease-in-out",
+              hovering ? "bg-seafoam-100/50" : null
             )}
             onClick={handleCopy}
           >
             {format !== "One Line" && (
               <div>
-                <p
-                  className={`text-brand-deepocean font-bold mt-2 ${
-                    fieldLength > 1 ? "block" : "hidden"
-                  }`}
-                >
-                  {title}
-                </p>
+                <p className={`text-brand-deepocean font-bold`}>{title}</p>
                 <p
                   className="text-neutrals-10 font-regular whitespace-pre-line"
                   id={fieldId}
@@ -106,11 +95,7 @@ function Field({
               </div>
             )}
             {format === "One Line" && (
-              <span
-                className={`mt-2 text-neutrals-10 whitespace-pre-line ${
-                  fieldLength > 1 ? "block" : "hidden"
-                }`}
-              >
+              <span className={`text-neutrals-10 whitespace-pre-line`}>
                 <span className="font-bold text-brand-deepocean">{title}:</span>{" "}
                 <span id={fieldId}>{value.trim().replace(/\*/g, "-")}</span>
               </span>
@@ -125,86 +110,15 @@ function Field({
   );
 }
 
-function Section({
-  title,
-  fields,
-  tracker,
-}: {
-  title: string;
-  fields: any[];
-  tracker: (type: string, data?: any) => void;
-}) {
-  const [hovering, setHovering] = useState(false);
-  const sectionId = title.replace(/\s/g, "_").toLowerCase();
-  const { toast } = useToast();
-  const titleStyle =
-    "text-brand-forrest hover:cursor-pointer font-bold text-xl tracking-tight mb-1 rounded-sm";
-
-  function handleCopy() {
-    const text = document
-      .getElementById(sectionId)
-      ?.innerText.replace("Click to copy this section to your clipboard", "");
-    navigator.clipboard.writeText(text!);
-
-    tracker("section", { sectionTitle: title });
-
-    toast({
-      title: `Copied ${title} to clipboard!`,
-      description: "This section has been copied. Paste it anywhere!",
-    });
-  }
-
-  return (
-    <div className="pb-3">
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <h3
-              onMouseEnter={() => setHovering(true)}
-              onMouseLeave={() => setHovering(false)}
-              className={cn(titleStyle, hovering ? "bg-seafoam-50" : null)}
-              onClick={handleCopy}
-            >
-              {title === "Other (Not in Appointment Type)"
-                ? "Other (no longer in Note Type)"
-                : title}
-            </h3>
-          </TooltipTrigger>
-          <TooltipContent side="right" className="w-[180px]">
-            Click to copy this section to your clipboard
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <div className="border-b-2 border-b-neutrals-5" />
-      <div className="space-y-2" id={sectionId}>
-        {fields !== undefined &&
-          _.sortBy(fields, "field.title").map((field: any) => {
-            return (
-              <Field
-                key={field.title}
-                title={field.field.title}
-                value={field.value}
-                fieldLength={fields.length}
-                style={hovering ? "bg-seafoam-50" : ""}
-                format={field.field.format || "Bulleted List"}
-                tracker={tracker}
-              />
-            );
-          })}
-      </div>
-    </div>
-  );
-}
-
 export default function Notes(props: NotesProps) {
   const [editing, setEditing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
   const { isPending, isSuccess, data } = useQuery({
-    queryKey: ["docustream_notes", props.docustream_id],
+    queryKey: ["docustream_fields", props.docustream_id],
     queryFn: async () => {
-      return await getDocuStreamNotes({
+      return await getDocustreamFields({
         id: props.docustream_id,
         key: cookies.kreative_id_key,
       });
@@ -243,6 +157,7 @@ export default function Notes(props: NotesProps) {
     });
   }
 
+  // TODO edit this to use DocustreamFields instead of NoteSections
   const Pdf = () => (
     <Document>
       <Page
@@ -265,79 +180,47 @@ export default function Notes(props: NotesProps) {
             {props.appointment_type}
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
-            {data?.note_sections.map((section: any) => {
-              if (
-                section.name.includes("Other") &&
-                section.fields.length === 0
-              ) {
-                return;
-              }
-
+            {data?.docustream_fields.map((field: any, index: number) => {
               return (
-                <View key={section.id} style={{ paddingBottom: 12 }}>
+                <View
+                  key={index}
+                  style={{
+                    paddingBottom: 4,
+                    flexDirection: "column",
+                    width: "100%",
+                  }}
+                >
                   <Text
                     style={{
-                      color: "#076448",
+                      color: "#086268",
                       fontWeight: 700,
-                      fontSize: 16,
-                      letterSpacing: -0.03,
+                      marginTop: 4,
+                      fontSize: 14,
                     }}
                   >
-                    {section.name}
+                    {field.title}
                   </Text>
-                  <View style={{ marginBottom: 8 }}>
-                    {section.fields !== undefined &&
-                      _.sortBy(section.fields, "field.title").map(
-                        (field: any, index: number) => {
-                          return (
-                            <View
-                              key={index}
-                              style={{
-                                paddingBottom: 4,
-                                flexDirection: "column",
-                                width: "100%",
-                              }}
-                            >
-                              {section.fields.length > 1 && (
-                                <Text
-                                  style={{
-                                    color: "#086268",
-                                    fontWeight: 700,
-                                    marginTop: 4,
-                                    fontSize: 14,
-                                  }}
-                                >
-                                  {field.field.title}
-                                </Text>
-                              )}
-                              <Text
-                                style={{
-                                  color: "#413f40",
-                                  fontSize: 12,
-                                  paddingTop: 4,
-                                }}
-                              >
-                                {field.value.includes("NA") ||
-                                field.value.includes("N/A") ? (
-                                  <Text
-                                    style={{
-                                      fontStyle: "italic",
-                                      color: "#9a999a",
-                                    }}
-                                  >
-                                    Not mentioned
-                                  </Text>
-                                ) : (
-                                  <Text>
-                                    {field.value.trim().replace(/\*/g, "-")}
-                                  </Text>
-                                )}
-                              </Text>
-                            </View>
-                          );
-                        }
-                      )}
-                  </View>
+                  <Text
+                    style={{
+                      color: "#413f40",
+                      fontSize: 12,
+                      paddingTop: 4,
+                    }}
+                  >
+                    {field.value.includes("NA") ||
+                    field.value.includes("N/A") ? (
+                      <Text
+                        style={{
+                          fontStyle: "italic",
+                          color: "#9a999a",
+                        }}
+                      >
+                        Not mentioned
+                      </Text>
+                    ) : (
+                      <Text>{field.value.trim().replace(/\*/g, "-")}</Text>
+                    )}
+                  </Text>
                 </View>
               );
             })}
@@ -469,24 +352,16 @@ export default function Notes(props: NotesProps) {
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
             {props.appointment_type}
           </h2>
-          <div className="space-y-6" id="medical_notes">
-            {data?.note_sections.map((section: any) => {
-              if (
-                section.name.includes("Other") &&
-                section.fields.length === 0
-              ) {
-                return;
-              }
-
-              return (
-                <Section
-                  key={section.id}
-                  title={section.name}
-                  fields={section.fields}
-                  tracker={track}
-                />
-              );
-            })}
+          <div className="space-y-3" id="medical_notes">
+            {data?.docustream_fields.map((field: any) => (
+              <Field
+                key={field.title}
+                title={field.title}
+                value={field.value}
+                format={field.format}
+                tracker={track}
+              />
+            ))}
           </div>
         </div>
       )}
@@ -521,7 +396,7 @@ export default function Notes(props: NotesProps) {
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes
-              notesAndSections={data?.note_sections}
+              fields={data?.docustream_fields}
               docustreamId={props.docustream_id}
             />
           </div>
