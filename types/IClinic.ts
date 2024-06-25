@@ -1,5 +1,3 @@
-import IClinicSpecies from "./IClinicSpecies";
-
 interface IClinic {
   id: string;
   name: string;
