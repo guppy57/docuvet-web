@@ -63,9 +63,6 @@ const formSchema = z.object({
   country: z.string().min(2, {
     message: "Country must be at least 2 characters long",
   }),
-  species: z.array(z.string()).refine((value) => value.some((item) => item), {
-    message: "You have to select at least one species.",
-  }),
   title: z.string().min(2, {
     message: "Title must be at least 2 characters long",
   }),
@@ -139,7 +136,6 @@ export default function OnboardingIndex() {
       state: "",
       zip: "",
       country: "",
-      species: [],
       title: "",
     },
   });
@@ -300,93 +296,6 @@ export default function OnboardingIndex() {
                             </FormControl>
                           </div>
                           <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="species"
-                      render={() => (
-                        <FormItem>
-                          <div className="mb-4 pt-2 font-medium text-brand-forrest">
-                            Which species do you serve?
-                          </div>
-                          {species.isPending && (
-                            <div className="grid grid-cols-2">
-                              <div className="space-y-2">
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                  <div
-                                    key={i}
-                                    className="flex items-center justify-start"
-                                  >
-                                    <Skeleton className="w-4 h-4 mr-2" />
-                                    <Skeleton className="w-[65%] h-4" />
-                                  </div>
-                                ))}
-                              </div>
-                              <div className="space-y-2">
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                  <div
-                                    key={i}
-                                    className="flex items-center justify-start"
-                                  >
-                                    <Skeleton className="w-4 h-4 mr-2" />
-                                    <Skeleton className="w-[65%] h-4" />
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                          <div className="grid grid-cols-3 gap-2">
-                            {species.isSuccess &&
-                              species.data &&
-                              species.data.species.map((species: any) => (
-                                <FormField
-                                  key={species.id}
-                                  control={form.control}
-                                  name="species"
-                                  render={({ field }) => {
-                                    return (
-                                      <FormItem
-                                        key={species.id}
-                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                      >
-                                        <FormControl>
-                                          <Checkbox
-                                            checked={field.value?.includes(
-                                              species.id.toString()
-                                            )}
-                                            onCheckedChange={(checked) => {
-                                              return checked
-                                                ? field.onChange([
-                                                    ...field.value,
-                                                    species.id.toString(),
-                                                  ])
-                                                : field.onChange(
-                                                    field.value?.filter(
-                                                      (value) =>
-                                                        value !==
-                                                        species.id.toString()
-                                                    )
-                                                  );
-                                            }}
-                                          />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">
-                                          <div className="flex items-center justify-start">
-                                            <PatientAvatar
-                                              speciesName={species.name}
-                                              className="w-5 h-5 mr-2"
-                                            />
-                                            {species.name}
-                                          </div>
-                                        </FormLabel>
-                                      </FormItem>
-                                    );
-                                  }}
-                                />
-                              ))}
-                          </div>
                         </FormItem>
                       )}
                     />
