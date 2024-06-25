@@ -21,7 +21,6 @@ interface UpdateClinicProps {
 interface CreateClinicProps {
   key: string;
   name: string;
-  species: string[];
   clinicSize: string;
   email: string;
   address1: string;
@@ -95,7 +94,6 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
     },
     body: JSON.stringify({
       name: props.name,
-      species: props.species.map((speciesId: string) => parseInt(speciesId)),
       clinic_size: parseInt(props.clinicSize),
       address_1: props.address1,
       address_2: props.address2 ? props.address2 : "",
