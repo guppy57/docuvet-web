@@ -67,7 +67,7 @@ const formSchema = z.object({
   prefix: z.enum(["Dr.", "Mr.", "Ms.", "Mrs.", "Miss", "Rev.", "Sir"], {
     required_error: "Please select a prefix",
   }),
-  speciesServed: z.enum(["Small animal", "Large Animal", "Both"], {
+  speciesServed: z.enum(["Small animal", "Large animal", "Both"], {
     required_error: "Please select an option for the species you serve.",
   }),
 });
@@ -257,8 +257,8 @@ export default function OnboardingIndex() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Small Animal">Small Animal</SelectItem>
-                        <SelectItem value="Large Animal">Large Animal</SelectItem>
+                        <SelectItem value="Small animal">Small animal</SelectItem>
+                        <SelectItem value="Large animal">Large animal</SelectItem>
                         <SelectItem value="Both">Both!</SelectItem>
                       </SelectContent>
                     </Select>

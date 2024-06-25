@@ -11,6 +11,13 @@ import {
   FormMessage,
   FormLabel,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import Container from "@/components/Container";
@@ -20,7 +27,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
-import { getUser, updateTitle } from "@/lib/users";
+import { getUser, updateUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
@@ -30,6 +37,9 @@ import AutoDeleteForm from "@/components/settings/profile/AutoDeleteForm";
 const formSchema = z.object({
   title: z.string().min(2, {
     message: "Title must be at least 2 characters long.",
+  }),
+  speciesServed: z.string().min(2, {
+    message: "Species served must be at least 2 characters long.",
   }),
 });
 
@@ -51,11 +61,14 @@ export default function YourProfileContent() {
   });
 
   const { mutate } = useMutation({
-    mutationFn: async (title: string) => {
-      const data = await updateTitle({
+    mutationFn: async (formData: z.infer<typeof formSchema>) => {
+      const data = await updateUser({
         ksn: account.ksn,
         key: cookies.kreative_id_key,
-        title,
+        data: {
+          title: formData.title,
+          species_served: formData.speciesServed,
+        },
       });
       return data;
     },
@@ -71,28 +84,31 @@ export default function YourProfileContent() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: data?.veterinarian.title || "",
+      speciesServed: data?.veterinarian.species_served || "Small animal",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    mutate(values.title);
+    mutate(values);
   }
 
   useEffect(() => {
     form.reset({
       title: data?.veterinarian.title || "",
+      speciesServed: data?.veterinarian.species_served || "Small animal",
     });
   }, [isPending, form, data]);
 
   return (
     <Container>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-0">
-        <div className="col-span-1">
-          <Form {...form}>
-            <h2 className="text-2xl font-bold tracking-tight pb-2">
-              Your profile
-            </h2>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <div className="">
+        <h2 className="text-2xl font-bold tracking-tight pb-3">Your profile</h2>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="grid grid-cols-2 gap-4"
+          >
+            <div className="col-span-1">
               <FormField
                 control={form.control}
                 name="title"
@@ -101,9 +117,12 @@ export default function YourProfileContent() {
                     {isPending ? <ChangeTitleSkeleton /> : null}
                     {isSuccess ? (
                       <div>
-                        <FormLabel className="text-brand-forrest">Job Title / Position</FormLabel>
-                        <FormControl className="mt-1">
+                        <FormLabel className="text-brand-forrest">
+                          Job Title / Position
+                        </FormLabel>
+                        <FormControl>
                           <Input
+                            className="mt-2"
                             placeholder="Associate Veterinarian"
                             {...field}
                           />
@@ -119,14 +138,52 @@ export default function YourProfileContent() {
                   </FormItem>
                 )}
               />
-              <div className="flex justify-start">
+              <div className="flex justify-start mt-4">
                 <Button type="submit" animated>
-                  Update title
+                  Update profile
                 </Button>
               </div>
-            </form>
-          </Form>
-        </div>
+            </div>
+            <div className="col-span-1">
+              <FormField
+                control={form.control}
+                name="speciesServed"
+                render={({ field }) => (
+                  <FormItem>
+                    {isPending ? <ChangeTitleSkeleton /> : null}
+                    {isSuccess ? (
+                      <div>
+                        <FormLabel className="text-brand-forrest">
+                          Species that you help
+                        </FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="mt-2">
+                              <SelectValue placeholder="What kind of animals do you help?" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Small animal">
+                              Small animal
+                            </SelectItem>
+                            <SelectItem value="Large animal">
+                              Large animal
+                            </SelectItem>
+                            <SelectItem value="Both">Both!</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ) : null}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </form>
+        </Form>
       </div>
       <SectionDivider />
       <div className="grid grid-cols-2">
