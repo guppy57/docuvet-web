@@ -14,8 +14,8 @@ interface UpdateClinicProps {
     state?: string;
     zip?: string;
     country?: string;
-  },
-  species?: number[],
+  };
+  species?: number[];
 }
 
 interface CreateClinicProps {
@@ -32,6 +32,7 @@ interface CreateClinicProps {
   title: string;
   role: string;
   prefix: string;
+  speciesServed: string;
 }
 
 interface UpdateClinicTtlProps {
@@ -44,10 +45,10 @@ export async function getClinic(props: GetClinicProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/clinics`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -60,10 +61,10 @@ export async function updateClinic(props: UpdateClinicProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/update`;
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify({
@@ -86,10 +87,10 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/onboarding`;
 
   const response = await fetch(requestUrl, {
-    method: 'POST',
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify({
@@ -105,13 +106,14 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
       phone: "",
       title: props.title,
       role: props.role,
+      species_served: props.speciesServed
     }),
   });
 
   const kreativeIdData = await updatePrefix({
     key: props.key,
     prefix: props.prefix,
-  })
+  });
 
   const data = await response.json();
   return { data, kreativeIdData };
@@ -120,7 +122,7 @@ export async function createClinicOnboarding(props: CreateClinicProps) {
 export async function updateAudioFileTtl(props: UpdateClinicTtlProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/update`;
 
-  console.log(props)
+  console.log(props);
 
   const response = await fetch(requestUrl, {
     method: "PUT",

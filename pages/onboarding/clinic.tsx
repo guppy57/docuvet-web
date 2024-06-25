@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { useRouter } from "next/router";
+import { useState} from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
@@ -23,7 +23,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import {
@@ -33,11 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { getSpecies } from "@/lib/species";
-import PatientAvatar from "@/components/patients/PatientAvatar";
 import getReorderedCountriesList from "@/lib/getRecorderCountriesList";
 
 const formSchema = z.object({
@@ -72,6 +67,9 @@ const formSchema = z.object({
   prefix: z.enum(["Dr.", "Mr.", "Ms.", "Mrs.", "Miss", "Rev.", "Sir"], {
     required_error: "Please select a prefix",
   }),
+  speciesServed: z.enum(["Small animal", "Large Animal", "Both"], {
+    required_error: "Please select an option for the species you serve.",
+  }),
 });
 
 export default function OnboardingIndex() {
@@ -87,18 +85,6 @@ export default function OnboardingIndex() {
     { id: "Step 4", name: "Team members", status: "upcoming" },
     { id: "Step 5", name: "Free trial 🎉", status: "upcoming" },
   ]);
-
-  // useEffect(() => {
-  //   if (!userRoles) return;
-  //   if (userRoles.isSubscribed) router.push("/dash/docustreams");
-  // }, [userRoles, router]);
-
-  const species = useQuery({
-    queryKey: ["species"],
-    queryFn: async () => {
-      return await getSpecies({ key: cookies.kreative_id_key });
-    },
-  });
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
@@ -169,7 +155,7 @@ export default function OnboardingIndex() {
                 your experience. Providers are users that record appointment
                 audio and need to generate medical records.
               </p>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
                 <div className="col-span-1 flex items-center">
                   <p className="font-medium text-brand-forrest">
                     Tell us how we should address you{" "}
@@ -256,6 +242,30 @@ export default function OnboardingIndex() {
                   />
                 </div>
               </div>
+              <FormField
+                control={form.control}
+                name="speciesServed"
+                render={({ field }) => (
+                  <FormItem>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="What kind of animals do you help?" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Small Animal">Small Animal</SelectItem>
+                        <SelectItem value="Large Animal">Large Animal</SelectItem>
+                        <SelectItem value="Both">Both!</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <SectionDivider />
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                 <div className="col-span-1">
