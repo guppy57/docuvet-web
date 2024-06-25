@@ -25,6 +25,7 @@ import {
   ClipboardText,
   TrashSimple,
   FilePdf,
+  Sparkle,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ import PatientAvatar from "../patients/PatientAvatar";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import { deleteAudioForDocustream } from "@/lib/audio";
+import Summary from "@/components/docustreams/Summary";
 
 interface TranscriptProps {
   docustream_id: number;
@@ -43,6 +45,7 @@ interface TranscriptProps {
   patientIcon?: number;
   provider_id: number;
   hasAudio: boolean;
+  summary?: string;
 }
 
 export default function Transcript(props: TranscriptProps) {
@@ -94,7 +97,6 @@ export default function Transcript(props: TranscriptProps) {
     }
 
     const newText = text.split("\n").map((str: string, index: number) => {
-
       const label = str.split(":")[0].replace("_", " ");
       let textColor = "text-brand-forrest";
 
@@ -105,7 +107,7 @@ export default function Transcript(props: TranscriptProps) {
       return (
         <p key={index} className="mb-3">
           <span className={`font-bold ${textColor}`}>{label}:</span>
-          <span className={textColor}>{str.split(':')[1]}</span>
+          <span className={textColor}>{str.split(":")[1]}</span>
         </p>
       );
     });
@@ -192,105 +194,109 @@ export default function Transcript(props: TranscriptProps) {
     </Document>
   );
 
-  if (isPending) {
-    return <TranscriptSkeleton />;
-  }
-
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={setIsOpen}>
-        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <DSAudioFile className="h-16" />
-            <div>
-              <p className="text-lg font-bold">{audioFileName}</p>
-              <div className="flex items-center justify-start space-x-2">
-                <DSProvider
-                  provider_id={props.provider_id}
-                  prefix="recorded by"
-                />
-                <p>for</p>
-                <PatientAvatar
-                  speciesName={props.patientSpecies}
-                  iconInt={props.patientIcon}
-                  className="w-5 h-5"
-                />
-                <p>{props.patientName}</p>
-              </div>
-            </div>
-          </div>
-          {hasAudio ? (
-            <div className="flex items-center space-x-2 justify-end">
-              <DialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="bg-white/80 hover:border-red-100 hover:bg-red-100 hover:text-red-600"
-                >
-                  <TrashSimple weight="bold" className="w-4 h-4 mr-2" />
-                  <p className="text-md font-medium">Delete file</p>
-                </Button>
-              </DialogTrigger>
-            </div>
-          ) : (
-            <p className="text-neutrals-8 italic">Audio deleted</p>
-          )}
-        </div>
-        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full py-8 px-10">
-          <div className="flex items-center justify-end space-x-1">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={handleCopy}
-                  >
-                    <ClipboardText
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
+        <Summary summary={props.summary} />
+        {isPending && <TranscriptSkeleton />}
+        {isSuccess && (
+          <div>
+            <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <DSAudioFile className="h-16" />
+                <div>
+                  <p className="text-lg font-bold">{audioFileName}</p>
+                  <div className="flex items-center justify-start space-x-2">
+                    <DSProvider
+                      provider_id={props.provider_id}
+                      prefix="recorded by"
                     />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium text-center">
-                    Copy transcript to clipboard
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <PDFDownloadLink document={<Pdf />} fileName="transcript.pdf">
-                    {({ blob, url, loading, error }) => (
+                    <p>for</p>
+                    <PatientAvatar
+                      speciesName={props.patientSpecies}
+                      iconInt={props.patientIcon}
+                      className="w-5 h-5"
+                    />
+                    <p>{props.patientName}</p>
+                  </div>
+                </div>
+              </div>
+              {hasAudio ? (
+                <div className="flex items-center space-x-2 justify-end">
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="bg-white/80 hover:border-red-100 hover:bg-red-100 hover:text-red-600"
+                    >
+                      <TrashSimple weight="bold" className="w-4 h-4 mr-2" />
+                      <p className="text-md font-medium">Delete file</p>
+                    </Button>
+                  </DialogTrigger>
+                </div>
+              ) : (
+                <p className="text-neutrals-8 italic">Audio deleted</p>
+              )}
+            </div>
+            <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full py-8 px-10">
+              <div className="flex items-center justify-end space-x-1">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
                       <Button
                         variant={"ghost"}
                         size={"icon"}
                         className="text-neutrals-8"
+                        onClick={handleCopy}
                       >
-                        <FilePdf
+                        <ClipboardText
                           weight="bold"
                           className="w-4 h-4 text-neutrals-8"
                         />
                       </Button>
-                    )}
-                  </PDFDownloadLink>
-                </TooltipTrigger>
-                <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Export this transcript as PDF
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+                    </TooltipTrigger>
+                    <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                      <p className="text-[14px] text-neutrals-10 font-medium text-center">
+                        Copy transcript to clipboard
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <PDFDownloadLink
+                        document={<Pdf />}
+                        fileName="transcript.pdf"
+                      >
+                        {({ blob, url, loading, error }) => (
+                          <Button
+                            variant={"ghost"}
+                            size={"icon"}
+                            className="text-neutrals-8"
+                          >
+                            <FilePdf
+                              weight="bold"
+                              className="w-4 h-4 text-neutrals-8"
+                            />
+                          </Button>
+                        )}
+                      </PDFDownloadLink>
+                    </TooltipTrigger>
+                    <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
+                      <p className="text-[14px] text-neutrals-10 font-medium">
+                        Export this transcript as PDF
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
+              <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+                Transcript
+              </h2>
+              <p className="text-neutrals-13" id="transcript">
+                <FormattedText text={data.transcript} />
+              </p>
+            </div>
           </div>
-          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            Transcript
-          </h2>
-          <p className="text-neutrals-13" id="transcript">
-            <FormattedText text={data.transcript} />
-          </p>
-        </div>
-
+        )}
         <DialogContent>
           <DialogHeader>
             <p className="font-bold tracking-tight text-2xl">Are you sure?</p>

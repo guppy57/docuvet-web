@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import StatusIndicator from "./StatusIndicator";
 
 interface EditNotesProps {
-  notesAndSections: any[];
+  fields: any[];
   docustreamId: number;
 }
 
@@ -15,14 +15,6 @@ interface EditableFieldProps {
   fieldId: number;
   title: string;
   initialValue: string;
-  fieldsLength: number;
-  docustreamId: number;
-  changeStatus: (status: "idle" | "loading" | "success" | "error") => void;
-}
-
-interface SectionProps {
-  title: string;
-  fields: any[];
   docustreamId: number;
 }
 
@@ -49,32 +41,28 @@ function EditableField(props: EditableFieldProps) {
       });
 
       await queryClient.invalidateQueries({
-        queryKey: ["docustream_notes", props.docustreamId],
+        queryKey: ["docustream_fields", props.docustreamId],
       });
 
       setStatus("success");
-      if (props.fieldsLength === 1) props.changeStatus("success");
 
       setTimeout(() => {
         setStatus("idle");
-        if (props.fieldsLength === 1) props.changeStatus("idle");
       }, 1200);
     }, 1000);
   };
 
   return (
     <div>
-      {props.fieldsLength > 1 && (
-        <div className="flex items-end justify-between">
-          <label
-            htmlFor={props.title.replace(/\s/g, "_").toLowerCase()}
-            className={"text-brand-deepocean font-bold mt-2"}
-          >
-            {props.title}
-          </label>
-          <StatusIndicator status={status} />
-        </div>
-      )}
+      <div className="flex items-end justify-between">
+        <label
+          htmlFor={props.title.replace(/\s/g, "_").toLowerCase()}
+          className={"text-brand-deepocean font-bold mt-2"}
+        >
+          {props.title}
+        </label>
+        <StatusIndicator status={status} />
+      </div>
       <AutosizeTextarea
         id={props.title.replace(/\s/g, "_").toLowerCase()}
         className="mt-2"
@@ -83,7 +71,6 @@ function EditableField(props: EditableFieldProps) {
         onChange={(e) => {
           setValue(e.target.value);
           setStatus("loading");
-          if (props.fieldsLength === 1) props.changeStatus("loading");
           handleAutoSave(e.target.value);
         }}
       />
@@ -91,48 +78,16 @@ function EditableField(props: EditableFieldProps) {
   );
 }
 
-function Section(props: SectionProps) {
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >("idle");
-
-  return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h3 className="text-brand-forrest font-bold text-xl tracking-tight mb-1 rounded-sm">
-          {props.title}
-        </h3>
-        <StatusIndicator status={status} />
-      </div>
-      <div className="border-b-2 border-b-neutrals-5" />
-      <div className="space-y-2">
-        {_.sortBy(props.fields, "field.title").map((field: any, j) => {
-          return (
-            <EditableField
-              key={j}
-              fieldId={field.field.id}
-              title={field.field.title}
-              initialValue={field.value}
-              fieldsLength={props.fields.length}
-              docustreamId={props.docustreamId}
-              changeStatus={setStatus}
-            />
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export default function EditNotes(props: EditNotesProps) {
   return (
-    <div className="space-y-6">
-      {props.notesAndSections.map((section: any, i) => {
+    <div className="space-y-3">
+      {props.fields.map((field: any, i) => {
         return (
-          <Section
+          <EditableField
             key={i}
-            title={section.name}
-            fields={section.fields}
+            fieldId={field.field_id}
+            title={field.title}
+            initialValue={field.value}
             docustreamId={props.docustreamId}
           />
         );

@@ -22,12 +22,14 @@ import { accountStore } from "@/stores/account";
 import EditEmail from "@/components/docustreams/EditEmail";
 import StatusIndicator from "./StatusIndicator";
 import PatientAvatar from "../patients/PatientAvatar";
+import Summary from "@/components/docustreams/Summary";
 
 interface EmailProps {
   patientName: string;
   patientSpecies: string;
   patientIcon: number;
   docustream_id: number;
+  summary?: string;
 }
 
 export default function Email(props: EmailProps) {
@@ -79,7 +81,7 @@ export default function Email(props: EmailProps) {
 
   function PatientTag() {
     return (
-      <div className="flex items-center mb-3 font-bold">
+      <div className="flex items-center font-bold">
         <PatientAvatar
           speciesName={props.patientSpecies}
           iconInt={props.patientIcon}
@@ -90,13 +92,10 @@ export default function Email(props: EmailProps) {
     );
   }
 
-  if (isPending) {
-    return <EmailSkeleton />;
-  }
-
-  if (isSuccess && data && !editing) {
-    return (
-      <div>
+  return (
+    <div>
+      <Summary summary={props.summary} />
+      {isSuccess && data && !editing && (
         <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">
             <PatientTag />
@@ -184,49 +183,49 @@ export default function Email(props: EmailProps) {
             {account?.lastName}
           </div>
         </div>
-      </div>
-    );
-  }
-
-  if (isSuccess && data && editing) {
-    return (
-      <div>
-        <PatientTag />
-        <div className="rounded-xl bg-white border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
-          <div className="flex items-center justify-between space-x-1">
-            <StatusIndicator status={status} />
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    className="text-neutrals-8"
-                    onClick={() => setEditing(!editing)}
-                  >
-                    <X weight="bold" className="w-4 h-4 text-neutrals-8" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Go back to viewing email
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            Client-facing email
-          </h2>
-          <div className="text-md">
-            <EditEmail
-              docustreamId={props.docustream_id}
-              email={data.email}
-              changeStatus={setStatus}
-            />
+      )}
+      {isSuccess && data && editing && (
+        <div>
+          <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
+            <div className="flex items-center justify-between space-x-1">
+              <div className="flex items-center justify-start space-x-4">
+                <PatientTag />
+                <StatusIndicator status={status} />
+              </div>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                      onClick={() => setEditing(!editing)}
+                    >
+                      <X weight="bold" className="w-4 h-4 text-neutrals-8" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Go back to viewing email
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+              Client-facing email
+            </h2>
+            <div className="text-md">
+              <EditEmail
+                docustreamId={props.docustream_id}
+                email={data.email}
+                changeStatus={setStatus}
+              />
+            </div>
           </div>
         </div>
-      </div>
-    );
-  }
+      )}
+      {isPending && <EmailSkeleton />}
+    </div>
+  );
 }

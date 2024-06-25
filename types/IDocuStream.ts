@@ -20,4 +20,5 @@ export default interface IDocuStream {
   appointment_type?: IAppointmentType;
   patient?: IPatient;
   provider_id: number;
+  summary?: string;
 }

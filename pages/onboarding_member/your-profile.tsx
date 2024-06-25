@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { updateTitle, updatePrefix } from "@/lib/users";
+import { updateUser, updatePrefix } from "@/lib/users";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -57,10 +57,12 @@ export default function OnboardingMemberIndex() {
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    await updateTitle({
-      title: data.title,
+    await updateUser({
       ksn: account.ksn,
       key: cookies.kreative_id_key,
+      data: {
+        title: data.title,
+      },
     });
 
     await updatePrefix({
@@ -152,7 +154,10 @@ export default function OnboardingMemberIndex() {
                   />
                 </div>
                 <div className="col-span-1">
-                  <Select value={userRoles.isProvider ? "provider" : "nonprovider"} disabled>
+                  <Select
+                    value={userRoles.isProvider ? "provider" : "nonprovider"}
+                    disabled
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Are you a provider or nonprovider?" />

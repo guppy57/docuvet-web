@@ -13,7 +13,6 @@ interface IClinic {
   stripe_subscription_id?: string;
   clinic_size?: number;
   created_at?: string;
-  species?: IClinicSpecies[];
 }
 
 export default IClinic;

@@ -1,17 +1,15 @@
 interface KeyProps {
-  key: string,
+  key: string;
 }
 
-export async function getAccountList({
-  key,
-}: KeyProps): Promise<any> {
+export async function getAccountList({ key }: KeyProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/users`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
   });
@@ -20,16 +18,14 @@ export async function getAccountList({
   return data;
 }
 
-export async function getProviders({
-  key,
-}: KeyProps): Promise<any> {
+export async function getProviders({ key }: KeyProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/providers`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
   });
@@ -48,10 +44,10 @@ export async function getUser({ ksn, key }: SingleUserProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${ksn}`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
   });
@@ -64,10 +60,10 @@ export async function getCurrentUser({ key }: KeyProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/me`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": key,
     },
   });
@@ -76,39 +72,43 @@ export async function getCurrentUser({ key }: KeyProps): Promise<any> {
   return data;
 }
 
-interface UpdateTitleProps {
-  title: string;
+interface UpdateUserProps {
   ksn: number;
   key: string;
+  data: any;
 }
 
-export async function updateTitle({ title, ksn, key }: UpdateTitleProps): Promise<any> {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${ksn}`;
+export async function updateUser(props: UpdateUserProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.ksn}`;
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
-      "Kreative-Id-Key": key,
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
     },
-    body: JSON.stringify({ title }),
+    body: JSON.stringify(props.data),
   });
 
   const data = await response.json();
   return data;
 }
 
-export async function removeUser({ ksn, key, email }: SingleUserProps): Promise<any> {
+export async function removeUser({
+  ksn,
+  key,
+  email,
+}: SingleUserProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${ksn}`;
   let response;
 
   try {
     response = await fetch(requestUrl, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        "Accept": "application/json",
+        Accept: "application/json",
         "Kreative-Id-Key": key,
       },
       body: JSON.stringify({ email }),
@@ -136,10 +136,10 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
 
   try {
     response = await fetch(requestUrl, {
-      method: 'POST',
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Accept": "application/json",
+        Accept: "application/json",
         "Kreative-Id-Key": props.key,
       },
       body: JSON.stringify({
@@ -163,10 +163,10 @@ export async function getProviderCount(props: KeyProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/providers_count`;
 
   const response = await fetch(requestUrl, {
-    method: 'GET',
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
   });
@@ -181,15 +181,15 @@ interface UpdatePrefixProps {
 }
 
 export async function updatePrefix(props: UpdatePrefixProps): Promise<any> {
-  let requestUrl = `https://id-api.kreativeusa.com/v1/accounts/prefix`
+  let requestUrl = `https://id-api.kreativeusa.com/v1/accounts/prefix`;
 
   const response = await fetch(requestUrl, {
-    method: 'POST',
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
-      "KREATIVE_ID_KEY": props.key,
-      "KREATIVE_AIDN": process.env.NEXT_PUBLIC_AIDN!,
+      Accept: "application/json",
+      KREATIVE_ID_KEY: props.key,
+      KREATIVE_AIDN: process.env.NEXT_PUBLIC_AIDN!,
     },
     body: JSON.stringify({
       prefix: props.prefix,
@@ -207,15 +207,15 @@ interface UpdateTtlProps {
 }
 
 export async function updateTtl(props: UpdateTtlProps): Promise<any> {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.ksn}`
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.ksn}`;
 
-  console.log(props)
+  console.log(props);
 
   const response = await fetch(requestUrl, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
+      Accept: "application/json",
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify({
@@ -223,7 +223,7 @@ export async function updateTtl(props: UpdateTtlProps): Promise<any> {
     }),
   });
 
-  console.log(response)
+  console.log(response);
 
   const data = await response.json();
   return data;

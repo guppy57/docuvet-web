@@ -161,6 +161,7 @@ function Page(): JSX.Element | undefined {
                     </div>
                   </div>
                 </div>
+
                 <div className="flex space-x-4 flex-wrap text-black/70">
                   {data.status === "Ready" && (
                     <StatusChangeButton
@@ -265,6 +266,7 @@ function Page(): JSX.Element | undefined {
                     docustream_id={data.id}
                     provider_id={data.provider_id}
                     hasAudio={!data.is_audio_deleted}
+                    summary={data.summary}
                   />
                 </TabsContent>
                 <TabsContent value="notes">
@@ -282,6 +284,7 @@ function Page(): JSX.Element | undefined {
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
                     appointment_type={data.appointment_type.title}
+                    summary={data.summary}
                   />
                 </TabsContent>
                 <TabsContent value="email">
@@ -298,6 +301,7 @@ function Page(): JSX.Element | undefined {
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
+                    summary={data.summary}
                   />
                 </TabsContent>
               </Container>
