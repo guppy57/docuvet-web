@@ -30,7 +30,7 @@ import {
 import EditNotes from "@/components/docustreams/EditNotes";
 import PatientAvatar from "../patients/PatientAvatar";
 import Summary from "@/components/docustreams/Summary";
-import NotesSkeleion from "./NotesSkeleton";
+import NotesSkeleton from "./NotesSkeleton";
 
 interface NotesProps {
   patientName: string;
@@ -399,7 +399,7 @@ export default function Notes(props: NotesProps) {
           </div>
         </div>
       )}
-      {isPending && <SingleApptSkeleton />}
+      {isPending && <NotesSkeleton />}
     </div>
   );
 }

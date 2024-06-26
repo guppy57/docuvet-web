@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function NotesSkeleion() {
+export default function NotesSkeleton() {
   return (
     <div className="rounded-lg bg-white/75 border border-neutrals-4 w-full py-8 px-12">
       <div className="flex items-center justify-end space-x-3 pb-6">
