@@ -1,4 +1,3 @@
-import IAppointmentType from "./IAppointmentType";
 import IPatient from "./IPatient";
 
 export default interface IDocuStream {
@@ -13,11 +12,9 @@ export default interface IDocuStream {
   is_transcribed: boolean;
   is_gippitied: boolean;
   patient_id?: number;
-  appointment_type_id?: number;
   title: string;
   inferred_patient_name?: string;
   inferred_patient_species?: string;
-  appointment_type?: IAppointmentType;
   patient?: IPatient;
   provider_id: number;
   summary?: string;

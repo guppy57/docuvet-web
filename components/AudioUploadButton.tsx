@@ -165,10 +165,6 @@ export default function AudioUploadButton({
                   <p>{docustream?.title}</p>
                 </div>
                 <div className="flex items-baseline justify-between pt-1">
-                  <p className="text-brand-forrest font-medium">Note Type</p>
-                  <p>{docustream?.appointment_type.title}</p>
-                </div>
-                <div className="flex items-baseline justify-between pt-1">
                   <p className="text-brand-forrest font-medium">
                     Attached Patient
                   </p>

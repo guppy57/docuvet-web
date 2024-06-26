@@ -133,9 +133,7 @@ function Page(): JSX.Element | undefined {
                   />
                   <div className="space-y-0.5">
                     <h2 className="text-[26px] font-bold tracking-tight">
-                      {data?.title}{" "}
-                      <span className="text-neutrals-8 font-normal">for</span>{" "}
-                      {data?.appointment_type.title}
+                      {data?.title}
                     </h2>
                     <div className="flex items-center space-x-2">
                       <p className="text-neutrals-7 font-medium text-lg">
@@ -283,7 +281,6 @@ function Page(): JSX.Element | undefined {
                     }
                     patientIcon={data.patient ? data.patient.icon_int : 2}
                     docustream_id={data.id}
-                    appointment_type={data.appointment_type.title}
                     summary={data.summary}
                   />
                 </TabsContent>
