@@ -6,7 +6,6 @@ import Steps from "@/components/onboarding/Steps";
 import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import Navbar from "@/components/onboarding/Navbar";
-import AppointmentTypesManager from "@/components/appointment_types/AppointmentTypesManager";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { userRolesStore } from "@/stores/userRoles";
@@ -41,7 +40,7 @@ export default function ApptTypesOnboardingMember() {
             clinic&apos;s needs!
           </h2>
           <div className="py-6">
-            <AppointmentTypesManager isAdmin={userRoles.isAdmin} />
+            {/* TODO: TEMPLTE DESIGNER WILL GO HERE */}
           </div>
           <div className="flex justify-end pt-6 pb-24">
             <Button
