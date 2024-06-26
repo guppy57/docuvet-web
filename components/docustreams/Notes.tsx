@@ -18,8 +18,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { getDocuStreamNotes, getDocustreamFields } from "@/lib/docustreams";
-import { SingleApptSkeleton } from "@/components/appointment_types/ApptTypesSkeleton";
+import { getDocustreamFields } from "@/lib/docustreams";
 import {
   Document,
   Page,
@@ -31,13 +30,13 @@ import {
 import EditNotes from "@/components/docustreams/EditNotes";
 import PatientAvatar from "../patients/PatientAvatar";
 import Summary from "@/components/docustreams/Summary";
+import NotesSkeleton from "./NotesSkeleton";
 
 interface NotesProps {
   patientName: string;
   patientSpecies: string;
   patientIcon?: number;
   docustream_id: number;
-  appointment_type: string;
   summary?: string;
 }
 
@@ -177,7 +176,7 @@ export default function Notes(props: NotesProps) {
               paddingVertical: 24,
             }}
           >
-            {props.appointment_type}
+            Medical Record
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
             {data?.docustream_fields.map((field: any, index: number) => {
@@ -297,9 +296,7 @@ export default function Notes(props: NotesProps) {
                   <TooltipTrigger>
                     <PDFDownloadLink
                       document={<Pdf />}
-                      fileName={`${props.patientName}_${
-                        props.patientSpecies
-                      }_${props.appointment_type.replace(" ", "_")}_notes.pdf`}
+                      fileName={`${props.patientName}_${props.patientSpecies}_medical_record.pdf`}
                     >
                       {({ blob, url, loading, error }) => (
                         <Button
@@ -350,7 +347,7 @@ export default function Notes(props: NotesProps) {
             </div>
           </div>
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            {props.appointment_type}
+            Medical Record
           </h2>
           <div className="space-y-3" id="medical_notes">
             {data?.docustream_fields.map((field: any) => (
@@ -392,7 +389,7 @@ export default function Notes(props: NotesProps) {
             </div>
           </div>
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            {props.appointment_type}
+            Medical Record
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes
@@ -402,7 +399,7 @@ export default function Notes(props: NotesProps) {
           </div>
         </div>
       )}
-      {isPending && <SingleApptSkeleton />}
+      {isPending && <NotesSkeleton />}
     </div>
   );
 }
