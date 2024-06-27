@@ -97,6 +97,8 @@ export default function Transcript(props: TranscriptProps) {
     }
 
     const newText = text.split("\n").map((str: string, index: number) => {
+      if (!str.includes(":")) return null;
+
       const label = str.split(":")[0].replace("_", " ");
       let textColor = "text-brand-forrest";
 
