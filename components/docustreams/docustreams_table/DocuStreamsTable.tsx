@@ -21,8 +21,7 @@ import {
   Sparkle,
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
-import getMonth from "@/lib/getMonth";
-import getDay from "@/lib/getDay";
+import { getDay, getMonth } from "@/lib/utils";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import CalendarIcon from "@/components/CalendarIcon";
 import EditDSButton from "../EditDSButton";

@@ -32,7 +32,7 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
-import getReorderedCountriesList from "@/lib/getRecorderCountriesList";
+import { getReorderedCountriesList } from "@/lib/utils";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -365,16 +365,13 @@ export default function ClinicContent(props: ClinicContentProps) {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {Object.entries(getReorderedCountriesList()).map(
-                                    ([code, country]) => (
-                                      <SelectItem
-                                        key={code}
-                                        value={country.name}
-                                      >
-                                        {country.name}
-                                      </SelectItem>
-                                    )
-                                  )}
+                                  {Object.entries(
+                                    getReorderedCountriesList()
+                                  ).map(([code, country]) => (
+                                    <SelectItem key={code} value={country.name}>
+                                      {country.name}
+                                    </SelectItem>
+                                  ))}
                                 </SelectContent>
                               </Select>
                             </div>

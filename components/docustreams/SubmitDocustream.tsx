@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { useState, useCallback, useMemo } from "react";
-import { cn } from "@/lib/utils";
+import { cn, getTotalAudioDuration } from "@/lib/utils";
 import {
   Form,
   FormControl,
@@ -44,7 +44,6 @@ import { Check, Plus, CaretUpDown, X } from "@phosphor-icons/react/dist/ssr";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { Spinner } from "@/components/ui/spinner";
-import getTotalAudioDuration from "@/lib/getTotalAudioDuration";
 
 interface SubmitDocustreamProps {
   docustream: any;
