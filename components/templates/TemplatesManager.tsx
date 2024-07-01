@@ -1,11 +1,11 @@
 import _ from "lodash";
-import { Notepad } from "@phosphor-icons/react/dist/ssr";
+import { Notepad, Plus } from "@phosphor-icons/react/dist/ssr";
 import { getTemplates } from "@/lib/templates";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import ListSkeleton from "./ListSkeleton";
 import TemplateSkeleton from "./TemplateSkeleton";
-import NewTemplateButton from "./NewTemplateButton";
+import CreateEditTemplateButton from "./CreateEditTemplateButton";
 import Template from "./Template";
 import {
   Tabs,
@@ -40,8 +40,20 @@ export default function TemplatesManager() {
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-1">
           <div className="flex items-center justify-between pb-2 border-b border-neutrals-5 text-[14px] mb-4">
-            <span className="font-regular text-neutrals-10">Your templates</span>
-            <NewTemplateButton invalidate={() => {}} />
+            <span className="font-regular text-neutrals-10">
+              Your templates
+            </span>
+            <CreateEditTemplateButton
+              invalidate={() => {}}
+              template={{
+                id: null,
+                title: null,
+                additional_description: null,
+                template: null,
+              }}
+            >
+              <Plus className="w-4 h-4 text-neutrals-8" />
+            </CreateEditTemplateButton>
           </div>
           {isPending && <ListSkeleton />}
           {isSuccess && data && (
@@ -68,7 +80,8 @@ export default function TemplatesManager() {
         </div>
         <div className="col-span-2 pl-4 -mt-4">
           {isPending && <TemplateSkeleton />}
-          {isSuccess && data &&
+          {isSuccess &&
+            data &&
             sortedTemplates.map((template: any, index: number) => {
               return (
                 <TabsContent key={template.id} value={index.toString()}>
@@ -80,7 +93,6 @@ export default function TemplatesManager() {
                     templateContent={template.template}
                     emojiIcon={template.emoji_icon}
                     promoteToClinic={template.promote_to_clinic}
-                    queryFn={getTemplates(cookies.kreative_id_key)}
                   />
                 </TabsContent>
               );

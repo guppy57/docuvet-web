@@ -21,18 +21,24 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Plus } from "@phosphor-icons/react/dist/ssr";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createTemplate } from "@/lib/templates";
+import { createTemplate, updateTemplate } from "@/lib/templates";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
 
-interface NewTemplateButtonProps {
+interface CreateEditTemplateButtonProps {
   invalidate: () => void;
+  children: React.ReactNode;
+  template: {
+    id: number | null;
+    title: string | null;
+    additional_description: string | null;
+    template: string | null;
+  };
 }
 
 // TODO eventually emoji_icon will be here
@@ -43,11 +49,17 @@ const FormSchema = z.object({
   template: z.string().min(1, { message: "Template is required." }),
 });
 
-export default function NewTemplateButton(props: NewTemplateButtonProps) {
+export default function CreateEditTemplateButton(
+  props: CreateEditTemplateButtonProps
+) {
   const [open, setOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    console.log("CreateEditTemplateButton component mounted");
+  }, [props]);
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
@@ -59,49 +71,61 @@ export default function NewTemplateButton(props: NewTemplateButtonProps) {
         promote_to_clinic: false,
       };
 
+      if (props.template.id) {
+        return await updateTemplate(
+          cookies.kreative_id_key,
+          props.template.id,
+          template
+        );
+      }
+
       return await createTemplate(cookies.kreative_id_key, template);
     },
     onSuccess: () => {
-      queryClient
-        .invalidateQueries({ queryKey: ["templates"] })
-        .then(() => {
-          toast({
-            title: "New Template created! 🎉",
-          });
-          setTimeout(() => {
-            setOpen(false);
-          }, 300);
+      queryClient.invalidateQueries({ queryKey: ["templates"] }).then(async () => {
+        await queryClient.ensureQueryData({
+          queryKey: ["templates"],
+          queryFn: async () => props.invalidate(),
         });
+        
+        toast({
+          title: props.template.id
+            ? "Template updated! 🎉"
+            : "New Template created! 🎉",
+        });
+
+        setTimeout(() => {
+          setOpen(false);
+        }, 300);
+      });
     },
   });
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      title: "",
-      additional_description: "",
-      template: "",
+      title: props.template.title ? props.template.title : "",
+      additional_description: props.template.additional_description || "",
+      template: props.template.template || "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
-    await mutateAsync(values);
+    mutateAsync(values);
   }
-
-  useEffect(() => {
-    form.reset();
-  }, [form, form.formState.isSubmitSuccessful]);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant={"ghost"} size={"icon"} animated>
-          <Plus className="w-4 h-4 text-neutrals-8" />
+          {props.children}
         </Button>
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Create a new Template</SheetTitle>
+          <SheetTitle>
+            {props.template.id ? "Edit Template" : "Create a new Template"}
+          </SheetTitle>
         </SheetHeader>
         <Form {...form}>
           <form
@@ -178,10 +202,10 @@ export default function NewTemplateButton(props: NewTemplateButtonProps) {
                       }}
                       role="status"
                     />
-                    <span>Creating...</span>
+                    <span>Saving...</span>
                   </div>
                 ) : (
-                  "Create Template"
+                  "Save Template"
                 )}
               </Button>
               <SheetClose className="hidden" id="new_user_close_btn" asChild>

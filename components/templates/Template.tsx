@@ -1,4 +1,5 @@
 import _ from "lodash";
+import { useEffect } from "react";
 import {
   PencilSimpleLine,
   TrashSimple,
@@ -11,10 +12,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { deleteTemplate } from "@/lib/templates";
+import { deleteTemplate, getTemplates } from "@/lib/templates";
 import { useCookies } from "react-cookie";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "@/components/ui/use-toast";
+import CreateEditTemplateButton from "./CreateEditTemplateButton";
 
 interface TemplateProps {
   id: number;
@@ -24,26 +26,27 @@ interface TemplateProps {
   templateContent: string;
   emojiIcon: string;
   promoteToClinic: boolean;
-  queryFn: any;
 }
 
 export default function Template(props: TemplateProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
 
+  useEffect(() => {
+    console.log("Template component mounted");
+  }, [props]);
+
   const deleteMutation = useMutation({
     mutationFn: async () => {
       return await deleteTemplate(cookies.kreative_id_key, props.id);
     },
     onSuccess: () => {
-      queryClient
-        .invalidateQueries({ queryKey: ["templates"] })
-        .then(() => {
-          toast({
-            title: `"${props.title}" deleted successfully!`,
-            description: `This template has been deleted successfully.`,
-          });
+      queryClient.invalidateQueries({ queryKey: ["templates"] }).then(() => {
+        toast({
+          title: `"${props.title}" deleted successfully!`,
+          description: `This template has been deleted successfully.`,
         });
+      });
     },
   });
 
@@ -67,14 +70,17 @@ export default function Template(props: TemplateProps) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-                <Button
-                  variant={"ghost"}
-                  size={"icon"}
-                  className="text-neutrals-8"
-                  animated
-                >
-                  <PencilSimpleLine weight="bold" className="w-4 h-4" />
-                </Button>
+              <CreateEditTemplateButton
+                invalidate={getTemplates(cookies.kreative_id_key)}
+                template={{
+                  id: props.id,
+                  title: props.title,
+                  additional_description: props.additionalDescription,
+                  template: props.templateContent,
+                }}
+              >
+                <PencilSimpleLine weight="bold" className="w-4 h-4" />
+              </CreateEditTemplateButton>
             </TooltipTrigger>
             <TooltipContent className="w-[110px] p-2 flex items-center justify-center">
               <p className="text-[12px] text-neutrals-10 font-medium">

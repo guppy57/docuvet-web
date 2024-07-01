@@ -57,6 +57,23 @@ export async function createTemplate(key: string, template: Template) {
   return data;
 }
 
+export async function updateTemplate(key: string, id: number, template: Template) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/templates/${id}`;
+
+  const response = await fetch(requestUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+    body: JSON.stringify(template),
+  });
+
+  const data = await response.json();
+  return data;
+}
+
 export async function deleteTemplate(key: string, id: number) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/templates/${id}`;
 
