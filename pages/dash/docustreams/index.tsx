@@ -26,12 +26,8 @@ import {
 } from "@/components/ui/select";
 import IAccount from "@/types/IAccount";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-
-
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { DateRange } from "react-day-picker";
-
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -77,7 +73,7 @@ export default function DocuStreams() {
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
- const [date, setDate] = useState<Date>(new Date());
+  const [date, setDate] = useState<Date>(new Date());
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", providerFilter, date],

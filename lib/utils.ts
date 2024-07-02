@@ -1,8 +1,9 @@
-import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+const countryList = require("country-list");
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 export function isStartAfterEndTime(start: Date, end: Date) {
@@ -32,3 +33,82 @@ export function formatBytes(
     sizeType === "accurate" ? accurateSizes[i] ?? "Bytest" : sizes[i] ?? "Bytes"
   }`;
 }
+
+// get name of day based on number of day
+export function getDay(day: number): string {
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+  return days[day];
+}
+
+// return the full name of the month based on the month number
+export function getMonth(month: number): string {
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  return months[month];
+}
+
+export function getReorderedCountriesList() {
+  const countries = countryList.getData();
+
+  // Find the indices of the United States and Canada
+  const usIndex = countries.findIndex(
+    (country: any) => country.name === "United States of America"
+  );
+  const canadaIndex = countries.findIndex(
+    (country: any) => country.name === "Canada"
+  );
+
+  // Create a new array with the United States and Canada at the top
+  const reorderedCountries = [
+    ...(usIndex !== -1 ? [countries[usIndex]] : []),
+    ...(canadaIndex !== -1 ? [countries[canadaIndex]] : []),
+    ...countries.filter(
+      (_: any, index: number) => index !== usIndex && index !== canadaIndex
+    ),
+  ];
+
+  return reorderedCountries;
+}
+
+export async function getTotalAudioDuration(audioFiles: File[]): Promise<number> {
+  let duration: number = 0;
+
+  console.log("Audio files");
+  console.log(audioFiles);
+
+  for (const file of audioFiles) {
+    const audio = new Audio(URL.createObjectURL(file));
+
+    // Wait for the audio metadata to load
+    await new Promise((resolve: any) => {
+      audio.addEventListener("loadedmetadata", () => {
+        const currentDuration = audio.duration;
+        console.log(currentDuration);
+        duration += currentDuration;
+        resolve();
+      });
+    });
+  }
+
+  return duration;
+};

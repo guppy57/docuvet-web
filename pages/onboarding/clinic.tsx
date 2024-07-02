@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import getReorderedCountriesList from "@/lib/getRecorderCountriesList";
+import { getReorderedCountriesList } from "@/lib/utils";
 
 const formSchema = z.object({
   name: z.string().min(2, {

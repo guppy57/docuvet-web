@@ -21,8 +21,7 @@ import {
   Sparkle,
 } from "@phosphor-icons/react/dist/ssr";
 import IDocuStream from "@/types/IDocuStream";
-import getMonth from "@/lib/getMonth";
-import getDay from "@/lib/getDay";
+import { getDay, getMonth } from "@/lib/utils";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import CalendarIcon from "@/components/CalendarIcon";
 import EditDSButton from "../EditDSButton";
@@ -327,14 +326,6 @@ export default function DocuStreamsTable({
                 provider_id={docustream?.provider_id || 0}
                 className="text-xl"
               />
-              {docustream?.appointment_type && (
-                <p className="text-neutrals-8 text-xl font-medium">
-                  for{" "}
-                  <span className="text-brand-forrest font-bold">
-                    {docustream?.appointment_type.title}
-                  </span>
-                </p>
-              )}
               {["Ready", "Completed"].includes(docustream?.status || "") && (
                 <div className="pt-4 font-medium">
                   <p className="flex items-center justify-start font-medium text-sm text-brand-forrest pb-1">

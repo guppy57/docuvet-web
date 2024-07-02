@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { ColumnDef } from "@tanstack/react-table";
 import IDocuStream from "@/types/IDocuStream";
 import { Button } from "@/components/ui/button";
 import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
-import getMonth from "@/lib/getMonth";
+import { getMonth } from "@/lib/utils";
 import DSProvider from "./DSProvider";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 
@@ -106,7 +105,7 @@ export const columns: ColumnDef<IDocuStream>[] = [
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className=""
           >
-            Note type
+            Provider
             <ArrowsDownUp className="ml-2 h-4 w-4" />
           </Button>
         </div>
@@ -115,12 +114,6 @@ export const columns: ColumnDef<IDocuStream>[] = [
     cell: ({ row }) => {
       return (
         <div className="flex flex-col items-end space-y-1">
-          {row.original.appointment_type?.title && (
-            <p className="text-[16px] font-bold text-seafoam-700">
-              <span className="font-normal text-neutrals-7">for</span>{" "}
-              {row.original.appointment_type?.title}
-            </p>
-          )}
           {row.original.is_active && (
             <DSProvider provider_id={row.original.provider_id} />
           )}

@@ -80,7 +80,7 @@ function EditableField(props: EditableFieldProps) {
 
 export default function EditNotes(props: EditNotesProps) {
   return (
-    <div className="space-y-3">
+  <div className="space-y-3">
       {props.fields.map((field: any, i) => {
         return (
           <EditableField
