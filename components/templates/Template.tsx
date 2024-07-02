@@ -71,7 +71,7 @@ export default function Template(props: TemplateProps) {
           <Tooltip>
             <TooltipTrigger asChild>
               <CreateEditTemplateButton
-                invalidate={getTemplates(cookies.kreative_id_key)}
+                invalidate={() => getTemplates(cookies.kreative_id_key)}
                 template={{
                   id: props.id,
                   title: props.title,
