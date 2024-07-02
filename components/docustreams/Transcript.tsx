@@ -240,55 +240,65 @@ export default function Transcript(props: TranscriptProps) {
               )}
             </div>
             <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full py-8 px-10">
-              <div className="flex items-center justify-end space-x-1">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant={"ghost"}
-                        size={"icon"}
-                        className="text-neutrals-8"
-                        onClick={handleCopy}
-                      >
-                        <ClipboardText
-                          weight="bold"
-                          className="w-4 h-4 text-neutrals-8"
-                        />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                      <p className="text-[14px] text-neutrals-10 font-medium text-center">
-                        Copy transcript to clipboard
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <PDFDownloadLink
-                        document={<Pdf />}
-                        fileName="transcript.pdf"
-                      >
-                        {({ blob, url, loading, error }) => (
-                          <Button
-                            variant={"ghost"}
-                            size={"icon"}
-                            className="text-neutrals-8"
-                          >
-                            <FilePdf
-                              weight="bold"
-                              className="w-4 h-4 text-neutrals-8"
-                            />
-                          </Button>
-                        )}
-                      </PDFDownloadLink>
-                    </TooltipTrigger>
-                    <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
-                      <p className="text-[14px] text-neutrals-10 font-medium">
-                        Export this transcript as PDF
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center font-bold">
+                  <PatientAvatar
+                    speciesName={props.patientSpecies}
+                    iconInt={props.patientIcon}
+                    className="w-5 h-5 mr-1.5"
+                  />
+                  <p>{props.patientName}</p>
+                </div>
+                <div className="flex items-center justify-end space-x-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant={"ghost"}
+                          size={"icon"}
+                          className="text-neutrals-8"
+                          onClick={handleCopy}
+                        >
+                          <ClipboardText
+                            weight="bold"
+                            className="w-4 h-4 text-neutrals-8"
+                          />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                        <p className="text-[14px] text-neutrals-10 font-medium text-center">
+                          Copy transcript to clipboard
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <PDFDownloadLink
+                          document={<Pdf />}
+                          fileName="transcript.pdf"
+                        >
+                          {({ blob, url, loading, error }) => (
+                            <Button
+                              variant={"ghost"}
+                              size={"icon"}
+                              className="text-neutrals-8"
+                            >
+                              <FilePdf
+                                weight="bold"
+                                className="w-4 h-4 text-neutrals-8"
+                              />
+                            </Button>
+                          )}
+                        </PDFDownloadLink>
+                      </TooltipTrigger>
+                      <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
+                        <p className="text-[14px] text-neutrals-10 font-medium">
+                          Export this transcript as PDF
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
               </div>
               <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
                 Transcript
