@@ -112,7 +112,7 @@ export default function Template(props: TemplateProps) {
         {props.title}
       </h2>
       <div className="space-y-2 mt-8">
-        <p>{props.templateContent}</p>
+        <p dangerouslySetInnerHTML={{ __html: props.templateContent }} />
       </div>
     </div>
   );
