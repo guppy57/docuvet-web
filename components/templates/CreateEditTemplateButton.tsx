@@ -1,4 +1,5 @@
-import _ from "lodash"; import {
+import _ from "lodash";
+import {
   Form,
   FormControl,
   FormField,
@@ -15,10 +16,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet2";
-import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
+import { ScrollArea } from "../ui/scroll-area";
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -28,6 +28,8 @@ import { createTemplate, updateTemplate } from "@/lib/templates";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
+import Tiptap from "@/components/templates/editor/Tiptap";
+import { Checks } from "@phosphor-icons/react/dist/ssr";
 
 interface CreateEditTemplateButtonProps {
   invalidate: () => void;
@@ -81,22 +83,24 @@ export default function CreateEditTemplateButton(
       return await createTemplate(cookies.kreative_id_key, template);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["templates"] }).then(async () => {
-        await queryClient.ensureQueryData({
-          queryKey: ["templates"],
-          queryFn: async () => props.invalidate(),
-        });
-        
-        toast({
-          title: props.template.id
-            ? "Template updated! 🎉"
-            : "New Template created! 🎉",
-        });
+      queryClient
+        .invalidateQueries({ queryKey: ["templates"] })
+        .then(async () => {
+          await queryClient.ensureQueryData({
+            queryKey: ["templates"],
+            queryFn: async () => props.invalidate(),
+          });
 
-        setTimeout(() => {
-          setOpen(false);
-        }, 300);
-      });
+          toast({
+            title: props.template.id
+              ? "Template updated! 🎉"
+              : "New Template created! 🎉",
+          });
+
+          setTimeout(() => {
+            setOpen(false);
+          }, 300);
+        });
     },
   });
 
@@ -121,100 +125,105 @@ export default function CreateEditTemplateButton(
         </Button>
       </SheetTrigger>
       <SheetContent>
-        <SheetHeader>
-          <SheetTitle>
-            {props.template.id ? "Edit Template" : "Create a new Template"}
-          </SheetTitle>
-        </SheetHeader>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-4 mt-4"
-          >
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <div>
-                    <FormLabel className="text-brand-forrest">Title</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="What do you want to call this Template?"
-                        {...field}
-                      />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="additional_description"
-              render={({ field }) => (
-                <FormItem>
-                  <div>
-                    <FormLabel className="text-brand-forrest">
-                      Description
-                    </FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="What is this template about?"
-                        {...field}
-                      />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="template"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="mb-4">
-                    <FormLabel className="text-brand-forrest">
-                      Template Content
-                    </FormLabel>
-                    <AutosizeTextarea
-                      placeholder="Create your template here..."
-                      {...field}
-                    />
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <SheetFooter>
-              <Button type="submit" className="w-full">
-                {form.formState.isSubmitting ? (
-                  <div className="flex justify-center items-center space-x-3">
-                    <motion.span
-                      className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
-                      animate={{ rotate: 360 }}
-                      transition={{
-                        duration: 1,
-                        repeat: Infinity,
-                        ease: "linear",
-                      }}
-                      role="status"
-                    />
-                    <span>Saving...</span>
-                  </div>
-                ) : (
-                  "Save Template"
+        <ScrollArea className="h-full overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>
+              {props.template.id ? "Edit Template" : "Create a new Template"}
+            </SheetTitle>
+          </SheetHeader>
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="space-y-4 mt-4"
+            >
+              <div className="grid grid-cols-3 gap-4">
+                <div className="col-span-1">
+                  <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div>
+                          <FormLabel className="text-brand-forrest">
+                            Title
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="What is this Template about?"
+                              {...field}
+                            />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="additional_description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div>
+                          <FormLabel className="text-brand-forrest">
+                            Description
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="What do you want to call this Template?"
+                              {...field}
+                            />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+              <FormField
+                control={form.control}
+                name="template"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="mb-4">
+                      <Tiptap content={field.value} onChange={field.onChange} />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
                 )}
-              </Button>
-              <SheetClose className="hidden" id="new_user_close_btn" asChild>
-                <Button type="button" variant="secondary">
-                  Close
+              />
+              <SheetFooter className="absolute bottom-5 right-5 shadow-xl">
+                <Button type="submit" className="w-full text-md" size="lg">
+                  {form.formState.isSubmitting ? (
+                    <div className="flex justify-center items-center space-x-3">
+                      <motion.span
+                        className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
+                        animate={{ rotate: 360 }}
+                        transition={{
+                          duration: 1,
+                          repeat: Infinity,
+                          ease: "linear",
+                        }}
+                        role="status"
+                      />
+                      <span>Saving...</span>
+                    </div>
+                  ) : (
+                    "Save Template"
+                  )}
+                  <Checks weight="bold" className="ml-2 h-5 w-5" />
                 </Button>
-              </SheetClose>
-            </SheetFooter>
-          </form>
-        </Form>
+                <SheetClose className="hidden" id="new_user_close_btn" asChild>
+                  <Button type="button" variant="secondary">
+                    Close
+                  </Button>
+                </SheetClose>
+              </SheetFooter>
+            </form>
+          </Form>
+        </ScrollArea>
       </SheetContent>
     </Sheet>
   );
