@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { cn } from "@/lib/utils";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -120,6 +120,7 @@ function Field({
 
 export default function Notes(props: NotesProps) {
   const [editing, setEditing] = useState(false);
+  const [template, setTemplate] = useState(null);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
@@ -136,20 +137,23 @@ export default function Notes(props: NotesProps) {
   const templatesData = useQuery({
     queryKey: ["templates"],
     queryFn: async () => {
-      console.log("getting templates");
       return await getTemplates(cookies.kreative_id_key);
     },
   });
 
   const sortedTemplates = useMemo(() => {
     if (templatesData.isSuccess && templatesData.data) {
-      const templates = templatesData.data.templates;
-      console.log(templates)
-      return _.sortBy(templates, ["title"]);
+      return _.sortBy(templatesData.data.templates, ["title"]);
     }
 
     return [];
   }, [templatesData]);
+
+  useEffect(() => {
+    if (templatesData.isSuccess && templatesData.data && !template) {
+      setTemplate(sortedTemplates[0].template);
+    }
+  }, [templatesData, sortedTemplates, template]);
 
   function track(type: string, data?: any) {
     let tag = "ds_notes_copied_to_clipboard";
@@ -185,6 +189,7 @@ export default function Notes(props: NotesProps) {
   }
 
   // TODO edit this to use the Template Rendering engine somehow instead of NoteSections
+  // ?? create a new component that takes the template and the fields and returns a PDF
   const Pdf = () => (
     <Document>
       <Page
@@ -274,121 +279,130 @@ export default function Notes(props: NotesProps) {
   return (
     <div>
       <Summary summary={props.summary} />
-      {isSuccess && templatesData.isSuccess && !editing && (
-        <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
-          <div className="flex items-center justify-between">
-            {PatientTag}
-            <div className="flex items-center justify-end space-x-1">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant={"ghost"}
-                      size={"icon"}
-                      className="text-neutrals-8"
-                      onClick={() => setEditing(!editing)}
-                    >
-                      <PencilSimpleLine
-                        weight="bold"
-                        className="w-4 h-4 text-neutrals-8"
-                      />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                    <p className="text-[14px] text-neutrals-10 font-medium">
-                      Edit this note
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant={"ghost"}
-                      size={"icon"}
-                      className="text-neutrals-8"
-                      onClick={handleCopy}
-                    >
-                      <ClipboardText
-                        weight="bold"
-                        className="w-4 h-4 text-neutrals-8"
-                      />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
-                    <p className="text-[14px] text-neutrals-10 font-medium">
-                      Copy to clipboard
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <PDFDownloadLink
-                      document={<Pdf />}
-                      fileName={`${props.patientName}_${props.patientSpecies}_medical_record.pdf`}
-                    >
-                      {({ blob, url, loading, error }) => (
-                        <Button
-                          variant={"ghost"}
-                          size={"icon"}
-                          className="text-neutrals-8"
-                        >
-                          <FilePdf
-                            weight="bold"
-                            className="w-4 h-4 text-neutrals-8"
-                          />
-                        </Button>
-                      )}
-                    </PDFDownloadLink>
-                  </TooltipTrigger>
-                  <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
-                    <p className="text-[14px] text-neutrals-10 font-medium">
-                      Export this note as PDF
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <BlobProvider document={<Pdf />}>
-                      {({ url, blob }) => (
-                        <a href={url!} target="_blank">
+      {isSuccess &&
+        templatesData.isSuccess &&
+        !editing &&
+        template !== null && (
+          <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
+            <div className="flex items-center justify-between">
+              {PatientTag}
+              <div className="flex items-center justify-end space-x-1">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        className="text-neutrals-8"
+                        onClick={() => setEditing(!editing)}
+                      >
+                        <PencilSimpleLine
+                          weight="bold"
+                          className="w-4 h-4 text-neutrals-8"
+                        />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                      <p className="text-[14px] text-neutrals-10 font-medium">
+                        Edit this note
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        className="text-neutrals-8"
+                        onClick={handleCopy}
+                      >
+                        <ClipboardText
+                          weight="bold"
+                          className="w-4 h-4 text-neutrals-8"
+                        />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
+                      <p className="text-[14px] text-neutrals-10 font-medium">
+                        Copy to clipboard
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <PDFDownloadLink
+                        document={<Pdf />}
+                        fileName={`${props.patientName}_${props.patientSpecies}_medical_record.pdf`}
+                      >
+                        {({ blob, url, loading, error }) => (
                           <Button
                             variant={"ghost"}
                             size={"icon"}
                             className="text-neutrals-8"
                           >
-                            <Printer
+                            <FilePdf
                               weight="bold"
                               className="w-4 h-4 text-neutrals-8"
                             />
                           </Button>
-                        </a>
-                      )}
-                    </BlobProvider>
-                  </TooltipTrigger>
-                  <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
-                    <p className="text-[14px] text-neutrals-10 font-medium">
-                      Print this note
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+                        )}
+                      </PDFDownloadLink>
+                    </TooltipTrigger>
+                    <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
+                      <p className="text-[14px] text-neutrals-10 font-medium">
+                        Export this note as PDF
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <BlobProvider document={<Pdf />}>
+                        {({ url, blob }) => (
+                          <a href={url!} target="_blank">
+                            <Button
+                              variant={"ghost"}
+                              size={"icon"}
+                              className="text-neutrals-8"
+                            >
+                              <Printer
+                                weight="bold"
+                                className="w-4 h-4 text-neutrals-8"
+                              />
+                            </Button>
+                          </a>
+                        )}
+                      </BlobProvider>
+                    </TooltipTrigger>
+                    <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                      <p className="text-[14px] text-neutrals-10 font-medium">
+                        Print this note
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
             </div>
-          </div>
-          <h2 className="text-2xl mb-6 flex items-center justify-center">
-            <Select defaultValue="0">
-              <SelectTrigger className="">
-                <SelectValue placeholder="Choose a template" />
-              </SelectTrigger>
-              <SelectContent>
-                {sortedTemplates.map((template: any, index: number) => (
-                  <SelectItem key={index} value={index.toString()}>
-                    {template.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </h2>
-          <div className="space-y-3" id="medical_notes">
+            <h2 className="text-2xl mb-6 flex items-center justify-center">
+              <Select
+                defaultValue="0"
+                onValueChange={(value: string) => {
+                  const templateObj = sortedTemplates[parseInt(value)];
+                  setTemplate(templateObj.template);
+                }}
+              >
+                <SelectTrigger className="">
+                  <SelectValue placeholder="Choose a template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sortedTemplates.map((template: any, index: number) => (
+                    <SelectItem key={index} value={index.toString()}>
+                      {template.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </h2>
+            {/* <div className="space-y-3" id="medical_notes">
             {data?.docustream_fields.map((field: any) => (
               <Field
                 key={field.title}
@@ -398,9 +412,13 @@ export default function Notes(props: NotesProps) {
                 tracker={track}
               />
             ))}
+          </div> */}
+            <TemplateRenderer
+              templateContent={template || ""}
+              docustreamFields={data?.docustream_fields}
+            />
           </div>
-        </div>
-      )}
+        )}
       {isSuccess && editing && (
         <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 mb-24 px-10">
           <div className="flex items-center justify-between">
@@ -438,7 +456,7 @@ export default function Notes(props: NotesProps) {
           </div>
         </div>
       )}
-      {isPending && <NotesSkeleton />}
+      {isPending && template === null && <NotesSkeleton />}
     </div>
   );
 }

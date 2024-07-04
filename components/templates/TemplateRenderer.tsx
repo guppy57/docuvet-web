@@ -1,14 +1,60 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getFields } from "@/lib/fields";
+import { useCookies } from "react-cookie";
 
 interface EditablTemplateRendererProps {
   templateContent: string;
-  fields?: any; // TODO: eventually, we will have the fields to replace in the template
+  docustreamFields?: any;
 }
 
 export default function TemplateRenderer(props: EditablTemplateRendererProps) {
+  const [cookies] = useCookies(["kreative_id_key"]);
+
+  const fieldsData = useQuery({
+    queryKey: ["fields"],
+    queryFn: async () => {
+      return await getFields(cookies.kreative_id_key);
+    },
+  });
+
+  const docustreamFieldsDict = useMemo(() => {
+    if (!props.docustreamFields) return {};
+
+    let fieldsDict: any = {};
+
+    for (const field of props.docustreamFields) {
+      fieldsDict[field.title] = field.value;
+    }
+
+    return fieldsDict;
+  }, [props.docustreamFields]);
+
   const parsedTemplate = useMemo(() => {
-    return props.templateContent.replaceAll("<p></p>", "<br>");
-  }, [props]);
+    if (!props.templateContent) return "";
+
+    let parsedTemplate = props.templateContent;
+
+    parsedTemplate = parsedTemplate.replaceAll("<p></p>", "<br>");
+
+    if (fieldsData.data && docustreamFieldsDict) {
+      for (const field of fieldsData.data.fields) {
+        let valueForField;
+
+        try {
+          valueForField = docustreamFieldsDict[field.title];
+        } catch (e) {
+          continue;
+        }
+
+        if (!valueForField) continue;
+
+        parsedTemplate = parsedTemplate.replaceAll(field.template_tag, valueForField);
+      }
+    }
+
+    return parsedTemplate;
+  }, [props, docustreamFieldsDict, fieldsData.data]);
 
   return (
     <div
