@@ -114,7 +114,7 @@ export default function Template(props: TemplateProps) {
       <h2 className="text-2xl text-center font-bold tracking-tight mb-8">
         {props.title}
       </h2>
-      <TemplateRenderer templateContent={props.templateContent} />
+      <TemplateRenderer renderingMode="inManager" templateContent={props.templateContent} />
     </div>
   );
 }

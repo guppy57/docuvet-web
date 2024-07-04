@@ -4,6 +4,7 @@ import { getFields } from "@/lib/fields";
 import { useCookies } from "react-cookie";
 
 interface EditablTemplateRendererProps {
+  renderingMode: "inManager" | "inDocustream";
   templateContent: string;
   docustreamFields?: any;
 }
@@ -30,7 +31,7 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
     return fieldsDict;
   }, [props.docustreamFields]);
 
-  const parsedTemplate = useMemo(() => {
+  const parsedTemplateForDocustream = useMemo(() => {
     if (!props.templateContent) return "";
 
     let parsedTemplate = props.templateContent;
@@ -49,16 +50,32 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
 
         if (!valueForField) continue;
 
-        parsedTemplate = parsedTemplate.replaceAll(field.template_tag, valueForField);
+        parsedTemplate = parsedTemplate.replaceAll(
+          field.template_tag,
+          valueForField
+        );
       }
     }
 
     return parsedTemplate;
   }, [props, docustreamFieldsDict, fieldsData.data]);
 
+  const parsedTemplateForManager = useMemo(() => {
+    let parsedTemplate = props.templateContent;
+
+    parsedTemplate = parsedTemplate.replaceAll("<p></p>", "<br>");
+
+    return parsedTemplate;
+  }, [props]);
+
   return (
     <div
-      dangerouslySetInnerHTML={{ __html: parsedTemplate }}
+      dangerouslySetInnerHTML={{
+        __html:
+          props.renderingMode === "inDocustream"
+            ? parsedTemplateForDocustream
+            : parsedTemplateForManager,
+      }}
       className="prose leading-[0.6rem]"
       style={{ whiteSpace: "pre-wrap" }}
     />

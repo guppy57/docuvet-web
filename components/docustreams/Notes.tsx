@@ -414,6 +414,7 @@ export default function Notes(props: NotesProps) {
             ))}
           </div> */}
             <TemplateRenderer
+              renderingMode="inDocustream"
               templateContent={template || ""}
               docustreamFields={data?.docustream_fields}
             />
