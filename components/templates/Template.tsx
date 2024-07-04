@@ -17,6 +17,7 @@ import { useCookies } from "react-cookie";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "@/components/ui/use-toast";
 import CreateEditTemplateButton from "./CreateEditTemplateButton";
+import TemplateRenderer from "./TemplateRenderer";
 
 interface TemplateProps {
   id: number;
@@ -31,6 +32,8 @@ interface TemplateProps {
 export default function Template(props: TemplateProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
+
+  console.log(props.templateContent);
 
   useEffect(() => {
     console.log("Template component mounted");
@@ -108,12 +111,10 @@ export default function Template(props: TemplateProps) {
           </Tooltip>
         </TooltipProvider>
       </div>
-      <h2 className="text-2xl text-center font-bold tracking-tight">
+      <h2 className="text-2xl text-center font-bold tracking-tight mb-8">
         {props.title}
       </h2>
-      <div className="space-y-2 mt-8">
-        <p dangerouslySetInnerHTML={{ __html: props.templateContent }} />
-      </div>
+      <TemplateRenderer templateContent={props.templateContent} />
     </div>
   );
 }

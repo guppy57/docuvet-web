@@ -28,7 +28,7 @@ import { createTemplate, updateTemplate } from "@/lib/templates";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
-import Tiptap from "@/components/templates/editor/Tiptap";
+import Tiptap from "@/components/templates/Tiptap";
 import { Checks } from "@phosphor-icons/react/dist/ssr";
 
 interface CreateEditTemplateButtonProps {
