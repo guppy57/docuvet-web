@@ -27,10 +27,19 @@ import {
   PDFDownloadLink,
   BlobProvider,
 } from "@react-pdf/renderer";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select2";
 import EditNotes from "@/components/docustreams/EditNotes";
 import PatientAvatar from "../patients/PatientAvatar";
 import Summary from "@/components/docustreams/Summary";
 import NotesSkeleton from "./NotesSkeleton";
+import { getTemplates } from "@/lib/templates";
+import TemplateRenderer from "@/components/templates/TemplateRenderer";
 
 interface NotesProps {
   patientName: string;
@@ -124,6 +133,24 @@ export default function Notes(props: NotesProps) {
     },
   });
 
+  const templatesData = useQuery({
+    queryKey: ["templates"],
+    queryFn: async () => {
+      console.log("getting templates");
+      return await getTemplates(cookies.kreative_id_key);
+    },
+  });
+
+  const sortedTemplates = useMemo(() => {
+    if (templatesData.isSuccess && templatesData.data) {
+      const templates = templatesData.data.templates;
+      console.log(templates)
+      return _.sortBy(templates, ["title"]);
+    }
+
+    return [];
+  }, [templatesData]);
+
   function track(type: string, data?: any) {
     let tag = "ds_notes_copied_to_clipboard";
 
@@ -139,6 +166,7 @@ export default function Notes(props: NotesProps) {
     });
   }
 
+  // TODO edit this to copy all the Fields without the formatting of the engine BUT with the formatting on the Field model
   function handleCopy() {
     const text = document.getElementById("medical_notes")?.innerText;
     navigator.clipboard.writeText(text!);
@@ -156,7 +184,7 @@ export default function Notes(props: NotesProps) {
     });
   }
 
-  // TODO edit this to use DocustreamFields instead of NoteSections
+  // TODO edit this to use the Template Rendering engine somehow instead of NoteSections
   const Pdf = () => (
     <Document>
       <Page
@@ -246,7 +274,7 @@ export default function Notes(props: NotesProps) {
   return (
     <div>
       <Summary summary={props.summary} />
-      {isSuccess && !editing && (
+      {isSuccess && templatesData.isSuccess && !editing && (
         <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
           <div className="flex items-center justify-between">
             {PatientTag}
@@ -346,8 +374,19 @@ export default function Notes(props: NotesProps) {
               </TooltipProvider>
             </div>
           </div>
-          <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            Medical Record
+          <h2 className="text-2xl mb-6 flex items-center justify-center">
+            <Select defaultValue="0">
+              <SelectTrigger className="">
+                <SelectValue placeholder="Choose a template" />
+              </SelectTrigger>
+              <SelectContent>
+                {sortedTemplates.map((template: any, index: number) => (
+                  <SelectItem key={index} value={index.toString()}>
+                    {template.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </h2>
           <div className="space-y-3" id="medical_notes">
             {data?.docustream_fields.map((field: any) => (
