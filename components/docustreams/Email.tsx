@@ -69,8 +69,11 @@ export default function Email(props: EmailProps) {
   function FormattedText(props: { text: string }) {
     const text = props.text;
     const newText = text.split("\n").map((str: string, index: number) => {
+      if (str === "") {
+        return <br key={index} />;
+      }
       return (
-        <p key={index} className="mb-4">
+        <p key={index}>
           {str}
         </p>
       );
@@ -147,7 +150,7 @@ export default function Email(props: EmailProps) {
                   </TooltipTrigger>
                   <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
                     <p className="text-[14px] text-neutrals-10 font-medium">
-                      Edit this note
+                      Edit this email
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -179,8 +182,7 @@ export default function Email(props: EmailProps) {
           </h2>
           <div id="docustream_email" className="text-md">
             <FormattedText text={data.email} />
-            {account?.prefix === "Dr." ? "Dr." : ""} {account?.firstName}{" "}
-            {account?.lastName}
+            <FormattedText text={data.email_signature} />
           </div>
         </div>
       )}
