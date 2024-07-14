@@ -191,7 +191,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             </p>
             <form
               onSubmit={clinicNameForm.handleSubmit(onSubmitClinicName)}
-              className="space-y-8"
+              className="space-y-4"
             >
               <FormField
                 control={clinicNameForm.control}
@@ -233,7 +233,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             </p>
             <form
               onSubmit={addressForm.handleSubmit(onSubmitAddress)}
-              className="space-y-8"
+              className="space-y-4"
             >
               <div className="space-y-2">
                 <FormField

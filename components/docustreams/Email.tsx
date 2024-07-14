@@ -182,7 +182,6 @@ export default function Email(props: EmailProps) {
           </h2>
           <div id="docustream_email" className="text-md">
             <FormattedText text={data.email} />
-            <FormattedText text={data.email_signature} />
           </div>
         </div>
       )}
