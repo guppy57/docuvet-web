@@ -40,6 +40,7 @@ import Summary from "@/components/docustreams/Summary";
 import NotesSkeleton from "./NotesSkeleton";
 import { getTemplates } from "@/lib/templates";
 import TemplateRenderer from "@/components/templates/TemplateRenderer";
+import ScoringPanel from "@/components/docustreams/ScoringPanel";
 
 interface NotesProps {
   patientName: string;
@@ -47,75 +48,7 @@ interface NotesProps {
   patientIcon?: number;
   docustream_id: number;
   summary?: string;
-}
-
-function Field({
-  title,
-  value,
-  format,
-  tracker,
-}: {
-  title: string;
-  value: string;
-  format: string;
-  tracker: (type: string, data?: any) => void;
-}) {
-  const [hovering, setHovering] = useState(false);
-  const fieldId = title.replace(/\s/g, "_").toLowerCase();
-  const { toast } = useToast();
-
-  function handleCopy() {
-    const text = document
-      .getElementById(fieldId)
-      ?.innerText.replace("Click to copy this field to your clipboard", "");
-    navigator.clipboard.writeText(text!);
-
-    tracker("field", { fieldTitle: title });
-
-    toast({
-      title: `Copied ${title} to clipboard!`,
-      description: "This field has been copied. Paste it anywhere!",
-    });
-  }
-
-  return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div
-            onMouseEnter={() => setHovering(true)}
-            onMouseLeave={() => setHovering(false)}
-            className={cn(
-              "p-2 hover:cursor-pointer rounded-md transition-all duration-200 ease-in-out",
-              hovering ? "bg-seafoam-100/50" : null
-            )}
-            onClick={handleCopy}
-          >
-            {format !== "One Line" && (
-              <div>
-                <p className={`text-brand-deepocean font-bold`}>{title}</p>
-                <p
-                  className="text-neutrals-10 font-regular whitespace-pre-line"
-                  id={fieldId}
-                >
-                  {value.trim().replace(/\*/g, "-")}
-                </p>
-              </div>
-            )}
-            {format === "One Line" && (
-              <span className={`text-neutrals-10 whitespace-pre-line`}>
-                <span className="font-bold text-brand-deepocean">{title}:</span>{" "}
-                <span id={fieldId}>{value.trim().replace(/\*/g, "-")}</span>
-              </span>
-            )}
-          </div>
-        </TooltipTrigger>
-        <TooltipContent side="right" align="start" className="w-[180px]">
-          Click to copy this field to your clipboard
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
-  );
+  score?: number;
 }
 
 export default function Notes(props: NotesProps) {
@@ -287,6 +220,10 @@ export default function Notes(props: NotesProps) {
             <div className="flex items-center justify-between">
               {PatientTag}
               <div className="flex items-center justify-end space-x-1">
+                <ScoringPanel
+                  docustreamId={props.docustream_id}
+                  score={props.score}
+                />
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
