@@ -37,6 +37,7 @@ import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import { deleteAudioForDocustream } from "@/lib/audio";
 import Summary from "@/components/docustreams/Summary";
+import RenderTranscript from "./RenderTranscript";
 
 interface TranscriptProps {
   docustream_id: number;
@@ -46,6 +47,8 @@ interface TranscriptProps {
   provider_id: number;
   hasAudio: boolean;
   summary?: string;
+  doctorSpeakerLabel?: string;
+  providerAccountInfo: any;
 }
 
 export default function Transcript(props: TranscriptProps) {
@@ -60,7 +63,7 @@ export default function Transcript(props: TranscriptProps) {
     const species = props.patientSpecies.toLowerCase();
 
     return `${patientName}_${species}.m4a`;
-  }, []);
+  }, [props]);
 
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
@@ -87,34 +90,6 @@ export default function Transcript(props: TranscriptProps) {
       title: "Copied to clipboard",
       description: "The transcript has been copied to your clipboard.",
     });
-  }
-
-  function FormattedText(props: { text: string }) {
-    const text = props.text;
-
-    if (text === "No audio transcript available") {
-      return <p className="text-neutrals-8 italic">{text}</p>;
-    }
-
-    const newText = text.split("\n").map((str: string, index: number) => {
-      if (!str.includes(":")) return null;
-
-      const label = str.split(":")[0].replace("_", " ");
-      let textColor = "text-brand-forrest";
-
-      if (label.includes("1")) {
-        textColor = "text-brand-deepocean";
-      }
-
-      return (
-        <p key={index} className="mb-3">
-          <span className={`font-bold ${textColor}`}>{label}:</span>
-          <span className={textColor}>{str.split(":")[1]}</span>
-        </p>
-      );
-    });
-
-    return newText;
   }
 
   const deleteAudioMutation = useMutation({
@@ -304,7 +279,17 @@ export default function Transcript(props: TranscriptProps) {
                 Transcript
               </h2>
               <p className="text-neutrals-13" id="transcript">
-                <FormattedText text={data.transcript} />
+                <RenderTranscript
+                  docustreamId={props.docustream_id}
+                  transcript={data.transcript}
+                  doctorSpeakerLabel={props.doctorSpeakerLabel}
+                  doctorAvatar={props.providerAccountInfo.profilePicture}
+                  doctorFullName={
+                    props.providerAccountInfo.firstName +
+                    " " +
+                    props.providerAccountInfo.lastName
+                  }
+                />
               </p>
             </div>
           </div>
