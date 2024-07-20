@@ -13,8 +13,6 @@ export default function RenderTranscript(props: RenderTranscriptProps) {
     return <p className="text-neutrals-8 italic">{props.transcript}</p>;
   }
 
-  console.log(props.doctorSpeakerLabel);
-
   const nonDoctorSpeakers: string[] = [];
 
   const displayTranscript = props.transcript

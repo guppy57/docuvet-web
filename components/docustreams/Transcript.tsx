@@ -38,6 +38,7 @@ import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import { deleteAudioForDocustream } from "@/lib/audio";
 import Summary from "@/components/docustreams/Summary";
 import RenderTranscript from "./RenderTranscript";
+import RenderTranscriptPDF from "./RenderTranscriptPDF";
 
 interface TranscriptProps {
   docustream_id: number;
@@ -112,36 +113,6 @@ export default function Transcript(props: TranscriptProps) {
     },
   });
 
-  const FormattedPDFText = () => {
-    const text = data.transcript;
-
-    if (text === "No audio transcript available") {
-      return (
-        <Text style={{ fontStyle: "italic", color: "#6d6c6d" }}>{text}</Text>
-      );
-    }
-
-    const newText = text.split("\n").map((str: string, index: number) => {
-      if (str.length === 12) return null;
-
-      const label = str.slice(0, 13).replace("_", " ");
-      let textColor = "#076448";
-
-      if (label.includes("1")) {
-        textColor = "#086268";
-      }
-
-      return (
-        <Text key={index} style={{ marginBottom: 6, fontSize: 12 }}>
-          <Text style={{ fontWeight: "bold", color: textColor }}>{label}</Text>
-          <Text style={{ color: textColor }}>{str.slice(13, str.length)}</Text>
-        </Text>
-      );
-    });
-
-    return newText;
-  };
-
   const Pdf = () => (
     <Document>
       <Page
@@ -164,7 +135,17 @@ export default function Transcript(props: TranscriptProps) {
             Transcript
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
-            <FormattedPDFText />
+            <RenderTranscriptPDF
+              docustreamId={props.docustream_id}
+              transcript={data.transcript}
+              doctorSpeakerLabel={props.doctorSpeakerLabel}
+              doctorAvatar={props.providerAccountInfo.profilePicture}
+              doctorFullName={
+                props.providerAccountInfo.firstName +
+                " " +
+                props.providerAccountInfo.lastName
+              }
+            />
           </View>
         </View>
       </Page>
