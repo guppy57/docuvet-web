@@ -12,7 +12,7 @@ const Tiptap = (props: TiptapProps) => {
   const editor = useEditor({
     editorProps: {
       attributes: {
-        class: "prose leading-[0.6rem] max-w-none w-full h-full min-h-64 px-4 py-2 text-sm bg-white border border-gray-300 rounded-md focus:ring-0 focus:outline-none"
+        class: "prose max-w-none w-full h-full min-h-64 px-4 py-2 text-sm bg-white border border-gray-300 rounded-md focus:ring-0 focus:outline-none"
       },
     },
     extensions: [

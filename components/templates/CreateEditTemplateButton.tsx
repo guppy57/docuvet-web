@@ -136,7 +136,7 @@ export default function CreateEditTemplateButton(
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4 mt-4"
             >
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-4 ml-0.5">
                 <div className="col-span-1">
                   <FormField
                     control={form.control}
@@ -187,7 +187,7 @@ export default function CreateEditTemplateButton(
                 name="template"
                 render={({ field }) => (
                   <FormItem>
-                    <div className="mb-4">
+                    <div className="mb-4 ml-0.5">
                       <Tiptap content={field.value} onChange={field.onChange} />
                     </div>
                     <FormMessage />
