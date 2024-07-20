@@ -1,5 +1,3 @@
-import IPatient from "./IPatient";
-
 export default interface IDocuStream {
   id: number;
   status: string;
@@ -15,7 +13,6 @@ export default interface IDocuStream {
   title: string;
   inferred_patient_name?: string;
   inferred_patient_species?: string;
-  patient?: IPatient;
   provider_id: number;
   summary?: string;
 }
