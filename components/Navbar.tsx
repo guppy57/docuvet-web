@@ -119,20 +119,6 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                 </div>
               </Link>
             </CommandItem>
-            <CommandItem
-              className={props.activeLink === "directory" ? "hidden" : "block"}
-            >
-              <Link href="/dash/directory">
-                <div className="flex items-center space-x-2">
-                  <AddressBook
-                    weight="bold"
-                    size={18}
-                    className="text-brand-forrest"
-                  />
-                  <p className="text-sm font-medium">Directory</p>
-                </div>
-              </Link>
-            </CommandItem>
           </CommandGroup>
         </CommandList>
       </CommandDialog>
@@ -181,26 +167,6 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     <Microphone weight="bold" className="h-auto w-6 sm:w-5" />
                     <p className="hidden text-sm font-medium sm:block">
                       Docustreams
-                    </p>
-                  </Link>
-                </motion.div>
-                <motion.div
-                  whileHover={{
-                    scale: 0.97,
-                    transition: { duration: 0.1 },
-                  }}
-                  whileTap={{ scale: 0.92 }}
-                >
-                  <Link
-                    href="/dash/directory"
-                    className={
-                      "flex items-center space-x-1 " +
-                      (props.activeLink === "customers" ? "" : "opacity-[50%]")
-                    }
-                  >
-                    <AddressBook weight="bold" className="h-auto w-6 sm:w-5" />
-                    <p className="hidden text-sm font-medium sm:block">
-                      Directory
                     </p>
                   </Link>
                 </motion.div>
