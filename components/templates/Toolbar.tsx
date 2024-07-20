@@ -1,4 +1,6 @@
 import { type Editor } from "@tiptap/react";
+import { Button } from "@/components/ui/button";
+import { TextItalic, TextHOne, TextHTwo, TextHThree, TextBolder } from "@phosphor-icons/react/dist/ssr";
 
 type Props = {
   editor: Editor | null;
@@ -7,7 +9,7 @@ type Props = {
 export function Toolbar({ editor }: Props) {
   const styles = {
     button:
-      "flex items-center justify-center cursor-pointer w-8 h-8 rounded-md text-black bg-neutrals-1 hover:bg-neutrals-2 transition-colors duration-200 ease-in-out",
+      "flex items-center justify-center cursor-pointer text-black rounded-md bg-neutrals-4 hover:bg-neutrals-5 transition-colors duration-200 ease-in-out",
   };
 
   if (!editor) {
@@ -16,31 +18,47 @@ export function Toolbar({ editor }: Props) {
 
   return (
     <div className="flex p-2 gap-2">
-      <button
+      <Button
+        size="icon"
+        className={styles.button}
         onClick={(e: any) => {
           e.preventDefault();
-          editor.chain().focus().toggleHeading({ level: 1 }).run()
+          editor.chain().focus().toggleHeading({ level: 1 }).run();
         }}
-        className={editor.isActive("heading", { level: 1 }) ? "is-active" : ""}
+        data-active={
+          editor.isActive("heading", { level: 1 }) ? "is-active" : ""
+        }
+        aria-label="h1"
         type="button"
       >
-        H1
-      </button>
-      <button
+        <TextHOne weight="bold" className="w-4 h-4" />
+      </Button>
+      <Button
+        size="icon"
+        className={styles.button}
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={editor.isActive("heading", { level: 2 }) ? "is-active" : ""}
+        data-active={
+          editor.isActive("heading", { level: 2 }) ? "is-active" : ""
+        }
+        aria-label="h2"
         type="button"
       >
-        H2
-      </button>
-      <button
+        <TextHTwo weight="bold" className="w-4 h-4 text-black" />
+      </Button>
+      <Button
+        size="icon"
+        className={styles.button}
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={editor.isActive("heading", { level: 3 }) ? "is-active" : ""}
+        data-active={
+          editor.isActive("heading", { level: 3 }) ? "is-active" : ""
+        }
+        aria-label="h3"
         type="button"
       >
-        H3
-      </button>
-      <button
+        <TextHThree weight="bold" className="w-4 h-4" />
+      </Button>
+      <Button
+        size="icon"
         className={styles.button}
         onClick={() => editor.chain().focus().toggleBold().run()}
         disabled={!editor.can().chain().focus().toggleBold().run()}
@@ -48,9 +66,10 @@ export function Toolbar({ editor }: Props) {
         aria-label="bold"
         type="button"
       >
-        B
-      </button>
-      <button
+        <TextBolder weight="bold" className="w-4 h-4" />
+      </Button>
+      <Button
+        size="icon"
         className={styles.button}
         onClick={() => editor.chain().focus().toggleItalic().run()}
         disabled={!editor.can().chain().focus().toggleItalic().run()}
@@ -58,9 +77,9 @@ export function Toolbar({ editor }: Props) {
         aria-label="italic"
         type="button"
       >
-        i
-      </button>
-      <button
+        <TextItalic weight="bold" className="w-4 h-4" />
+      </Button>
+      {/* <Button
         className={styles.button}
         onClick={() => editor.chain().focus().toggleStrike().run()}
         disabled={!editor.can().chain().focus().toggleStrike().run()}
@@ -69,7 +88,7 @@ export function Toolbar({ editor }: Props) {
         type="button"
       >
         S
-      </button>
+      </Button> */}
     </div>
   );
 }
