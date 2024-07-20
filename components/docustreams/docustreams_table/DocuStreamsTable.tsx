@@ -337,7 +337,9 @@ export default function DocuStreamsTable({
                   docustream?.summary !== "NA" ? (
                     docustream?.summary
                   ) : (
-                    <p className="text-neutrals-10 italic">Unavailable for this Docustream</p>
+                    <p className="text-neutrals-10 italic">
+                      Unavailable for this Docustream
+                    </p>
                   )}
                 </div>
               )}
@@ -381,31 +383,7 @@ export default function DocuStreamsTable({
                 </div>
               )}
             </SheetHeader>
-            {docustream?.patient &&
-              ["Generating", "Ready", "Completed"].includes(
-                docustream?.status || ""
-              ) && (
-                <div className="flex justify-start items-center space-x-3">
-                  <PatientAvatar
-                    speciesName={docustream?.patient.species.name}
-                    iconInt={docustream?.patient.icon_int}
-                    className="w-12 h-12"
-                  />
-                  <div>
-                    <p className="text-neutrals-8">Attached patient</p>
-                    <p className="text-lg tracking-tight font-bold text-neutrals-13">
-                      {docustream?.patient.name}{" "}
-                      <span className="text-neutrals-7 font-medium">as</span>{" "}
-                      {docustream?.patient.species.name
-                        ?.substring(0, 1)
-                        ?.toUpperCase() +
-                        docustream?.patient.species.name.substring(1)}
-                    </p>
-                  </div>
-                </div>
-              )}
-            {!docustream?.patient &&
-              ["Ready", "Completed"].includes(docustream?.status || "") &&
+            {["Ready", "Completed"].includes(docustream?.status || "") &&
               docustream?.inferred_patient_name &&
               docustream?.inferred_patient_species && (
                 <div className="flex justify-start items-center space-x-3">
