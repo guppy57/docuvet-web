@@ -22,7 +22,6 @@ import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
   ArrowLeft,
-  Plus,
   MagnifyingGlass,
 } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";

@@ -1,6 +1,6 @@
 import _ from "lodash";
-import { useState, useMemo } from "react";
-import { cn, getTotalAudioDuration } from "@/lib/utils";
+import { useState } from "react";
+import { getTotalAudioDuration } from "@/lib/utils";
 import {
   Form,
   FormControl,
@@ -9,27 +9,6 @@ import {
   FormMessage,
   FormLabel,
 } from "@/components/ui/form";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-} from "@/components/ui/command";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -37,10 +16,6 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { updateDocuStream } from "@/lib/docustreams";
 import { uploadAudioForDocustream } from "@/lib/audio";
-import PatientAvatar from "@/components/patients/PatientAvatar";
-import { getPatients } from "@/lib/patients";
-import NewPatientDialog from "../patients/NewPatientDialog";
-import { Check, Plus, CaretUpDown, X } from "@phosphor-icons/react/dist/ssr";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { Spinner } from "@/components/ui/spinner";
@@ -54,7 +29,6 @@ interface SubmitDocustreamProps {
 
 const FormSchema = z.object({
   title: z.string().min(1, { message: "Title is required" }),
-  patient_id: z.number().optional().nullable(),
 });
 
 export default function SubmitDocustream({
@@ -64,8 +38,6 @@ export default function SubmitDocustream({
   onSuccess,
 }: SubmitDocustreamProps) {
   const queryClient = useQueryClient();
-  const [popOpen, setPopOpen] = useState(false);
-  const [_patient, setPatient] = useState<number>();
   const [cookies] = useCookies(["kreative_id_key"]);
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -74,30 +46,6 @@ export default function SubmitDocustream({
       title: docustream?.title,
     },
   });
-
-  const patientsQuery = useQuery({
-    queryKey: ["patients"],
-    queryFn: async () => {
-      return await getPatients({ key: cookies.kreative_id_key });
-    },
-  });
-
-  const cleanedPatients = useMemo(() => {
-    return _.sortBy(patientsQuery.data?.patients, "name").map(
-      (patient: any) => ({
-        value: patient.id,
-        name: patient.name,
-        icon: patient.icon_int,
-        speciesName: patient.species.name,
-      })
-    );
-  }, [patientsQuery.data]);
-
-  function handleNewPatient(patientId: number) {
-    form.setValue("patient_id", patientId);
-    setPatient(patientId);
-    setPopOpen(false);
-  }
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async (data: any) => {
@@ -112,8 +60,6 @@ export default function SubmitDocustream({
         id: docustream.id,
         data: {
           title: data.title,
-          patient_id: data.patient_id,
-          is_updating_patient: true,
           length: totalDuration,
         },
       });
@@ -141,7 +87,7 @@ export default function SubmitDocustream({
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="mt-4 grid grid-cols-2 gap-4"
+          className="mt-4"
         >
           <FormField
             control={form.control}
@@ -158,147 +104,6 @@ export default function SubmitDocustream({
               </FormItem>
             )}
           />
-          <div>
-            <FormLabel className="text-brand-forrest">
-              Add a patient (optional)
-            </FormLabel>
-            <div className="flex items-center gap-2 pt-2">
-              <FormField
-                control={form.control}
-                name="patient_id"
-                render={({ field }) => (
-                  <FormItem className="flex-grow">
-                    <Popover open={popOpen} onOpenChange={setPopOpen}>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            role="combobox"
-                            className={cn(
-                              "w-full justify-between",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value ? (
-                              <span className="flex items-center space-x-2">
-                                <PatientAvatar
-                                  speciesName={
-                                    cleanedPatients.find(
-                                      (patient: any) =>
-                                        patient.value === field.value
-                                    )?.speciesName
-                                  }
-                                  iconInt={
-                                    cleanedPatients.find(
-                                      (patient: any) =>
-                                        patient.value === field.value
-                                    )?.icon
-                                  }
-                                  className="w-6 h-6"
-                                />
-                                <span className="font-medium">
-                                  {
-                                    cleanedPatients.find(
-                                      (patient: any) =>
-                                        patient.value === field.value
-                                    )?.name
-                                  }
-                                </span>
-                              </span>
-                            ) : (
-                              "Attach a patient..."
-                            )}
-                            <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent align="start" className="w-[400px] p-0">
-                        <Command className="h-[250px]">
-                          <div className="flex items-center justify-between border-b border-b-neutrals-5 m-0">
-                            <CommandInput placeholder="Search patients..." />
-                            <NewPatientDialog
-                              allowNewCustomer={true}
-                              parentCallback={handleNewPatient}
-                            >
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="flex items-center space-x-1 m-1"
-                                type="button"
-                              >
-                                <Plus className="h-4 w-4 shrink-0" />
-                                <span className="text-xs">Add new</span>
-                              </Button>
-                            </NewPatientDialog>
-                          </div>
-                          <ScrollArea>
-                            <CommandEmpty>No patient found.</CommandEmpty>
-                            <CommandGroup>
-                              {cleanedPatients.map((patient: any) => {
-                                return (
-                                  <CommandItem
-                                    value={patient.value}
-                                    key={patient.value}
-                                    className="mb-1.5"
-                                    onSelect={() => {
-                                      form.setValue(
-                                        "patient_id",
-                                        patient.value
-                                      );
-                                      setPatient(patient.value);
-                                      setPopOpen(false);
-                                    }}
-                                  >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4",
-                                        patient.value === field.value
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      )}
-                                    />
-                                    <span className="flex items-center space-x-2">
-                                      <PatientAvatar
-                                        speciesName={patient.speciesName}
-                                        iconInt={patient.icon}
-                                        className="w-5 h-5"
-                                      />
-                                      <span className="font-medium">
-                                        {patient.name}
-                                      </span>
-                                      <span className="font-medium hidden">
-                                        {patient.value}
-                                      </span>
-                                    </span>
-                                  </CommandItem>
-                                );
-                              })}
-                            </CommandGroup>
-                          </ScrollArea>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {form.getValues("patient_id") && _patient && (
-                <div className="flex items-center justify-center">
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    onClick={() => {
-                      form.setValue("patient_id", null);
-                      setPatient(undefined);
-                    }}
-                    type="button"
-                  >
-                    <X size={16} weight="bold" />
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
         </form>
       </Form>
       <Button

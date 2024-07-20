@@ -499,27 +499,6 @@ export default function RecordButton() {
                   <p className="text-brand-forrest font-medium">Title</p>
                   <p>{docustream?.title}</p>
                 </div>
-                <div className="flex items-baseline justify-between pt-1">
-                  <p className="text-brand-forrest font-medium">
-                    Attached Patient
-                  </p>
-                  <p>
-                    {docustream?.patient ? (
-                      <span className="flex items-center">
-                        <PatientAvatar
-                          speciesName={docustream?.patient.species.name}
-                          iconInt={docustream?.patient.icon_int}
-                          className="mr-2 w-5 h-5"
-                        />
-                        {docustream?.patient.name}
-                      </span>
-                    ) : (
-                      <span className="italic text-neutrals-7">
-                        No patient attached
-                      </span>
-                    )}
-                  </p>
-                </div>
               </div>
               <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
                 <DialogClose>

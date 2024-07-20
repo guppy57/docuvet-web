@@ -242,21 +242,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
               <Container className="mt-6">
                 <TabsContent value="transcript">
                   <Transcript
-                    patientName={
-                      data.docustream.patient
-                        ? data.docustream.patient.name
-                        : data.docustream.inferred_patient_name
-                    }
-                    patientSpecies={
-                      data.docustream.patient
-                        ? data.docustream.patient.species.name
-                        : data.docustream.inferred_patient_species
-                    }
-                    patientIcon={
-                      data.docustream.patient
-                        ? data.docustream.patient.icon_int
-                        : 2
-                    }
+                    patientName={data.docustream.inferred_patient_name}
+                    patientSpecies={data.docustream.inferred_patient_species}
+                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
                     docustream_id={data.docustream.id}
                     provider_id={data.docustream.provider_id}
                     hasAudio={!data.docustream.is_audio_deleted}
@@ -267,21 +255,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                 </TabsContent>
                 <TabsContent value="notes">
                   <Notes
-                    patientName={
-                      data.docustream.patient
-                        ? data.docustream.patient.name
-                        : data.docustream.inferred_patient_name
-                    }
-                    patientSpecies={
-                      data.docustream.patient
-                        ? data.docustream.patient.species.name
-                        : data.docustream.inferred_patient_species
-                    }
-                    patientIcon={
-                      data.docustream.patient
-                        ? data.docustream.patient.icon_int
-                        : 2
-                    }
+                    patientName={data.docustream.inferred_patient_name}
+                    patientSpecies={data.docustream.inferred_patient_species}
+                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
                     docustream_id={data.docustream.id}
                     summary={data.docustream.summary}
                     score={data.docustream.score}
@@ -289,21 +265,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                 </TabsContent>
                 <TabsContent value="email">
                   <Email
-                    patientName={
-                      data.docustream.patient
-                        ? data.docustream.patient.name
-                        : data.docustream.inferred_patient_name
-                    }
-                    patientSpecies={
-                      data.docustream.patient
-                        ? data.docustream.patient.species.name
-                        : data.docustream.inferred_patient_species
-                    }
-                    patientIcon={
-                      data.docustream.patient
-                        ? data.docustream.patient.icon_int
-                        : 2
-                    }
+                    patientName={data.docustream.inferred_patient_name}
+                    patientSpecies={data.docustream.inferred_patient_species}
+                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
                     docustream_id={data.docustream.id}
                     summary={data.docustream.summary}
                   />
