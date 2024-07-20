@@ -41,6 +41,7 @@ import NotesSkeleton from "./NotesSkeleton";
 import { getTemplates } from "@/lib/templates";
 import TemplateRenderer from "@/components/templates/TemplateRenderer";
 import ScoringPanel from "@/components/docustreams/ScoringPanel";
+import NoTemplateViewer from "../templates/NoTemplateViewer";
 
 interface NotesProps {
   patientName: string;
@@ -54,6 +55,7 @@ interface NotesProps {
 export default function Notes(props: NotesProps) {
   const [editing, setEditing] = useState(false);
   const [template, setTemplate] = useState(null);
+  const [templateId, setTemplateId] = useState("");
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
 
@@ -323,8 +325,15 @@ export default function Notes(props: NotesProps) {
               <Select
                 defaultValue="0"
                 onValueChange={(value: string) => {
+                  if (value === "no-template") {
+                    setTemplate(null);
+                    setTemplateId(value);
+                    return;
+                  }
+
                   const templateObj = sortedTemplates[parseInt(value)];
                   setTemplate(templateObj.template);
+                  setTemplateId(value);
                 }}
               >
                 <SelectTrigger className="">
@@ -336,14 +345,20 @@ export default function Notes(props: NotesProps) {
                       {template.title}
                     </SelectItem>
                   ))}
+                  <SelectItem value="no-template">No template</SelectItem>
                 </SelectContent>
               </Select>
             </h2>
-            <TemplateRenderer
-              renderingMode="inDocustream"
-              templateContent={template || ""}
-              docustreamFields={data?.docustream_fields}
-            />
+            {templateId === "no-template" && (
+              <NoTemplateViewer docustreamFields={data?.docustream_fields} />
+            )}
+            {templateId !== "no-template" && (
+              <TemplateRenderer
+                renderingMode="inDocustream"
+                templateContent={template || ""}
+                docustreamFields={data?.docustream_fields}
+              />
+            )}
           </div>
         )}
       {isSuccess && editing && (

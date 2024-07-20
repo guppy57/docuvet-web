@@ -28,7 +28,7 @@ const Tiptap = (props: TiptapProps) => {
     queryFn: async () => {
       return await getFields(cookies.kreative_id_key);
     },
-  })
+  });
   
   const suggestion = getSuggestion();
 

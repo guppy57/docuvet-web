@@ -1,9 +1,11 @@
 import _ from "lodash";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   PencilSimpleLine,
   TrashSimple,
   Note,
+  Eye,
+  EyeClosed,
 } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,10 +16,12 @@ import {
 } from "@/components/ui/tooltip";
 import { deleteTemplate, getTemplates } from "@/lib/templates";
 import { useCookies } from "react-cookie";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "@/components/ui/use-toast";
 import CreateEditTemplateButton from "./CreateEditTemplateButton";
 import TemplateRenderer from "./TemplateRenderer";
+import { getFields } from "@/lib/fields";
+import ApptPageSkeleton from "../docustreams/ApptPageSkeleton";
 
 interface TemplateProps {
   id: number;
@@ -30,14 +34,20 @@ interface TemplateProps {
 }
 
 export default function Template(props: TemplateProps) {
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
-
-  console.log(props.templateContent);
 
   useEffect(() => {
     console.log("Template component mounted");
   }, [props]);
+
+  const { data, isSuccess, isPending } = useQuery({
+    queryKey: ["fields"],
+    queryFn: async () => {
+      return await getFields(cookies.kreative_id_key);
+    },
+  });
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
@@ -70,6 +80,23 @@ export default function Template(props: TemplateProps) {
                 {props.additionalDescription || "No description provided."}
               </p>
             </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" onClick={(e: any) => setIsPreviewing(!isPreviewing)}>
+                {isPreviewing ? (
+                  <Eye
+                    weight="bold"
+                    className="w-4 h-4 text-neutrals-8 hover:cursor-pointer"
+                  />
+                ) : (
+                  <EyeClosed
+                    weight="bold"
+                    className="w-4 h-4 text-neutrals-8 hover:cursor-pointer"
+                  />
+                )}
+              </Button>
+            </TooltipTrigger>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -114,7 +141,27 @@ export default function Template(props: TemplateProps) {
       <h2 className="text-2xl text-center font-bold tracking-tight mb-8">
         {props.title}
       </h2>
-      <TemplateRenderer renderingMode="inManager" templateContent={props.templateContent} />
+      {isPreviewing && isPending && (
+        <ApptPageSkeleton />
+      )}
+      {isPreviewing && isSuccess && (
+        <TemplateRenderer
+          renderingMode="inDocustream"
+          templateContent={props.templateContent}
+          docustreamFields={data.fields.map((field: any) => {
+            return {
+              title: field.title,
+              value: field.preview_example,
+            }
+          })}
+        />
+      )}
+      {!isPreviewing && (
+        <TemplateRenderer
+          renderingMode="inManager"
+          templateContent={props.templateContent}
+        />
+      )}
     </div>
   );
 }
