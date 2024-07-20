@@ -136,7 +136,7 @@ export default function CreateEditTemplateButton(
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-4 mt-4"
             >
-              <div className="grid grid-cols-3 gap-4 ml-0.5">
+              <div className="grid grid-cols-3 gap-4 ml-1 pr-10">
                 <div className="col-span-1">
                   <FormField
                     control={form.control}

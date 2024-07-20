@@ -37,6 +37,7 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
     let parsedTemplate = props.templateContent;
 
     parsedTemplate = parsedTemplate.replaceAll("<p></p>", "<br>");
+    parsedTemplate = parsedTemplate.replaceAll('class="mention"', "");
 
     if (fieldsData.data && docustreamFieldsDict) {
       for (const field of fieldsData.data.fields) {
