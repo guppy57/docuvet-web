@@ -246,3 +246,27 @@ export async function upsertDocustreamField(props: UpsertFieldProps) {
   const data = await response.json();
   return data;
 }
+
+interface AddScoreProps {
+  key: string;
+  docustreamId: number;
+  score: number;
+  feedback?: string;
+}
+
+export async function addScoreForDocustream(props: AddScoreProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${props.docustreamId}/score`;
+
+  const response = await fetch(requestUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({ score: props.score, feedback: props.feedback }),
+  });
+
+  const data = await response.json();
+  return data;
+}

@@ -113,5 +113,5 @@ module.exports = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("tailwindcss-animation-delay")],
+  plugins: [require('@tailwindcss/typography'), require("tailwindcss-animate"), require("tailwindcss-animation-delay")],
 };

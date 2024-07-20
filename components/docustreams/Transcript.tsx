@@ -37,6 +37,8 @@ import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
 import { deleteAudioForDocustream } from "@/lib/audio";
 import Summary from "@/components/docustreams/Summary";
+import RenderTranscript from "./RenderTranscript";
+import RenderTranscriptPDF from "./RenderTranscriptPDF";
 
 interface TranscriptProps {
   docustream_id: number;
@@ -46,6 +48,8 @@ interface TranscriptProps {
   provider_id: number;
   hasAudio: boolean;
   summary?: string;
+  doctorSpeakerLabel?: string;
+  providerAccountInfo: any;
 }
 
 export default function Transcript(props: TranscriptProps) {
@@ -60,7 +64,7 @@ export default function Transcript(props: TranscriptProps) {
     const species = props.patientSpecies.toLowerCase();
 
     return `${patientName}_${species}.m4a`;
-  }, []);
+  }, [props]);
 
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
@@ -89,34 +93,6 @@ export default function Transcript(props: TranscriptProps) {
     });
   }
 
-  function FormattedText(props: { text: string }) {
-    const text = props.text;
-
-    if (text === "No audio transcript available") {
-      return <p className="text-neutrals-8 italic">{text}</p>;
-    }
-
-    const newText = text.split("\n").map((str: string, index: number) => {
-      if (!str.includes(":")) return null;
-
-      const label = str.split(":")[0].replace("_", " ");
-      let textColor = "text-brand-forrest";
-
-      if (label.includes("1")) {
-        textColor = "text-brand-deepocean";
-      }
-
-      return (
-        <p key={index} className="mb-3">
-          <span className={`font-bold ${textColor}`}>{label}:</span>
-          <span className={textColor}>{str.split(":")[1]}</span>
-        </p>
-      );
-    });
-
-    return newText;
-  }
-
   const deleteAudioMutation = useMutation({
     mutationFn: async () => {
       return await deleteAudioForDocustream({
@@ -136,36 +112,6 @@ export default function Transcript(props: TranscriptProps) {
       setIsOpen(false);
     },
   });
-
-  const FormattedPDFText = () => {
-    const text = data.transcript;
-
-    if (text === "No audio transcript available") {
-      return (
-        <Text style={{ fontStyle: "italic", color: "#6d6c6d" }}>{text}</Text>
-      );
-    }
-
-    const newText = text.split("\n").map((str: string, index: number) => {
-      if (str.length === 12) return null;
-
-      const label = str.slice(0, 13).replace("_", " ");
-      let textColor = "#076448";
-
-      if (label.includes("1")) {
-        textColor = "#086268";
-      }
-
-      return (
-        <Text key={index} style={{ marginBottom: 6, fontSize: 12 }}>
-          <Text style={{ fontWeight: "bold", color: textColor }}>{label}</Text>
-          <Text style={{ color: textColor }}>{str.slice(13, str.length)}</Text>
-        </Text>
-      );
-    });
-
-    return newText;
-  };
 
   const Pdf = () => (
     <Document>
@@ -189,7 +135,17 @@ export default function Transcript(props: TranscriptProps) {
             Transcript
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
-            <FormattedPDFText />
+            <RenderTranscriptPDF
+              docustreamId={props.docustream_id}
+              transcript={data.transcript}
+              doctorSpeakerLabel={props.doctorSpeakerLabel}
+              doctorAvatar={props.providerAccountInfo.profilePicture}
+              doctorFullName={
+                props.providerAccountInfo.firstName +
+                " " +
+                props.providerAccountInfo.lastName
+              }
+            />
           </View>
         </View>
       </Page>
@@ -240,61 +196,81 @@ export default function Transcript(props: TranscriptProps) {
               )}
             </div>
             <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full py-8 px-10">
-              <div className="flex items-center justify-end space-x-1">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant={"ghost"}
-                        size={"icon"}
-                        className="text-neutrals-8"
-                        onClick={handleCopy}
-                      >
-                        <ClipboardText
-                          weight="bold"
-                          className="w-4 h-4 text-neutrals-8"
-                        />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                      <p className="text-[14px] text-neutrals-10 font-medium text-center">
-                        Copy transcript to clipboard
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <PDFDownloadLink
-                        document={<Pdf />}
-                        fileName="transcript.pdf"
-                      >
-                        {({ blob, url, loading, error }) => (
-                          <Button
-                            variant={"ghost"}
-                            size={"icon"}
-                            className="text-neutrals-8"
-                          >
-                            <FilePdf
-                              weight="bold"
-                              className="w-4 h-4 text-neutrals-8"
-                            />
-                          </Button>
-                        )}
-                      </PDFDownloadLink>
-                    </TooltipTrigger>
-                    <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
-                      <p className="text-[14px] text-neutrals-10 font-medium">
-                        Export this transcript as PDF
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center font-bold">
+                  <PatientAvatar
+                    speciesName={props.patientSpecies}
+                    iconInt={props.patientIcon}
+                    className="w-5 h-5 mr-1.5"
+                  />
+                  <p>{props.patientName}</p>
+                </div>
+                <div className="flex items-center justify-end space-x-1">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant={"ghost"}
+                          size={"icon"}
+                          className="text-neutrals-8"
+                          onClick={handleCopy}
+                        >
+                          <ClipboardText
+                            weight="bold"
+                            className="w-4 h-4 text-neutrals-8"
+                          />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                        <p className="text-[14px] text-neutrals-10 font-medium text-center">
+                          Copy transcript to clipboard
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <PDFDownloadLink
+                          document={<Pdf />}
+                          fileName="transcript.pdf"
+                        >
+                          {({ blob, url, loading, error }) => (
+                            <Button
+                              variant={"ghost"}
+                              size={"icon"}
+                              className="text-neutrals-8"
+                            >
+                              <FilePdf
+                                weight="bold"
+                                className="w-4 h-4 text-neutrals-8"
+                              />
+                            </Button>
+                          )}
+                        </PDFDownloadLink>
+                      </TooltipTrigger>
+                      <TooltipContent className="w-[190px] p-2 flex items-center justify-center">
+                        <p className="text-[14px] text-neutrals-10 font-medium">
+                          Export this transcript as PDF
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
               </div>
               <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
                 Transcript
               </h2>
               <p className="text-neutrals-13" id="transcript">
-                <FormattedText text={data.transcript} />
+                <RenderTranscript
+                  docustreamId={props.docustream_id}
+                  transcript={data.transcript}
+                  doctorSpeakerLabel={props.doctorSpeakerLabel}
+                  doctorAvatar={props.providerAccountInfo.profilePicture}
+                  doctorFullName={
+                    props.providerAccountInfo.firstName +
+                    " " +
+                    props.providerAccountInfo.lastName
+                  }
+                />
               </p>
             </div>
           </div>

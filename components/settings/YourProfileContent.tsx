@@ -31,7 +31,6 @@ import { getUser, updateUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
-import NaBehaviorManager from "@/components/settings/profile/NaBehaviorManager";
 import AutoDeleteForm from "@/components/settings/profile/AutoDeleteForm";
 
 const formSchema = z.object({
@@ -52,17 +51,16 @@ export default function YourProfileContent() {
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["user", account.ksn],
     queryFn: async () => {
-      const data = await getUser({
+      return await getUser({
         ksn: account.ksn,
         key: cookies.kreative_id_key,
       });
-      return data;
     },
   });
 
   const { mutate } = useMutation({
     mutationFn: async (formData: z.infer<typeof formSchema>) => {
-      const data = await updateUser({
+      return await updateUser({
         ksn: account.ksn,
         key: cookies.kreative_id_key,
         data: {
@@ -70,7 +68,6 @@ export default function YourProfileContent() {
           species_served: formData.speciesServed,
         },
       });
-      return data;
     },
     onSuccess: (data, variables, context) => {
       toast({
@@ -313,8 +310,6 @@ export default function YourProfileContent() {
           )}
         </div>
       </div>
-      <SectionDivider />
-      <NaBehaviorManager />
     </Container>
   );
 }

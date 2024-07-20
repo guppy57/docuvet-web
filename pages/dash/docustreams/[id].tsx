@@ -59,7 +59,7 @@ function Page(): JSX.Element | undefined {
         key: cookies.kreative_id_key,
       });
 
-      return response.docustream;
+      return response;
     },
   });
 
@@ -88,15 +88,15 @@ function Page(): JSX.Element | undefined {
     return <Error />;
   }
 
-  if (isSuccess && data) {
-    const start_time = new Date(data.start_time);
+  if (isSuccess && data.docustream) {
+    const start_time = new Date(data.docustream.start_time);
     const hours = start_time.getHours();
     const minutes = start_time.getMinutes();
     const ampm = hours >= 12 ? "pm" : "am";
     const hours12 = hours > 12 ? hours - 12 : hours;
     const startTime = `${hours12}:${getFormattedMinutes(minutes)} ${ampm}`;
 
-    const end_time = data.time_uploaded;
+    const end_time = data.docustream.time_uploaded;
     let endTime, endHours, endMinutes, endAmpm, endHours12, endTimeFormatted;
     if (end_time) {
       endTime = new Date(end_time);
@@ -109,7 +109,7 @@ function Page(): JSX.Element | undefined {
       )} ${endAmpm}`;
     }
 
-    const sec = data.length;
+    const sec = data.docustream.length;
 
     return (
       <div>
@@ -127,13 +127,13 @@ function Page(): JSX.Element | undefined {
                 <div className="flex items-center space-x-3">
                   <CalendarIcon
                     month={getMonth(
-                      new Date(data?.start_time).getMonth()
+                      new Date(data.docustream?.start_time).getMonth()
                     ).slice(0, 3)}
-                    day={new Date(data?.start_time).getDate()}
+                    day={new Date(data.docustream?.start_time).getDate()}
                   />
                   <div className="space-y-0.5">
                     <h2 className="text-[26px] font-bold tracking-tight">
-                      {data?.title}
+                      {data.docustream?.title}
                     </h2>
                     <div className="flex items-center space-x-2">
                       <p className="text-neutrals-7 font-medium text-lg">
@@ -155,15 +155,15 @@ function Page(): JSX.Element | undefined {
                           </span>
                         )}
                       </p>
-                      <DSProvider provider_id={data.provider_id} />
+                      <DSProvider provider_id={data.docustream.provider_id} />
                     </div>
                   </div>
                 </div>
 
                 <div className="flex space-x-4 flex-wrap text-black/70">
-                  {data.status === "Ready" && (
+                  {data.docustream.status === "Ready" && (
                     <StatusChangeButton
-                      docustreamId={data.id}
+                      docustreamId={data.docustream.id}
                       status="Completed"
                       toastMessage="DocuStream has been marked as complete."
                       parentCallback={handleStatusChange}
@@ -174,9 +174,9 @@ function Page(): JSX.Element | undefined {
                       </div>
                     </StatusChangeButton>
                   )}
-                  {data.status === "Completed" && (
+                  {data.docustream.status === "Completed" && (
                     <StatusChangeButton
-                      docustreamId={data.id}
+                      docustreamId={data.docustream.id}
                       status="Ready"
                       toastMessage="DocuStream has been moved back in review."
                       parentCallback={handleStatusChange}
@@ -250,31 +250,34 @@ function Page(): JSX.Element | undefined {
               <Container className="mt-6">
                 <TabsContent value="transcript">
                   <Transcript
-                    patientName={data.inferred_patient_name || "Unknown"}
-                    patientSpecies={data.inferred_patient_species || "Unknown"}
-                    patientIcon={parseInt(data.id.toString().slice(-1))}
-                    docustream_id={data.id}
-                    provider_id={data.provider_id}
-                    hasAudio={!data.is_audio_deleted}
-                    summary={data.summary}
+                    patientName={data.docustream.inferred_patient_name || "Unknown"}
+                    patientSpecies={data.docustream.inferred_patient_species || "Unknown"}
+                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
+                    docustream_id={data.docustream.id}
+                    provider_id={data.docustream.provider_id}
+                    hasAudio={!data.docustream.is_audio_deleted}
+                    summary={data.docustream.summary}
+                    doctorSpeakerLabel={data.docustream.doctor_speaker_label}
+                    providerAccountInfo={data.provider}
                   />
                 </TabsContent>
                 <TabsContent value="notes">
                   <Notes
-                    patientName={data.inferred_patient_name || "Unknown"}
-                    patientSpecies={data.inferred_patient_species || "Unknown"}
-                    patientIcon={parseInt(data.id.toString().slice(-1))}
-                    docustream_id={data.id}
-                    summary={data.summary}
+                    patientName={data.docustream.inferred_patient_name || "Unknown"}
+                    patientSpecies={data.docustream.inferred_patient_species || "Unknown"}
+                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
+                    docustream_id={data.docustream.id}
+                    summary={data.docustream.summary}
+                    score={data.score}
                   />
                 </TabsContent>
                 <TabsContent value="email">
                   <Email
-                    patientName={data.inferred_patient_name || "Unknown"}
-                    patientSpecies={data.inferred_patient_species || "Unknown"}
-                    patientIcon={parseInt(data.id.toString().slice(-1))}
-                    docustream_id={data.id}
-                    summary={data.summary}
+                    patientName={data.docustream.inferred_patient_name || "Unknown"}
+                    patientSpecies={data.docustream.inferred_patient_species || "Unknown"}
+                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
+                    docustream_id={data.docustream.id}
+                    summary={data.docustream.summary}
                   />
                 </TabsContent>
               </Container>
