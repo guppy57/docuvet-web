@@ -76,7 +76,7 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
             ? parsedTemplateForDocustream
             : parsedTemplateForManager,
       }}
-      className="prose leading-[0.6rem]"
+      className="prose"
       style={{ whiteSpace: "pre-wrap" }}
     />
   );

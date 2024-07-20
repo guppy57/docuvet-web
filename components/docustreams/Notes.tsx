@@ -339,17 +339,6 @@ export default function Notes(props: NotesProps) {
                 </SelectContent>
               </Select>
             </h2>
-            {/* <div className="space-y-3" id="medical_notes">
-            {data?.docustream_fields.map((field: any) => (
-              <Field
-                key={field.title}
-                title={field.title}
-                value={field.value}
-                format={field.format}
-                tracker={track}
-              />
-            ))}
-          </div> */}
             <TemplateRenderer
               renderingMode="inDocustream"
               templateContent={template || ""}

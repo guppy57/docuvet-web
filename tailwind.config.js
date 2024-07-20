@@ -24,6 +24,16 @@ module.exports = {
       sans: ["Satoshi", "sans-serif", "system-ui"],
     },
     extend: {
+      typography: {
+      DEFAULT: {
+        css: {
+          p: {
+            "margin-top": "0.25em",
+            "margin-bottom": "0.25em"
+          },
+        }
+      }
+    },
       backgroundImage: {
         "green-gradient": "url('/green-gradient.svg')",
         "blue-gradient": "url('/blue-gradient.svg')",
