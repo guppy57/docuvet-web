@@ -242,17 +242,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
               <Container className="mt-6">
                 <TabsContent value="transcript">
                   <Transcript
-                    patientName={
-                      data.patient
-                        ? data.patient.name
-                        : data.inferred_patient_name
-                    }
-                    patientSpecies={
-                      data.patient
-                        ? data.patient.species.name
-                        : data.inferred_patient_species
-                    }
-                    patientIcon={data.patient ? data.patient.icon_int : 2}
+                    patientName={data.inferred_patient_name}
+                    patientSpecies={data.inferred_patient_species}
+                    patientIcon={parseInt(data.id.toString().slice(-1))}
                     docustream_id={data.id}
                     provider_id={data.provider_id}
                     hasAudio={!data.is_audio_deleted}
@@ -260,33 +252,17 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                 </TabsContent>
                 <TabsContent value="notes">
                   <Notes
-                    patientName={
-                      data.patient
-                        ? data.patient.name
-                        : data.inferred_patient_name
-                    }
-                    patientSpecies={
-                      data.patient
-                        ? data.patient.species.name
-                        : data.inferred_patient_species
-                    }
-                    patientIcon={data.patient ? data.patient.icon_int : 2}
+                    patientName={data.inferred_patient_name}
+                    patientSpecies={data.inferred_patient_species}
+                    patientIcon={parseInt(data.id.toString().slice(-1))}
                     docustream_id={data.id}
                   />
                 </TabsContent>
                 <TabsContent value="email">
                   <Email
-                    patientName={
-                      data.patient
-                        ? data.patient.name
-                        : data.inferred_patient_name
-                    }
-                    patientSpecies={
-                      data.patient
-                        ? data.patient.species.name
-                        : data.inferred_patient_species
-                    }
-                    patientIcon={data.patient ? data.patient.icon_int : 2}
+                    patientName={data.inferred_patient_name}
+                    patientSpecies={data.inferred_patient_species}
+                    patientIcon={parseInt(data.id.toString().slice(-1))}
                     docustream_id={data.id}
                   />
                 </TabsContent>
