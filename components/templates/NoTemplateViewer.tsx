@@ -1,10 +1,21 @@
-import _, { forEach } from "lodash";
+import _ from "lodash";
+import { useToast } from "../ui/use-toast";
 
 interface NoTemplateViewerProps {
   docustreamFields: any[];
 }
 
 export default function NoTemplateViewer(props: NoTemplateViewerProps) {
+  const { toast } = useToast();
+
+  function handleCopyToClipboard(title: string, value: string) {
+    navigator.clipboard.writeText(value);
+    toast({
+      title: `Copied ${title} to clipboard!`,
+      description: "This field has been copied. Paste it anywhere!",
+    });
+  }
+
   return (
     <div className="divide-y-2">
       {_.sortBy(props.docustreamFields, [
@@ -16,7 +27,9 @@ export default function NoTemplateViewer(props: NoTemplateViewerProps) {
           <p className="col-span-1 font-bold text-brand-forrest">
             {field.title}
           </p>
-          <div className="col-span-2">
+          <div className="col-span-2 display-field" onClick={() => {
+            handleCopyToClipboard(field.title, field.value);
+          }}>
             {field.format === "Bulleted List" &&
             field.value.slice(0, 2) === "- " ? (
               <ul className="list-outside list-disc">
