@@ -23,9 +23,8 @@ export default function FreeTrialOnboarding() {
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Clinic details", status: "complete" },
-    { id: "Step 3", name: "Appt types", status: "complete" },
-    { id: "Step 4", name: "Team members", status: "complete" },
-    { id: "Step 5", name: "Free trial 🎉", status: "current" },
+    { id: "Step 3", name: "Team members", status: "complete" },
+    { id: "Step 4", name: "Free trial 🎉", status: "current" },
   ]);
 
   useEffect(() => {
