@@ -360,16 +360,18 @@ export default function Notes(props: NotesProps) {
                 </SelectContent>
               </Select>
             </h2>
-            {templateId === "no-template" && (
-              <NoTemplateViewer docustreamFields={data?.docustream_fields} />
-            )}
-            {templateId !== "no-template" && (
-              <TemplateRenderer
-                renderingMode="inDocustream"
-                templateContent={template || ""}
-                docustreamFields={data?.docustream_fields}
-              />
-            )}
+            <div id="medical_notes">
+              {templateId === "no-template" && (
+                <NoTemplateViewer docustreamFields={data?.docustream_fields} />
+              )}
+              {templateId !== "no-template" && (
+                <TemplateRenderer
+                  renderingMode="inDocustream"
+                  templateContent={template || ""}
+                  docustreamFields={data?.docustream_fields}
+                />
+              )}
+            </div>
           </div>
         )}
       {isSuccess && editing && (
@@ -401,7 +403,7 @@ export default function Notes(props: NotesProps) {
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
             Edit Medical Notes
           </h2>
-          <div className="space-y-6" id="medical_notes">
+          <div className="space-y-6">
             <EditNotes
               fields={data?.docustream_fields}
               docustreamId={props.docustream_id}
