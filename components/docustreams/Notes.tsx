@@ -33,6 +33,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
+  SelectLabel,
 } from "@/components/ui/select2";
 import EditNotes from "@/components/docustreams/EditNotes";
 import PatientAvatar from "../patients/PatientAvatar";
@@ -326,26 +328,35 @@ export default function Notes(props: NotesProps) {
                 defaultValue="0"
                 onValueChange={(value: string) => {
                   if (value === "no-template") {
-                    setTemplate(null);
+                    setTemplate("");
                     setTemplateId(value);
-                    return;
+                  } else {
+                    const templateObj = sortedTemplates[parseInt(value)];
+                    setTemplate(templateObj.template);
+                    setTemplateId(value);
                   }
-
-                  const templateObj = sortedTemplates[parseInt(value)];
-                  setTemplate(templateObj.template);
-                  setTemplateId(value);
                 }}
               >
                 <SelectTrigger className="">
                   <SelectValue placeholder="Choose a template" />
                 </SelectTrigger>
                 <SelectContent>
-                  {sortedTemplates.map((template: any, index: number) => (
-                    <SelectItem key={index} value={index.toString()}>
-                      {template.title}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="no-template">No template</SelectItem>
+                  <SelectGroup>
+                    <SelectLabel className="text-brand-deepocean italic">
+                      Your Templates
+                    </SelectLabel>
+                    {sortedTemplates.map((template: any, index: number) => (
+                      <SelectItem key={index} value={index.toString()}>
+                        {template.title}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel className="text-brand-deepocean italic border-t-2">
+                      Defaults
+                    </SelectLabel>
+                    <SelectItem value="no-template">No Template</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </h2>
@@ -388,7 +399,7 @@ export default function Notes(props: NotesProps) {
             </div>
           </div>
           <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
-            Medical Record
+            Edit Medical Notes
           </h2>
           <div className="space-y-6" id="medical_notes">
             <EditNotes

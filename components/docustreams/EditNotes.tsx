@@ -59,7 +59,7 @@ function EditableField(props: EditableFieldProps) {
           htmlFor={props.title.replace(/\s/g, "_").toLowerCase()}
           className={"text-brand-deepocean font-bold mt-2"}
         >
-          {props.title}
+          @{props.title}
         </label>
         <StatusIndicator status={status} />
       </div>
@@ -80,8 +80,12 @@ function EditableField(props: EditableFieldProps) {
 
 export default function EditNotes(props: EditNotesProps) {
   return (
-  <div className="space-y-3">
-      {props.fields.map((field: any, i) => {
+    <div className="space-y-3">
+      {_.sortBy(props.fields, [
+        function (o) {
+          return o.title;
+        },
+      ]).map((field: any, i) => {
         return (
           <EditableField
             key={i}
