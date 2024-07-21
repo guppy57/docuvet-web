@@ -93,6 +93,7 @@ export default function TemplatesManager() {
                     templateContent={template.template}
                     emojiIcon={template.emoji_icon}
                     promoteToClinic={template.promote_to_clinic}
+                    templatesLength={sortedTemplates.length}
                   />
                 </TabsContent>
               );

@@ -14,15 +14,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { deleteTemplate, getTemplates } from "@/lib/templates";
+import { getTemplates } from "@/lib/templates";
 import { useCookies } from "react-cookie";
-import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "@/components/ui/use-toast";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import CreateEditTemplateButton from "./CreateEditTemplateButton";
 import TemplateRenderer from "./TemplateRenderer";
 import { getFields } from "@/lib/fields";
 import ApptPageSkeleton from "../docustreams/ApptPageSkeleton";
-
+import DeleteTemplateButton from "./DeleteTemplateButton";
 interface TemplateProps {
   id: number;
   isDefault: boolean;
@@ -31,12 +30,12 @@ interface TemplateProps {
   templateContent: string;
   emojiIcon: string;
   promoteToClinic: boolean;
+  templatesLength: number;
 }
 
 export default function Template(props: TemplateProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     console.log("Template component mounted");
@@ -46,20 +45,6 @@ export default function Template(props: TemplateProps) {
     queryKey: ["fields"],
     queryFn: async () => {
       return await getFields(cookies.kreative_id_key);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: async () => {
-      return await deleteTemplate(cookies.kreative_id_key, props.id);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["templates"] }).then(() => {
-        toast({
-          title: `"${props.title}" deleted successfully!`,
-          description: `This template has been deleted successfully.`,
-        });
-      });
     },
   });
 
@@ -83,7 +68,11 @@ export default function Template(props: TemplateProps) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" onClick={(e: any) => setIsPreviewing(!isPreviewing)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e: any) => setIsPreviewing(!isPreviewing)}
+              >
                 {isPreviewing ? (
                   <Eye
                     weight="bold"
@@ -97,6 +86,11 @@ export default function Template(props: TemplateProps) {
                 )}
               </Button>
             </TooltipTrigger>
+            <TooltipContent className="w-[110px] p-2 flex items-center justify-center"> 
+              <p className="text-[12px] text-neutrals-10 font-medium">
+                {isPreviewing ? "Hide Preview" : "Show Preview"}
+              </p>
+            </TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -120,15 +114,20 @@ export default function Template(props: TemplateProps) {
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
-                variant={"ghost"}
-                size={"icon"}
-                className="text-neutrals-8"
-                onClick={() => deleteMutation.mutate()}
-                animated
+              <DeleteTemplateButton
+                docustreamId={props.id}
+                templateName={props.title}
+                templatesLength={props.templatesLength}
               >
-                <TrashSimple weight="bold" className="w-4 h-4" />
-              </Button>
+                <Button
+                  variant={"ghost"}
+                  size={"icon"}
+                  className="text-neutrals-8"
+                  animated
+                >
+                  <TrashSimple weight="bold" className="w-4 h-4" />
+                </Button>
+              </DeleteTemplateButton>
             </TooltipTrigger>
             <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
               <p className="text-[12px] text-red-600 font-medium">
@@ -141,9 +140,7 @@ export default function Template(props: TemplateProps) {
       <h2 className="text-2xl text-center font-bold tracking-tight mb-8">
         {props.title}
       </h2>
-      {isPreviewing && isPending && (
-        <ApptPageSkeleton />
-      )}
+      {isPreviewing && isPending && <ApptPageSkeleton />}
       {isPreviewing && isSuccess && (
         <TemplateRenderer
           renderingMode="inDocustream"
@@ -152,7 +149,7 @@ export default function Template(props: TemplateProps) {
             return {
               title: field.title,
               value: field.preview_example,
-            }
+            };
           })}
         />
       )}

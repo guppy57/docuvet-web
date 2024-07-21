@@ -62,7 +62,7 @@ export default function CreateEditTemplateButton(
     console.log("CreateEditTemplateButton component mounted");
   }, [props]);
 
-  const { mutateAsync } = useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
       const template: any = {
         title: data.title,
@@ -114,6 +114,7 @@ export default function CreateEditTemplateButton(
   });
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
+    console.log("clicked")
     mutateAsync(values);
   }
 
@@ -196,7 +197,7 @@ export default function CreateEditTemplateButton(
               />
               <SheetFooter className="absolute bottom-5 right-5 shadow-xl">
                 <Button type="submit" className="w-full text-md" size="lg">
-                  {form.formState.isSubmitting ? (
+                  {isPending ? (
                     <div className="flex justify-center items-center space-x-3">
                       <motion.span
                         className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
