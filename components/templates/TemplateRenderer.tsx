@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getFields } from "@/lib/fields";
 import { useCookies } from "react-cookie";
+import { useToast } from "../ui/use-toast";
 
 interface EditablTemplateRendererProps {
   renderingMode: "inManager" | "inDocustream";
@@ -11,6 +12,7 @@ interface EditablTemplateRendererProps {
 
 export default function TemplateRenderer(props: EditablTemplateRendererProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
+  const { toast } = useToast();
 
   const fieldsData = useQuery({
     queryKey: ["fields"],
@@ -37,7 +39,7 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
     let parsedTemplate = props.templateContent;
 
     parsedTemplate = parsedTemplate.replaceAll("<p></p>", "<br>");
-    parsedTemplate = parsedTemplate.replaceAll('class="mention"', "");
+    parsedTemplate = parsedTemplate.replaceAll('class="mention"', 'class="display-field"');
 
     if (fieldsData.data && docustreamFieldsDict) {
       for (const field of fieldsData.data.fields) {
@@ -60,6 +62,32 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
 
     return parsedTemplate;
   }, [props, docustreamFieldsDict, fieldsData.data]);
+
+  const copy = useCallback((title: string, value: string) => {
+    navigator.clipboard.writeText(value);
+    toast({
+      title: `Copied ${title} to clipboard!`,
+      description: "This field has been copied. Paste it anywhere!",
+    });
+  }, [toast]);
+
+  useEffect(() => {
+    const elements = document.querySelectorAll(".display-field");
+
+    elements.forEach((element) => {
+      const fieldTitle = element.dataset.id; // @ts(2339)-ignore
+      const fieldValue = docustreamFieldsDict[fieldTitle];
+      element.addEventListener("click", () => copy(fieldTitle, fieldValue));
+    });
+
+    return () => {
+      elements.forEach((element) => {
+        const fieldTitle = element.dataset.id; // @ts(2339)-ignore
+        const fieldValue = docustreamFieldsDict[fieldTitle];
+        element.removeEventListener("click", () => copy(fieldTitle, fieldValue));
+      });
+    };
+  }, [copy, docustreamFieldsDict, parsedTemplateForDocustream, toast]);
 
   const parsedTemplateForManager = useMemo(() => {
     let parsedTemplate = props.templateContent;

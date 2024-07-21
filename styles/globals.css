@@ -223,4 +223,8 @@
     border-radius: 4px;
     font-weight: 600;
   }
+  .display-field:hover {
+    background-color: #b6efde;
+    cursor: pointer;
+  }
 }
