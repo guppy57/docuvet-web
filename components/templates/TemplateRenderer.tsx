@@ -74,14 +74,14 @@ export default function TemplateRenderer(props: EditablTemplateRendererProps) {
   useEffect(() => {
     const elements = document.querySelectorAll(".display-field");
 
-    elements.forEach((element) => {
+    elements.forEach((element: any) => {
       const fieldTitle = element.dataset.id; // @ts(2339)-ignore
       const fieldValue = docustreamFieldsDict[fieldTitle];
       element.addEventListener("click", () => copy(fieldTitle, fieldValue));
     });
 
     return () => {
-      elements.forEach((element) => {
+      elements.forEach((element: any) => {
         const fieldTitle = element.dataset.id; // @ts(2339)-ignore
         const fieldValue = docustreamFieldsDict[fieldTitle];
         element.removeEventListener("click", () => copy(fieldTitle, fieldValue));
