@@ -431,7 +431,7 @@ export default function RecordButton() {
             </DialogHeader>
             <div>
               <Player
-                src="/waveform2.json"
+                src="/waveform3.json"
                 className="w-full"
                 loop
                 ref={playerRef}
