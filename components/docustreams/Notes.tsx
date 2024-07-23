@@ -56,7 +56,7 @@ interface NotesProps {
 
 export default function Notes(props: NotesProps) {
   const [editing, setEditing] = useState(false);
-  const [template, setTemplate] = useState(null);
+  const [template, setTemplate] = useState<null | string>(null);
   const [templateId, setTemplateId] = useState("");
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
