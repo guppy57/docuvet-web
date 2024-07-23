@@ -1,6 +1,6 @@
 import { ReactRenderer } from '@tiptap/react'
 import tippy from 'tippy.js'
-import MentionList from './MentionList.jsx'
+import mentionList from './MentionList.jsx'
 
 const getSuggestion = () => {
   const suggestion = {
@@ -59,7 +59,7 @@ const getSuggestion = () => {
 
       return {
         onStart: (props: any) => {
-          component = new ReactRenderer(MentionList, {
+          component = new ReactRenderer(mentionList, {
             props,
             editor: props.editor,
           })
