@@ -34,6 +34,12 @@ const nextConfig = {
         port: "",
         pathname: "/**",
       },
+      {
+        protocol: "http",
+        hostname: "docuvet-cdn.kreativeusa.com.s3-website-us-east-1.amazonaws.com",
+        port: "",
+        pathname: "/**",
+      }
     ],
   },
   transpilePackages: ["jotai-devtools"],

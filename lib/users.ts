@@ -209,8 +209,6 @@ interface UpdateTtlProps {
 export async function updateTtl(props: UpdateTtlProps): Promise<any> {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/${props.ksn}`;
 
-  console.log(props);
-
   const response = await fetch(requestUrl, {
     method: "PUT",
     headers: {
@@ -224,6 +222,29 @@ export async function updateTtl(props: UpdateTtlProps): Promise<any> {
   });
 
   console.log(response);
+
+  const data = await response.json();
+  return data;
+}
+
+interface UpdateLogoProps {
+  file: any,
+  key: string,
+}
+
+export async function updateLogo(props: UpdateLogoProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/logo`;
+
+  const formData = new FormData();
+  formData.append("file", props.file);
+
+  const response = await fetch(requestUrl, {
+    method: "POST",
+    headers: {
+      "Kreative-Id-Key": props.key,
+    },
+    body: formData,
+  });
 
   const data = await response.json();
   return data;
