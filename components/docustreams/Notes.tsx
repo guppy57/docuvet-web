@@ -1,5 +1,5 @@
+/* eslint-disable jsx-a11y/alt-text */
 import _ from "lodash";
-import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import {
   Tooltip,
@@ -24,6 +24,7 @@ import {
   Page,
   Text,
   View,
+  Image,
   PDFDownloadLink,
   BlobProvider,
 } from "@react-pdf/renderer";
@@ -44,6 +45,8 @@ import { getTemplates } from "@/lib/templates";
 import TemplateRenderer from "@/components/templates/TemplateRenderer";
 import ScoringPanel from "@/components/docustreams/ScoringPanel";
 import NoTemplateViewer from "../templates/NoTemplateViewer";
+import { userStore } from "@/stores/user";
+import { useAtom } from "jotai";
 
 interface NotesProps {
   patientName: string;
@@ -60,6 +63,7 @@ export default function Notes(props: NotesProps) {
   const [templateId, setTemplateId] = useState("");
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const [user] = useAtom(userStore);
 
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_fields", props.docustream_id],
@@ -92,22 +96,6 @@ export default function Notes(props: NotesProps) {
     }
   }, [templatesData, sortedTemplates, template]);
 
-  function track(type: string, data?: any) {
-    let tag = "ds_notes_copied_to_clipboard";
-
-    if (type === "section") tag = "ds_notes_section_copied_to_clipboard";
-    else if (type === "field") tag = "ds_notes_field_copied_to_clipboard";
-
-    // @ts-ignore
-    global?.analytics?.track(tag, {
-      docustreamId: props.docustream_id,
-      patientName: props.patientName,
-      patientSpecies: props.patientSpecies,
-      ...data,
-    });
-  }
-
-  // TODO edit this to copy all the Fields without the formatting of the engine BUT with the formatting on the Field model
   function handleCopy() {
     const text = document.getElementById("medical_notes")?.innerText;
     navigator.clipboard.writeText(text!);
@@ -125,8 +113,6 @@ export default function Notes(props: NotesProps) {
     });
   }
 
-  // TODO edit this to use the Template Rendering engine somehow instead of NoteSections
-  // ?? create a new component that takes the template and the fields and returns a PDF
   const Pdf = () => (
     <Document>
       <Page
@@ -136,6 +122,25 @@ export default function Notes(props: NotesProps) {
           backgroundColor: "white",
         }}
       >
+        <View
+          style={{
+            flexDirection: "row",
+            width: "100%",
+            justifyContent: "space-between",
+          }}
+        >
+          {user?.pdf_custom_image && user?.pdf_custom_image && (
+            <Image
+              src={user?.pdf_custom_image}
+              style={{
+                width: 200,
+              }}
+            />
+          )}
+          <Text style={{ color: "#5b5a5b", fontSize: 12 }}>
+            {user?.pdf_top_page_info}
+          </Text>
+        </View>
         <View style={{ flexDirection: "column", width: "100%" }}>
           <Text
             style={{
@@ -143,18 +148,75 @@ export default function Notes(props: NotesProps) {
               textAlign: "center",
               fontWeight: 700,
               letterSpacing: -0.02,
-              paddingVertical: 24,
+              paddingBottom: 24,
+              paddingTop: 42,
             }}
           >
             Medical Record
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
+            {user?.pdf_include_summary && (
+              <View style={{ marginBottom: 16 }}>
+                <Text style={{ fontSize: 16, marginBottom: 4 }}>Summary</Text>
+                <Text style={{ fontSize: 14, color: "#6d6c6d" }}>
+                  {props.summary}
+                </Text>
+              </View>
+            )}
+            {user?.pdf_include_patient && (
+              <View style={{ marginBottom: 16 }}>
+                <Text
+                  style={{ fontSize: 14, marginBottom: 4, paddingVertical: 4 }}
+                >
+                  Patient Information
+                </Text>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    width: "100%",
+                    alignItems: "flex-start",
+                  }}
+                >
+                  <View style={{ marginRight: 24 }}>
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: "bold",
+                        color: "#6d6c6d",
+                        marginBottom: 3,
+                      }}
+                    >
+                      Name
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#086268" }}>
+                      {props.patientName}
+                    </Text>
+                  </View>
+                  <View style={{ marginRight: 24 }}>
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: "bold",
+                        color: "#6d6c6d",
+                        marginBottom: 3,
+                      }}
+                    >
+                      Species
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#086268" }}>
+                      {props.patientSpecies}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
             {data?.docustream_fields.map((field: any, index: number) => {
               return (
                 <View
                   key={index}
                   style={{
                     paddingBottom: 4,
+                    marginBottom: 16,
                     flexDirection: "column",
                     width: "100%",
                   }}
@@ -195,6 +257,27 @@ export default function Notes(props: NotesProps) {
             })}
           </View>
         </View>
+        <Text
+          style={{
+            color: "#5b5a5b",
+            fontSize: 14,
+            textAlign: "center",
+          }}
+        >
+          {user?.pdf_bottom_page_info}
+        </Text>
+        {user?.pdf_docuvet_notice && (
+          <Text
+            style={{
+              color: "#9a999a",
+              fontSize: 12,
+              marginTop: 8,
+              textAlign: "center",
+            }}
+          >
+            Medical Notes generated with Kreative DocuVet AI.
+          </Text>
+        )}
       </Page>
     </Document>
   );
