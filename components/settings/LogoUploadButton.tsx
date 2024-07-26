@@ -75,7 +75,7 @@ export default function LogoUploadButton({
               maxSize={10 * 1024 * 1024 * 1024}
               onValueChange={setFiles}
               multiple={true}
-              accept={["image/*", "image/png", "image/jpeg", "image/jpg"]}
+              accept={{ "image/**": ["image/png", "image/jpeg", "image/jpg"] }}
             />
             {files.length > 0 && (
               <Button
