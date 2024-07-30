@@ -42,7 +42,6 @@ import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-ty
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { getClinic } from "@/lib/clinics";
 import { getCurrentUser } from "@/lib/users";
 import { motion } from "framer-motion";
 import AudioUploadButton from "@/components/AudioUploadButton";
