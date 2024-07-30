@@ -97,7 +97,11 @@ export default function Notes(props: NotesProps) {
   }, [templatesData, sortedTemplates, template]);
 
   function handleCopy() {
-    const text = document.getElementById("medical_notes")?.innerText;
+    let text = document.getElementById("medical_notes")?.innerText;
+    
+    if (user?.show_kdv_notice_on_copy) {
+      text = `${text}\n\nMedical Notes generated with Kreative DocuVet AI.`;
+    }
     navigator.clipboard.writeText(text!);
 
     // @ts-ignore
