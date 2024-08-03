@@ -60,11 +60,6 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
     },
   });
 
-  function handleStatusChange() {
-    queryClient.invalidateQueries({ queryKey: ["docustream", id] });
-    router.reload();
-  }
-
   function handleTabChange(tab: string) {
     setTab(tab);
   }
