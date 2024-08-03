@@ -29,12 +29,12 @@ import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
 import { getMonth } from "@/lib/utils";
 import Transcript from "@/components/docustreams/Transcript";
-import Email from "@/components/docustreams/Email";
-import Notes from "@/components/docustreams/Notes";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
 import { getDocustreamDocumentsWithContent } from "@/lib/documents";
+import IDocument from "@/types/IDocument";
+import Document from "@/components/docustreams/Document";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -74,7 +74,7 @@ function Page(): JSX.Element | undefined {
         parseInt(id!.toString())
       );
     }
-  })
+  });
 
   function handleStatusChange() {
     queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
@@ -248,24 +248,12 @@ function Page(): JSX.Element | undefined {
                       </span>
                       Transcript
                     </TabsTrigger>
-                    {/* <TabsTrigger
-                      onClick={() => handleTabChange("notes")}
-                      value="notes"
-                    >
-                      Notes
-                    </TabsTrigger>
-                    <TabsTrigger
-                      onClick={() => handleTabChange("email")}
-                      value="email"
-                    >
-                      Email
-                    </TabsTrigger> */}
                     {documentsQuery.isSuccess &&
                       _.sortBy(documentsQuery.data.documents, [
                         function (o) {
                           return new Date(o.created_at);
                         },
-                      ]).map((document: any) => (
+                      ]).map((document: IDocument) => (
                         <TabsTrigger
                           key={document.id}
                           onClick={() =>
@@ -302,7 +290,25 @@ function Page(): JSX.Element | undefined {
                     providerAccountInfo={data.provider}
                   />
                 </TabsContent>
-                <TabsContent value="notes">
+                {documentsQuery.isSuccess && documentsQuery.data.documents.map((doc: IDocument) => (
+                  <TabsContent key={doc.id} value={doc.id.toString()}>
+                    <Document
+                      patientName={
+                        data.docustream.inferred_patient_name || "Unknown"
+                      }
+                      patientSpecies={
+                        data.docustream.inferred_patient_species || "Unknown"
+                      }
+                      patientIcon={parseInt(
+                        data.docustream.id.toString().slice(-1)
+                      )}
+                      docustreamId={data.docustream.id}
+                      summary={data.docustream.summary}
+                      document={doc}
+                    />
+                  </TabsContent>
+                ))}
+                {/* <TabsContent value="notes">
                   <Notes
                     patientName={
                       data.docustream.inferred_patient_name || "Unknown"
@@ -332,7 +338,7 @@ function Page(): JSX.Element | undefined {
                     docustream_id={data.docustream.id}
                     summary={data.docustream.summary}
                   />
-                </TabsContent>
+                </TabsContent> */}
               </Container>
             </Tabs>
           </div>

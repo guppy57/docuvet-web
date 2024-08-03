@@ -28,7 +28,7 @@ import { createTemplate, updateTemplate } from "@/lib/templates";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
-import Tiptap from "@/components/templates/Tiptap";
+import Tiptap from "@/components/docustreams/Tiptap";
 import { Checks } from "@phosphor-icons/react/dist/ssr";
 
 interface CreateEditTemplateButtonProps {
@@ -114,7 +114,7 @@ export default function CreateEditTemplateButton(
   });
 
   async function onSubmit(values: z.infer<typeof FormSchema>) {
-    console.log("clicked")
+    console.log("clicked");
     mutateAsync(values);
   }
 
