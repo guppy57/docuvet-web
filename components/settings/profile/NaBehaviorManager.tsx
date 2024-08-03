@@ -108,10 +108,10 @@ export default function NaBehaviorManager() {
   return (
     <div>
       <h2 className="text-2xl font-bold tracking-tight pb-2">
-        Customize your default outputs
+        Customize your default outputs for Objective fields
       </h2>
       <p className="text-md text-neutrals-10 mb-6">
-        If our AI detects that content for a certain field or section is missing
+        If our AI detects that content for a certain Objective field is missing
         from the recording, it will automatically fill in the missing content
         with the default output you set here.{" "}
         <span className="font-bold tracking-tight text-brand-deepocean">
