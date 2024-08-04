@@ -308,37 +308,6 @@ function Page(): JSX.Element | undefined {
                     />
                   </TabsContent>
                 ))}
-                {/* <TabsContent value="notes">
-                  <Notes
-                    patientName={
-                      data.docustream.inferred_patient_name || "Unknown"
-                    }
-                    patientSpecies={
-                      data.docustream.inferred_patient_species || "Unknown"
-                    }
-                    patientIcon={parseInt(
-                      data.docustream.id.toString().slice(-1)
-                    )}
-                    docustream_id={data.docustream.id}
-                    summary={data.docustream.summary}
-                    score={data.score}
-                  />
-                </TabsContent>
-                <TabsContent value="email">
-                  <Email
-                    patientName={
-                      data.docustream.inferred_patient_name || "Unknown"
-                    }
-                    patientSpecies={
-                      data.docustream.inferred_patient_species || "Unknown"
-                    }
-                    patientIcon={parseInt(
-                      data.docustream.id.toString().slice(-1)
-                    )}
-                    docustream_id={data.docustream.id}
-                    summary={data.docustream.summary}
-                  />
-                </TabsContent> */}
               </Container>
             </Tabs>
           </div>

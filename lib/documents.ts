@@ -28,3 +28,18 @@ export async function updateDocument(key: string, documentId: number, data: any)
 
   return await response.json();
 }
+
+export async function deleteDocument(key: string, documentId: number) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/documents/${documentId}`;
+
+  const response = await fetch(requestUrl, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+  });
+
+  return await response.json();
+}

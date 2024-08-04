@@ -26,8 +26,6 @@ import {
 import CalendarIcon from "@/components/CalendarIcon";
 import { getMonth } from "@/lib/utils";
 import Transcript from "@/components/docustreams/Transcript";
-import Email from "@/components/docustreams/Email";
-import Notes from "@/components/docustreams/Notes";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
@@ -291,29 +289,6 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                       />
                     </TabsContent>
                   ))}
-                {/* <TabsContent value="notes">
-                  <Notes
-                    patientName={data.docustream.inferred_patient_name}
-                    patientSpecies={data.docustream.inferred_patient_species}
-                    patientIcon={parseInt(
-                      data.docustream.id.toString().slice(-1)
-                    )}
-                    docustream_id={data.docustream.id}
-                    summary={data.docustream.summary}
-                    score={data.docustream.score}
-                  />
-                </TabsContent>
-                <TabsContent value="email">
-                  <Email
-                    patientName={data.docustream.inferred_patient_name}
-                    patientSpecies={data.docustream.inferred_patient_species}
-                    patientIcon={parseInt(
-                      data.docustream.id.toString().slice(-1)
-                    )}
-                    docustream_id={data.docustream.id}
-                    summary={data.docustream.summary}
-                  />
-                </TabsContent> */}
               </Container>
             </Tabs>
           </div>

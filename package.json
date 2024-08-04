@@ -40,7 +40,7 @@
     "@tanstack/react-query-devtools": "^5.17.10",
     "@tanstack/react-table": "^8.13.2",
     "@tiptap/extension-heading": "^2.4.0",
-    "@tiptap/extension-history": "^2.4.0",
+    "@tiptap/extension-history": "^2.5.8",
     "@tiptap/extension-list-item": "^2.4.0",
     "@tiptap/extension-mention": "^2.5.4",
     "@tiptap/extension-text-style": "^2.4.0",

@@ -10,11 +10,11 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import {
-  ClipboardText,
+  Copy,
   FilePdf,
-  PencilSimpleLine,
-  X,
+  PaperPlaneTilt,
   Printer,
+  Trash,
 } from "@phosphor-icons/react/dist/ssr";
 import {
   Document as PdfDocument,
@@ -34,6 +34,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import Tiptap from "./Tiptap";
 import { updateDocument } from "@/lib/documents";
 import { useCookies } from "react-cookie";
+import DeleteDocumentButton from "./DeleteDocumentButton";
 
 interface DocumentProps {
   patientName: string;
@@ -69,7 +70,6 @@ export default function Document(props: DocumentProps) {
 
   const handleUpdate = async (newContentJSON: any) => {
     let newContent = "";
-    console.log(newContentJSON);
 
     for (let i = 0; i < newContentJSON.content.length; i++) {
       if (newContentJSON.content[i].type === "paragraph") {
@@ -120,6 +120,15 @@ export default function Document(props: DocumentProps) {
         props.document.document_type_name
       } has been copied to your clipboard.`,
     });
+  };
+
+  const handleOpenInEmail = () => {
+    const body = docContent!
+      .split("\n")
+      .map((parts: string) => encodeURIComponent(parts))
+      .join("%0D%0A");
+
+    window.open(`mailto:customer@example.com?body=${body}`, "_blank");
   };
 
   const Pdf = () => (
@@ -277,15 +286,32 @@ export default function Document(props: DocumentProps) {
                     className="text-neutrals-8"
                     onClick={handleCopy}
                   >
-                    <ClipboardText
-                      weight="bold"
-                      className="w-4 h-4 text-neutrals-8"
-                    />
+                    <Copy weight="bold" className="w-4 h-4 text-neutrals-8" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent className="w-[140px] p-2 flex items-center justify-center">
                   <p className="text-[14px] text-neutrals-10 font-medium">
                     Copy to clipboard
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={handleOpenInEmail}
+                  >
+                    <PaperPlaneTilt
+                      weight="bold"
+                      className="w-4 h-4 text-neutrals-8"
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[240px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium text-center">
+                    Open this document in your mail client to send
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -309,9 +335,9 @@ export default function Document(props: DocumentProps) {
                     )}
                   </PDFDownloadLink>
                 </TooltipTrigger>
-                <TooltipContent className="w-[180px] p-2 flex items-center justify-center">
+                <TooltipContent className="w-[220px] p-2 flex items-center justify-center">
                   <p className="text-[14px] text-neutrals-10 font-medium">
-                    Export this note as PDF
+                    Export this document as PDF
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -334,9 +360,26 @@ export default function Document(props: DocumentProps) {
                     )}
                   </BlobProvider>
                 </TooltipTrigger>
-                <TooltipContent className="w-[120px] p-2 flex items-center justify-center">
+                <TooltipContent className="w-[160px] p-2 flex items-center justify-center">
                   <p className="text-[14px] text-neutrals-10 font-medium">
-                    Print this note
+                    Print this document
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger>
+                  <DeleteDocumentButton documentId={props.document.id} docustreamId={props.docustreamId}>
+                    <Button variant={"ghost"} size="icon">
+                      <Trash
+                        weight="bold"
+                        className="w-4 h-4 text-neutrals-8"
+                      />
+                    </Button>
+                  </DeleteDocumentButton>
+                </TooltipTrigger>
+                <TooltipContent className="w-[160px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Delete this document
                   </p>
                 </TooltipContent>
               </Tooltip>
