@@ -10,6 +10,21 @@ export async function getDocustreamDocumentsWithContent(key: string, docustreamI
     },
   });
 
-  const data = await response.json();
-  return data;
+  return await response.json();
+}
+
+export async function updateDocument(key: string, documentId: number, data: any) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/documents/${documentId}`;
+
+  const response = await fetch(requestUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+    body: JSON.stringify(data),
+  });
+
+  return await response.json();
 }

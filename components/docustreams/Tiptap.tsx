@@ -15,7 +15,7 @@ const Tiptap = (props: TiptapProps) => {
     editorProps: {
       attributes: {
         class:
-          "prose max-w-none w-full h-full min-h-64 px-4 py-2 text-sm bg-white border border-gray-300 rounded-md focus:ring-0 focus:outline-none",
+          "prose max-w-none font-medium text-black w-full h-full min-h-64 px-4 py-2 text-md bg-transparent focus:ring-0 focus:outline-none",
       },
     },
     extensions: [
@@ -25,7 +25,7 @@ const Tiptap = (props: TiptapProps) => {
     ],
     content: props.content,
     onUpdate: ({ editor }) => {
-      props.onChange(editor.getText());
+      props.onChange(editor.getJSON());
     },
     autofocus: true,
   });

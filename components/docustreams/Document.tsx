@@ -1,7 +1,7 @@
 import IDocument from "../../types/IDocument";
 import _ from "lodash";
 import he from "he";
-import { useMemo, useState } from "react";
+import { useRef, useMemo, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -30,7 +30,10 @@ import Summary from "@/components/docustreams/Summary";
 import { userStore } from "@/stores/user";
 import { useAtom } from "jotai";
 import { useToast } from "@/components/ui/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 import Tiptap from "./Tiptap";
+import { updateDocument } from "@/lib/documents";
+import { useCookies } from "react-cookie";
 
 interface DocumentProps {
   patientName: string;
@@ -45,6 +48,10 @@ export default function Document(props: DocumentProps) {
   const [docContent, setDocContent] = useState(props.document.content);
   const [user] = useAtom(userStore);
   const { toast } = useToast();
+  const [cookies] = useCookies(["kreative_id_key"]);
+
+  const queryClient = useQueryClient();
+  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const PatientTag = useMemo(
     () => (
@@ -60,7 +67,38 @@ export default function Document(props: DocumentProps) {
     [props]
   );
 
-  function handleCopy() {
+  const handleUpdate = async (newContentJSON: any) => {
+    let newContent = "";
+    console.log(newContentJSON);
+
+    for (let i = 0; i < newContentJSON.content.length; i++) {
+      if (newContentJSON.content[i].type === "paragraph") {
+        if (newContentJSON.content[i].content !== undefined) {
+          newContent += `${newContentJSON.content[i].content[0].text}\n`;
+        } else {
+          newContent += "\n";
+        }
+      }
+    }
+
+    setDocContent(newContent);
+
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current);
+    }
+
+    timeoutIdRef.current = setTimeout(async () => {
+      await updateDocument(cookies.kreative_id_key, props.document.id, {
+        content: newContent,
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["docustreams", props.document.docustream_id],
+      });
+    }, 1000);
+  };
+
+  const handleCopy = () => {
     let text = props.document.content;
 
     if (user?.show_kdv_notice_on_copy) {
@@ -82,7 +120,7 @@ export default function Document(props: DocumentProps) {
         props.document.document_type_name
       } has been copied to your clipboard.`,
     });
-  }
+  };
 
   const Pdf = () => (
     <PdfDocument>
@@ -305,8 +343,13 @@ export default function Document(props: DocumentProps) {
             </TooltipProvider>
           </div>
         </div>
-        <div>TITLE GOES HERE</div>
-        <Tiptap content={getHTML()} onChange={setDocContent} />
+        <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+          <span role="img" aria-label="emoji" className="mr-2 text-[1.6rem]">
+            {he.decode(props.document.document_type_emoji_icon)}
+          </span>
+          {props.document.document_type_name}
+        </h2>
+        <Tiptap content={getHTML()} onChange={handleUpdate} />
       </div>
     </div>
   );
