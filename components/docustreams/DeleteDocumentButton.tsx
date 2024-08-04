@@ -28,7 +28,7 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
   async function handleDelete() {
     await deleteDocument(cookies.kreative_id_key, props.documentId);
     queryClient.invalidateQueries({
-      queryKey: ["docustreams", props.docustreamId],
+      queryKey: ["docustreams", props.docustreamId.toString(), "documents"],
     });
     toast({
       title: "Document deleted 🔥",
