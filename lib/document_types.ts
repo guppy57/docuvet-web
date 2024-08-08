@@ -1,5 +1,9 @@
-export async function getDocumentTypes(key: string) {
-  const requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/document_types`
+export async function getDocumentTypes(key: string, withInstructions: boolean = false) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/document_types`
+
+  if (withInstructions) {
+    requestUrl += "?with_instructions=true"
+  }
 
   const response = await fetch(requestUrl, {
     method: 'GET',
