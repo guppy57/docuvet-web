@@ -26,7 +26,7 @@ export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const { data, isLoading, isSuccess } = useQuery({
-    queryKey: ["documentTypes"],
+    queryKey: ["documentTypes", "withoutInstructions"],
     queryFn: async () => {
       return await getDocumentTypes(cookies.kreative_id_key);
     },

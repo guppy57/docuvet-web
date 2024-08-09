@@ -1,7 +1,7 @@
 import IDocument from "../../types/IDocument";
 import _ from "lodash";
 import he from "he";
-import { getHTML } from "@/lib/utils";
+import { getHTML, convertTiptapJSONtoText } from "@/lib/utils";
 import { useRef, useMemo, useState } from "react";
 import {
   Tooltip,
@@ -70,18 +70,7 @@ export default function Document(props: DocumentProps) {
   );
 
   const handleUpdate = async (newContentJSON: any) => {
-    let newContent = "";
-
-    for (let i = 0; i < newContentJSON.content.length; i++) {
-      if (newContentJSON.content[i].type === "paragraph") {
-        if (newContentJSON.content[i].content !== undefined) {
-          newContent += `${newContentJSON.content[i].content[0].text}\n`;
-        } else {
-          newContent += "\n";
-        }
-      }
-    }
-
+    const newContent = convertTiptapJSONtoText(newContentJSON);
     setDocContent(newContent);
 
     if (timeoutIdRef.current) {

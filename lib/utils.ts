@@ -115,7 +115,7 @@ export async function getTotalAudioDuration(
   return duration;
 }
 
-export function getHTML(docContent?: string) {
+export function getHTML(docContent?: string): string {
   let html = "";
 
   if (docContent) {
@@ -125,4 +125,20 @@ export function getHTML(docContent?: string) {
   }
 
   return html;
+}
+
+export function convertTiptapJSONtoText(TiptapJSON: any): string {
+  let newContent = "";
+
+  for (let i = 0; i < TiptapJSON.content.length; i++) {
+    if (TiptapJSON.content[i].type === "paragraph") {
+      if (TiptapJSON.content[i].content !== undefined) {
+        newContent += `${TiptapJSON.content[i].content[0].text}\n`;
+      } else {
+        newContent += "\n";
+      }
+    }
+  }
+
+  return newContent;
 }

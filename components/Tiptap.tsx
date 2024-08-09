@@ -55,7 +55,6 @@ const Tiptap = (props: TiptapProps) => {
         style={{
           ...props.additionalStyles,
           whiteSpace: "pre-line",
-          maxHeight: props.maxHeight,
           overflowY: "scroll",
         }}
         editor={editor}
