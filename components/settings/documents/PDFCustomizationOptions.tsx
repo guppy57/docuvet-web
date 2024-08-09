@@ -5,7 +5,7 @@ import { userStore } from "@/stores/user";
 import { updateUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { useQueryClient } from "@tanstack/react-query";
-import LogoUploadButton from "./LogoUploadButton";
+import LogoUploadButton from "@/components/settings/LogoUploadButton";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import { Switch } from "@/components/ui/switch";
 import { useCookies } from "react-cookie";

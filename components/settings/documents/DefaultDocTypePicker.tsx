@@ -3,7 +3,7 @@ import { getDocumentTypes } from "@/lib/document_types";
 import { updateUser } from "@/lib/users";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { Skeleton } from "../ui/skeleton";
+import { Skeleton } from "../../ui/skeleton";
 import { userStore } from "@/stores/user";
 import { useAtom } from "jotai";
 import {
@@ -19,7 +19,9 @@ interface DefaultDocTypePickerProps {}
 export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [user] = useAtom(userStore);
-  const [selectedDocType, setSelectedDocType] = useState(user?.default_doc_type || 0);
+  const [selectedDocType, setSelectedDocType] = useState(
+    user?.default_doc_type || 0
+  );
   const queryClient = useQueryClient();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -27,7 +29,7 @@ export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
     queryKey: ["documentTypes"],
     queryFn: async () => {
       return await getDocumentTypes(cookies.kreative_id_key);
-    }
+    },
   });
 
   const handleUpdate = async (data: any) => {
@@ -44,7 +46,7 @@ export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
 
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     }, 1000);
-  }
+  };
 
   return (
     <div>
