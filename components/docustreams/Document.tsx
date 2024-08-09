@@ -1,6 +1,7 @@
 import IDocument from "../../types/IDocument";
 import _ from "lodash";
 import he from "he";
+import { getHTML } from "@/lib/utils";
 import { useRef, useMemo, useState } from "react";
 import {
   Tooltip,
@@ -31,7 +32,7 @@ import { userStore } from "@/stores/user";
 import { useAtom } from "jotai";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import Tiptap from "./Tiptap";
+import Tiptap from "@/components/Tiptap";
 import { updateDocument } from "@/lib/documents";
 import { useCookies } from "react-cookie";
 import DeleteDocumentButton from "./DeleteDocumentButton";
@@ -260,16 +261,6 @@ export default function Document(props: DocumentProps) {
     </PdfDocument>
   );
 
-  function getHTML() {
-    let html = "";
-
-    docContent!.split("\n").forEach((line) => {
-      html += `<p>${line}</p>`;
-    });
-
-    return html;
-  }
-
   return (
     <div>
       <Summary summary={props.summary} />
@@ -392,7 +383,7 @@ export default function Document(props: DocumentProps) {
           </span>
           {props.document.document_type_name}
         </h2>
-        <Tiptap content={getHTML()} onChange={handleUpdate} />
+        <Tiptap content={getHTML(docContent!)} onChange={handleUpdate} />
       </div>
     </div>
   );

@@ -1,31 +1,32 @@
-import _ from "lodash";
-
+import _, { set } from "lodash";
+import { getHTML } from "@/lib/utils";
 import { useState } from "react";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
-import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogClose } from "@/components/ui/dialog2";
 import {
-  MicrophoneStage,
-  FlagCheckered,
-  SealCheck,
-  Brain,
-  PencilSimpleLine,
-  TrashSimple,
-  Note,
-  ArrowLineLeft,
-  ArrowBendUpLeft,
-  Sparkle,
-} from "@phosphor-icons/react/dist/ssr";
-import IDocuStream from "@/types/IDocuStream";
-import { getDay, getMonth } from "@/lib/utils";
-import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
-import { motion } from "framer-motion";
-import { updateDocuStream } from "@/lib/docustreams";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipContent
+} from "@/components/ui/tooltip"
+import { X, Trash } from "@phosphor-icons/react/dist/ssr";
+import Tiptap from "@/components/Tiptap";
 import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import IDocumentType from "@/types/IDocumentType";
+import { Input } from "@/components/ui/input";
+import { isMobile } from "react-device-detect";
 
 export default function DocuStreamsTable({
   data,
@@ -56,14 +57,114 @@ export default function DocuStreamsTable({
   }
 
   return (
-    <DataTable
-      hideSearch={true}
-      hidePagination={true}
-      pageSizeForPagination={7}
-      onRowClick={handleRowClick}
-      columns={columns}
-      isLoading={isPending}
-      data={_.sortBy(data?.document_types, "name")}
-    />
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DataTable
+        hideSearch={true}
+        hidePagination={true}
+        pageSizeForPagination={7}
+        onRowClick={handleRowClick}
+        columns={columns}
+        isLoading={isPending}
+        data={_.sortBy(data?.document_types, "name")}
+      />
+      <DialogContent
+        className="max-w-3xl"
+        showDefaultClose={false}
+        onInteractOutside={(e) => {
+          e.preventDefault();
+        }}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+        }}
+      >
+        <ScrollArea>
+          <TooltipProvider>
+            <div className="flex items-center justify-end mb-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    onClick={handleDelete}
+                  >
+                    <Trash weight="bold" onClick={handleDelete} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="w-[200px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-red-600 font-medium">
+                    Delete this Document Type
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DialogClose asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"icon"}
+                      className="text-neutrals-8"
+                    >
+                      <X weight="bold" />
+                    </Button>
+                  </DialogClose>
+                </TooltipTrigger>
+                <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                  <p className="text-[14px] text-neutrals-10 font-medium">
+                    Go back to Settings
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </TooltipProvider>
+          <p className="text-sm font-light text-neutrals-8">Name</p>
+          <Input
+            className="mb-4 p-0 rounded-0 border-b-2 bg-transparent focus-visible:border-transparent focus-visible:ring-0 text-2xl font-bold"
+            value={documentType?.name}
+            onChange={(e) =>
+              setDocumentType({
+                ...documentType,
+                name: e.target.value,
+              })
+            }
+          />
+          <Select
+            onValueChange={(value: string) => {
+              setDocumentType({
+                ...documentType,
+                category: value,
+              });
+              //handleUpdate({ default_doc_type: parseInt(value) });
+            }}
+            defaultValue={documentType?.category}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select category..." />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="MEDICAL_RECORD">Medical Record</SelectItem>
+              <SelectItem value="EMAIL">Email</SelectItem>
+            </SelectContent>
+          </Select>
+          <Tiptap
+            maxHeight={isMobile ? "35rem" : "50rem"}
+            additionalStyles={{
+              border: "1px solid #E5E7EB",
+              borderRadius: "0.5rem",
+              backgroundColor: "rgba(255,255,255,0.5)",
+              marginTop: 12,
+            }}
+            hideSkeleton={true}
+            content={getHTML(documentType?.instructions || "")}
+            onChange={(content: string) => {
+              setDocumentType({
+                ...documentType,
+                instructions: content,
+              });
+            }}
+          />
+        </ScrollArea>
+      </DialogContent>
+    </Dialog>
   );
 }
