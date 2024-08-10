@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getDocumentTypes } from "@/lib/document_types";
 import { useCookies } from "react-cookie";
 import { useQuery } from "@tanstack/react-query";
+import CreateNewDocTypeButton from "./documentTypes/CreateNewDocTypeButton";
 
 export default function DocumentTypesManager() {
   const [cookies] = useCookies(["kreative_id_key"]);
@@ -24,10 +25,16 @@ export default function DocumentTypesManager() {
           </h2>
         </div>
         <div className="col-span-1 flex items-center justify-end">
-          <Button className="flex items-center justify-center" size="sm" animated>
-            <Plus weight="bold" className="mr-2" color="white" />
-            New Document Type
-          </Button>
+          <CreateNewDocTypeButton>
+            <Button
+              className="flex items-center justify-center"
+              size="sm"
+              animated
+            >
+              <Plus weight="bold" className="mr-2" color="white" />
+              New Document Type
+            </Button>
+          </CreateNewDocTypeButton>
         </div>
       </div>
       <DocuStreamsTable data={data} isPending={isPending} />

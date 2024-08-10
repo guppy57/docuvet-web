@@ -65,7 +65,7 @@ export default function DocuStreamsTable({
 
     await updateDocumentType(
       cookies.kreative_id_key,
-      documentType!.id,
+      documentType!.id!,
       documentType
     );
 
@@ -85,7 +85,7 @@ export default function DocuStreamsTable({
 
   async function handleDelete() {
     setIsDeleting(true);
-    await deleteDocumentType(cookies.kreative_id_key, documentType!.id);
+    await deleteDocumentType(cookies.kreative_id_key, documentType!.id!);
     await queryClient.invalidateQueries({ queryKey: ["documentTypes"] });
     setIsDeleting(false);
     setOpen(false);
@@ -120,46 +120,51 @@ export default function DocuStreamsTable({
       >
         <ScrollArea>
           <TooltipProvider>
-            <div className="flex items-center justify-end mb-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  {isDeleting ? (
-                    <Spinner className="text-red-600 mr-2" size={"small"} />
-                  ) : (
-                    <Button
-                      variant={"ghost"}
-                      size={"icon"}
-                      className="text-neutrals-8"
-                      onClick={handleDelete}
-                    >
-                      <Trash weight="bold" onClick={handleDelete} />
-                    </Button>
-                  )}
-                </TooltipTrigger>
-                <TooltipContent className="w-[200px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-red-600 font-medium text-center">
-                    Delete this Document Type. This is irreversible.
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DialogClose asChild>
-                    <Button
-                      variant={"ghost"}
-                      size={"icon"}
-                      className="text-neutrals-8"
-                    >
-                      <X weight="bold" />
-                    </Button>
-                  </DialogClose>
-                </TooltipTrigger>
-                <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Go back to Settings
-                  </p>
-                </TooltipContent>
-              </Tooltip>
+            <div className="flex items-center justify-between mb-8">
+              <h3 className="text-xl font-bold text-neutrals-8">
+                Manage Document Type
+              </h3>
+              <div className="flex items-center justify-end">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    {isDeleting ? (
+                      <Spinner className="text-red-600 mr-2" size={"small"} />
+                    ) : (
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        className="text-neutrals-8"
+                        onClick={handleDelete}
+                      >
+                        <Trash weight="bold" onClick={handleDelete} />
+                      </Button>
+                    )}
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[200px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-red-600 font-medium text-center">
+                      Delete this Document Type. This is irreversible.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DialogClose asChild>
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        className="text-neutrals-8"
+                      >
+                        <X weight="bold" />
+                      </Button>
+                    </DialogClose>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Go back to Settings
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               <div className="mb-4">
