@@ -7,13 +7,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { addScoreForDocustream } from "@/lib/docustreams";
+import { addScoreForDocument } from "@/lib/documents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import { Spinner } from "../ui/spinner";
 
 interface ScoringPanelProps {
   docustreamId: number;
+  documentId: number;
   score?: number;
 }
 
@@ -26,24 +27,23 @@ export default function ScoringPanel(props: ScoringPanelProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
 
-
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async (score: number) => {
       const feedback = score === 1 ? positiveFeedback : negativeFeedback;
 
-      await addScoreForDocustream({
-        key: cookies.kreative_id_key,
-        docustreamId: props.docustreamId,
+      await addScoreForDocument(
+        cookies.kreative_id_key,
+        props.documentId,
         score,
         feedback,
-      });
+      );
 
       return score;
     },
     onSuccess: (score: number) => {
       setCurrentScore(score);
       queryClient.invalidateQueries({
-        queryKey: ["docustream", props.docustreamId],
+        queryKey: ["docustreams", props.docustreamId, "documents"],
       });
       if (score === 0) {
         setNegativeFeedback("");
@@ -69,7 +69,7 @@ export default function ScoringPanel(props: ScoringPanelProps) {
         <PopoverContent align="center" className="w-80 drop-shadow-lg">
           <p className="font-bold text-neutrals-10">What went wrong?</p>
           <p className="text-sm text-neutrals-8 mb-4">
-            Your feedback directly helps us build a product that helps
+            Your feedback directly helps us build a product that empowers
             veterinarians everywhere.
           </p>
           <AutosizeTextarea
@@ -106,7 +106,7 @@ export default function ScoringPanel(props: ScoringPanelProps) {
         <PopoverContent align="center" className="w-80 drop-shadow-lg">
           <p className="font-bold text-neutrals-10">What went well?</p>
           <p className="text-sm text-neutrals-8 mb-4">
-            Your feedback directly helps us build a product that helps
+            Your feedback directly helps us build a product that empower
             veterinarians everywhere.
           </p>
           <AutosizeTextarea

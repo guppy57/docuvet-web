@@ -36,6 +36,7 @@ import Tiptap from "@/components/Tiptap";
 import { updateDocument } from "@/lib/documents";
 import { useCookies } from "react-cookie";
 import DeleteDocumentButton from "./DeleteDocumentButton";
+import ScoringPanel from "./ScoringPanel";
 
 interface DocumentProps {
   patientName: string;
@@ -257,6 +258,11 @@ export default function Document(props: DocumentProps) {
         <div className="flex items-center justify-between">
           {PatientTag}
           <div className="flex items-center justify-end space-x-1">
+            <ScoringPanel
+              documentId={props.document.id}
+              docustreamId={props.docustreamId}
+              score={props.document.score}
+            />
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -348,7 +354,10 @@ export default function Document(props: DocumentProps) {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger>
-                  <DeleteDocumentButton documentId={props.document.id} docustreamId={props.docustreamId}>
+                  <DeleteDocumentButton
+                    documentId={props.document.id}
+                    docustreamId={props.docustreamId}
+                  >
                     <Button variant={"ghost"} size="icon">
                       <Trash
                         weight="bold"

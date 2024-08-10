@@ -43,3 +43,19 @@ export async function deleteDocument(key: string, documentId: number) {
 
   return await response.json();
 }
+
+export async function addScoreForDocument(key: string, documentId: number, score: number, feedback?: string) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/documents/${documentId}/score`;
+
+  const response = await fetch(requestUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+    body: JSON.stringify({ score, feedback }),
+  });
+
+  return await response.json();
+}
