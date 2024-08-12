@@ -32,10 +32,7 @@ export interface Dialog2Props
   showDefaultClose?: boolean;
 }
 
-const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  Dialog2Props,
->(({ className, children, showDefaultClose = true, ...props }, ref) => (
+const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, Dialog2Props>(({ className, children, showDefaultClose = true, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content

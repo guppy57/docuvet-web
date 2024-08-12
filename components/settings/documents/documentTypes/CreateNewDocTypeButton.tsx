@@ -134,7 +134,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                 <Popover>
                   <PopoverTrigger asChild>
                     <p className="w-11 h-11 rounded-lg border border-neutrals-5 text-2xl flex items-center justify-center">
-                      {he.decode(documentType?.emoji_icon)}
+                      {he.decode(documentType?.emoji_icon || "")}
                     </p>
                   </PopoverTrigger>
                   <PopoverContent align="start" className="shadow-xl p-0">

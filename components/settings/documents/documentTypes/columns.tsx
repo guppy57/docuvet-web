@@ -21,7 +21,7 @@ export const columns: ColumnDef<IDocumentType>[] = [
   {
     accessorKey: "name",
     sortingFn: (a, b) => {
-      return b.original.name.toLowerCase().localeCompare(a.original.name.toLowerCase());
+      return b.original.name!.toLowerCase().localeCompare(a.original.name!.toLowerCase());
     },
     header: ({ column }) => {
       return (
@@ -44,7 +44,7 @@ export const columns: ColumnDef<IDocumentType>[] = [
       return (
         <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5">
           <span role="img" aria-label="Document Type Emoji Icon" className="mr-2">
-          {he.decode(documentType.emoji_icon)}
+          {he.decode(documentType.emoji_icon!)}
           </span>
           {documentType.name}
         </h3>
@@ -74,10 +74,10 @@ export const columns: ColumnDef<IDocumentType>[] = [
           <p
             className={cn(
               "text-neutrals-13 text-md capitalize font-medium py-0.5 px-2 rounded-md",
-              getCategoryStyles(row.original.category)
+              getCategoryStyles(row.original.category!)
             )}
           >
-            {row.original.category.replace("_", " ").toLowerCase()}
+            {row.original.category!.replace("_", " ").toLowerCase()}
           </p>
         </div>
       );
