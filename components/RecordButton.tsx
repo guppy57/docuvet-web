@@ -28,6 +28,7 @@ import { useCookies } from "react-cookie";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import { isChrome, isFirefox, isMobile } from "react-device-detect";
+import { Player, PlayerEvent } from "@lottiefiles/react-lottie-player";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
@@ -51,6 +52,7 @@ export default function RecordButton() {
   const [remaining, setRemaining] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
   const interval = useRef<any>(null);
+  const playerRef = useRef<Player>(null);
 
   const [stage, setStage] = useState<"recording" | "creating" | "done">(
     "recording"
@@ -141,6 +143,8 @@ export default function RecordButton() {
         // @ts-ignore
         mediaRecorder.current.start();
 
+        playerRef.current?.play();
+
         // @ts-ignore
         let localAudioChunks = [];
 
@@ -175,6 +179,8 @@ export default function RecordButton() {
     // @ts-ignore
     mediaRecorder.current.stop();
 
+    playerRef.current?.pause();
+
     // @ts-ignore
     mediaRecorder.current.onstop = () => {
       stream.getTracks().forEach((track: any) => {
@@ -205,6 +211,8 @@ export default function RecordButton() {
       // @ts-ignore
       mediaRecorder.current.pause();
 
+      playerRef.current?.pause();
+
       // @ts-ignore
       const remaining = new Date() - startTime - 1000 * duration;
 
@@ -220,6 +228,8 @@ export default function RecordButton() {
     if (mediaRecorder && mediaRecorder.current.state === "paused") {
       // @ts-ignore
       mediaRecorder.current.resume();
+
+      playerRef.current?.play();
 
       setRecordingStatus("recording");
       setTimeout(timeoutCallback, remaining);
@@ -419,6 +429,14 @@ export default function RecordButton() {
                 </div>
               )}
             </DialogHeader>
+            <div>
+              <Player
+                src="/waveform3.json"
+                className="w-full"
+                loop
+                ref={playerRef}
+              />
+            </div>
             {audio ? (
               <div className="audio-container">
                 <audio ref={audioRef} src={audio} controls={false}></audio>

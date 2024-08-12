@@ -10,14 +10,12 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs2";
 import YourProfileContent from "@/components/settings/YourProfileContent";
-import NotesContent from "@/components/settings/NotesContent";
-import DocumentsContent from "@/components/settings/DocumentsContent";
+import DocumentsContent from "@/components/settings/documents/DocumentsContent";
 import ClinicContent from "@/components/settings/ClinicContent";
 import BillingContent from "@/components/settings/BillingContent";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { userRolesStore } from "@/stores/userRoles";
-import TemplatesManager from "@/components/templates/TemplatesManager";
 
 export default function Settings() {
   const [account] = useAtom(accountStore);
@@ -43,9 +41,7 @@ export default function Settings() {
             <TabsList className="space-x-4 pt-6">
               <TabsTrigger value="profile">Account</TabsTrigger>
               <TabsTrigger value="clinic">Clinic</TabsTrigger>
-              <TabsTrigger value="notes">Notes</TabsTrigger>
-              <TabsTrigger value="documents">Documents</TabsTrigger>
-              <TabsTrigger value="templates">Templates</TabsTrigger>
+              <TabsTrigger value="notes">Documents</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
             </TabsList>
           </Container>
@@ -55,9 +51,6 @@ export default function Settings() {
             <YourProfileContent />
           </TabsContent>
           <TabsContent value="notes" className="pb-16 pt-9">
-            <NotesContent />
-          </TabsContent>
-          <TabsContent value="documents" className="pb-16 pt-9">
             <DocumentsContent />
           </TabsContent>
           <TabsContent value="clinic" className="pb-16 pt-9">
@@ -65,9 +58,6 @@ export default function Settings() {
               isAdmin={userRoles.isAdmin}
               isSubscribed={userRoles.isSubscribed}
             />
-          </TabsContent>
-          <TabsContent value="templates" className="pb-16 pt-9">
-            <TemplatesManager />
           </TabsContent>
           <TabsContent value="billing" className="pb-16 pt-9">
             <BillingContent

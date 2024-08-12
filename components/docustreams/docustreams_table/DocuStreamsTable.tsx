@@ -408,98 +408,35 @@ export default function DocuStreamsTable({
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {(docustream?.status === "Completed" ||
               docustream?.status === "Ready") && (
-              <div className="space-y-3">
-                <div>
-                  <Link
-                    href={
-                      showingActive
-                        ? `/dash/docustreams/${docustream?.id}?tab=transcript`
-                        : `/dash/archive/${docustream?.id}?tab=transcript`
-                    }
+              <div className="mb-3">
+                <Link
+                  href={
+                    showingActive
+                      ? `/dash/docustreams/${docustream?.id}`
+                      : `/dash/archive/${docustream?.id}`
+                  }
+                >
+                  <motion.div
+                    whileHover={{
+                      scale: 0.97,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
                   >
-                    <motion.div
-                      whileHover={{
-                        scale: 0.97,
-                        transition: { duration: 0.1 },
-                      }}
-                      whileTap={{ scale: 0.92 }}
-                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
-                    >
-                      <div className="flex justify-start items-center space-x-2.5">
-                        <div className="p-2 rounded-lg bg-seafoam-50">
-                          <Headphones
-                            weight="bold"
-                            className="w-6 h-6 text-brand-forrest"
-                          />
-                        </div>
-                        <p className="font-medium text-neutrals-13">
-                          View transcript
-                        </p>
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <Note
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
                       </div>
-                    </motion.div>
-                  </Link>
-                </div>
-                <div>
-                  <Link
-                    href={
-                      showingActive
-                        ? `/dash/docustreams/${docustream?.id}?tab=notes`
-                        : `/dash/archive/${docustream?.id}?tab=notes`
-                    }
-                  >
-                    <motion.div
-                      whileHover={{
-                        scale: 0.97,
-                        transition: { duration: 0.1 },
-                      }}
-                      whileTap={{ scale: 0.92 }}
-                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
-                    >
-                      <div className="flex justify-start items-center space-x-2.5">
-                        <div className="p-2 rounded-lg bg-seafoam-50">
-                          <Note
-                            weight="bold"
-                            className="w-6 h-6 text-brand-forrest"
-                          />
-                        </div>
-                        <p className="font-medium text-neutrals-13">
-                          View AI-powered notes
-                        </p>
-                      </div>
-                    </motion.div>
-                  </Link>
-                </div>
-                <div className="pb-3">
-                  <Link
-                    href={
-                      showingActive
-                        ? `/dash/docustreams/${docustream?.id}?tab=email`
-                        : `/dash/archive/${docustream?.id}?tab=email`
-                    }
-                  >
-                    <motion.div
-                      whileHover={{
-                        scale: 0.97,
-                        transition: { duration: 0.1 },
-                      }}
-                      whileTap={{ scale: 0.92 }}
-                      className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer"
-                    >
-                      <div className="flex justify-start items-center space-x-2.5">
-                        <div className="p-2 rounded-lg bg-seafoam-50">
-                          <EnvelopeSimple
-                            weight="bold"
-                            className="w-6 h-6 text-brand-forrest"
-                          />
-                        </div>
-                        <p className="font-medium text-neutrals-13">
-                          View client-facing email
-                        </p>
-                      </div>
-                    </motion.div>
-                  </Link>
-                </div>
-                <div className="border-t border-neutrals-5 pb-6" />
+                      <p className="font-medium text-neutrals-13">
+                        View AI-powered documents
+                      </p>
+                    </div>
+                  </motion.div>
+                </Link>
               </div>
             )}
             {docustream?.id && (

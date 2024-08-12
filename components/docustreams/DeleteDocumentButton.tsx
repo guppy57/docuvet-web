@@ -1,0 +1,72 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { useCookies } from "react-cookie";
+import { useToast } from "@/components/ui/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import { deleteDocument } from "@/lib/documents";
+
+interface DeleteDocumentButtonProps {
+  documentId: number;
+  docustreamId: number;
+  children: React.ReactNode;
+}
+
+export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [cookies] = useCookies(["kreative_id_key"]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  async function handleDelete() {
+    await deleteDocument(cookies.kreative_id_key, props.documentId);
+    queryClient.invalidateQueries({
+      queryKey: ["docustreams", props.docustreamId.toString(), "documents"],
+    });
+    toast({
+      title: "Document deleted 🔥",
+      description: "The Document has been successfully deleted.",
+    });
+    setIsOpen(false);
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>{props.children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <p className="font-bold tracking-tight text-2xl">
+            Permanently delete this Document?
+          </p>
+        </DialogHeader>
+        <p className="text-md">
+          Deleting will permanently remove this Document from your account.
+          <span className="text-red-600 font-medium pb-4">
+            This action is irreversible.
+          </span>
+        </p>
+        <DialogFooter className="flex items-center">
+          <DialogClose asChild>
+            <Button className="w-1/2 text-md" type="button" variant="secondary">
+              Nevermind
+            </Button>
+          </DialogClose>
+          <Button
+            variant={"destructive"}
+            className="w-1/2 text-md"
+            onClick={handleDelete}
+          >
+            Yes, Delete
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

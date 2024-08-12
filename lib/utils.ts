@@ -90,7 +90,9 @@ export function getReorderedCountriesList() {
   return reorderedCountries;
 }
 
-export async function getTotalAudioDuration(audioFiles: File[]): Promise<number> {
+export async function getTotalAudioDuration(
+  audioFiles: File[]
+): Promise<number> {
   let duration: number = 0;
 
   console.log("Audio files");
@@ -111,4 +113,32 @@ export async function getTotalAudioDuration(audioFiles: File[]): Promise<number>
   }
 
   return duration;
-};
+}
+
+export function getHTML(docContent?: string): string {
+  let html = "";
+
+  if (docContent) {
+    docContent!.split("\n").forEach((line) => {
+      html += `<p>${line}</p>`;
+    });
+  }
+
+  return html;
+}
+
+export function convertTiptapJSONtoText(TiptapJSON: any): string {
+  let newContent = "";
+
+  for (let i = 0; i < TiptapJSON.content.length; i++) {
+    if (TiptapJSON.content[i].type === "paragraph") {
+      if (TiptapJSON.content[i].content !== undefined) {
+        newContent += `${TiptapJSON.content[i].content[0].text}\n`;
+      } else {
+        newContent += "\n";
+      }
+    }
+  }
+
+  return newContent;
+}

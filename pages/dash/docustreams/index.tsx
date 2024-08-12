@@ -36,6 +36,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { isMobile } from "react-device-detect";
 
 
 function WelcomeMessage({

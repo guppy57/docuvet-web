@@ -1,3 +1,5 @@
+import _ from "lodash";
+import he from "he";
 import { useRouter } from "next/router";
 import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -27,11 +29,12 @@ import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
 import { getMonth } from "@/lib/utils";
 import Transcript from "@/components/docustreams/Transcript";
-import Email from "@/components/docustreams/Email";
-import Notes from "@/components/docustreams/Notes";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
+import { getDocustreamDocumentsWithContent } from "@/lib/documents";
+import IDocument from "@/types/IDocument";
+import Document from "@/components/docustreams/Document";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -61,6 +64,16 @@ function Page(): JSX.Element | undefined {
 
       return response;
     },
+  });
+
+  const documentsQuery = useQuery({
+    queryKey: ["docustreams", id, "documents"],
+    queryFn: async () => {
+      return await getDocustreamDocumentsWithContent(
+        cookies.kreative_id_key,
+        parseInt(id!.toString())
+      );
+    }
   });
 
   function handleStatusChange() {
@@ -230,29 +243,45 @@ function Page(): JSX.Element | undefined {
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
                     >
+                      <span role="img" aria-label="studio-mic" className="pr-2">
+                        🎙️
+                      </span>
                       Transcript
                     </TabsTrigger>
-                    <TabsTrigger
-                      onClick={() => handleTabChange("notes")}
-                      value="notes"
-                    >
-                      Notes
-                    </TabsTrigger>
-                    <TabsTrigger
-                      onClick={() => handleTabChange("email")}
-                      value="email"
-                    >
-                      Email
-                    </TabsTrigger>
+                    {documentsQuery.isSuccess &&
+                      _.sortBy(documentsQuery.data.documents, [
+                        function (o) {
+                          return new Date(o.created_at);
+                        },
+                      ]).map((document: IDocument) => (
+                        <TabsTrigger
+                          key={document.id}
+                          onClick={() =>
+                            handleTabChange(document.id.toString())
+                          }
+                          value={document.id.toString()}
+                        >
+                          <span role="img" aria-label="emoji" className="pr-2">
+                            {he.decode(document.document_type_emoji_icon)}
+                          </span>
+                          {document.document_type_name}
+                        </TabsTrigger>
+                      ))}
                   </TabsList>
                 </Container>
               </div>
               <Container className="mt-6">
                 <TabsContent value="transcript">
                   <Transcript
-                    patientName={data.docustream.inferred_patient_name || "Unknown"}
-                    patientSpecies={data.docustream.inferred_patient_species || "Unknown"}
-                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
+                    patientName={
+                      data.docustream.inferred_patient_name || "Unknown"
+                    }
+                    patientSpecies={
+                      data.docustream.inferred_patient_species || "Unknown"
+                    }
+                    patientIcon={parseInt(
+                      data.docustream.id.toString().slice(-1)
+                    )}
                     docustream_id={data.docustream.id}
                     provider_id={data.docustream.provider_id}
                     hasAudio={!data.docustream.is_audio_deleted}
@@ -261,25 +290,24 @@ function Page(): JSX.Element | undefined {
                     providerAccountInfo={data.provider}
                   />
                 </TabsContent>
-                <TabsContent value="notes">
-                  <Notes
-                    patientName={data.docustream.inferred_patient_name || "Unknown"}
-                    patientSpecies={data.docustream.inferred_patient_species || "Unknown"}
-                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
-                    docustream_id={data.docustream.id}
-                    summary={data.docustream.summary}
-                    score={data.score}
-                  />
-                </TabsContent>
-                <TabsContent value="email">
-                  <Email
-                    patientName={data.docustream.inferred_patient_name || "Unknown"}
-                    patientSpecies={data.docustream.inferred_patient_species || "Unknown"}
-                    patientIcon={parseInt(data.docustream.id.toString().slice(-1))}
-                    docustream_id={data.docustream.id}
-                    summary={data.docustream.summary}
-                  />
-                </TabsContent>
+                {documentsQuery.isSuccess && documentsQuery.data.documents.map((doc: IDocument) => (
+                  <TabsContent key={doc.id} value={doc.id.toString()}>
+                    <Document
+                      patientName={
+                        data.docustream.inferred_patient_name || "Unknown"
+                      }
+                      patientSpecies={
+                        data.docustream.inferred_patient_species || "Unknown"
+                      }
+                      patientIcon={parseInt(
+                        data.docustream.id.toString().slice(-1)
+                      )}
+                      docustreamId={data.docustream.id}
+                      summary={data.docustream.summary}
+                      document={doc}
+                    />
+                  </TabsContent>
+                ))}
               </Container>
             </Tabs>
           </div>

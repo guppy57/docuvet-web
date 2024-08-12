@@ -49,7 +49,6 @@ export default function OnboardingMemberIndex() {
   const [steps] = useState([
     { id: "Step 1", name: "Kreative ID", status: "complete" },
     { id: "Step 2", name: "Your profile", status: "complete" },
-    { id: "Step 3", name: "Appt types", status: "current" },
   ]);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -70,7 +69,7 @@ export default function OnboardingMemberIndex() {
       key: cookies.kreative_id_key,
     });
 
-    router.push("/onboarding_member/appt-types");
+    router.push("/onboarding/welcome");
   }
 
   return (

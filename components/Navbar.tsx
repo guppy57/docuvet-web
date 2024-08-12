@@ -42,13 +42,14 @@ import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-ty
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
-import { getClinic } from "@/lib/clinics";
+import { getCurrentUser } from "@/lib/users";
 import { motion } from "framer-motion";
 import AudioUploadButton from "@/components/AudioUploadButton";
 import ProviderOnlyDialog from "@/components/ProviderOnlyDialog";
 import RecordButton from "@/components/RecordButton";
 import DownloadAppDialog from "@/components/DownloadAppDialog";
 import { isMobile } from "react-device-detect";
+import { userStore } from "@/stores/user";
 
 interface NavbarProps {
   activeLink: string;
@@ -59,13 +60,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
   const [open, setOpen] = React.useState(false);
   const [account] = useAtom(accountStore);
   const [clinic, setClinic] = useAtom(clinicStore);
+  const [user, setUser] = useAtom(userStore);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { performLogout } = useLogout();
 
   useQuery({
-    queryKey: ["clinic", account.ksn],
+    queryKey: ["currentUser"],
     queryFn: async () => {
-      const data = await getClinic({
+      const data = await getCurrentUser({
         key: cookies.kreative_id_key,
       });
 
@@ -73,6 +75,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
         id: data.clinic.id,
         name: data.clinic.name,
       });
+
+      setUser(data.veterinarian);
 
       return data;
     },
