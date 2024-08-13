@@ -2,7 +2,7 @@ import IDocument from "../../types/IDocument";
 import _ from "lodash";
 import he from "he";
 import { getHTML, convertTiptapJSONtoText } from "@/lib/utils";
-import { useRef, useMemo, useState } from "react";
+import { useRef, useMemo, useState, useEffect, useCallback } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -37,6 +37,7 @@ import { updateDocument } from "@/lib/documents";
 import { useCookies } from "react-cookie";
 import DeleteDocumentButton from "./DeleteDocumentButton";
 import ScoringPanel from "./ScoringPanel";
+import { Player } from "@lottiefiles/react-lottie-player";
 
 interface DocumentProps {
   patientName: string;
@@ -45,6 +46,7 @@ interface DocumentProps {
   docustreamId: number;
   summary: string;
   document: IDocument;
+  onDelete?: (documentId: number) => void;
 }
 
 export default function Document(props: DocumentProps) {
@@ -55,6 +57,7 @@ export default function Document(props: DocumentProps) {
 
   const queryClient = useQueryClient();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+  const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const PatientTag = useMemo(
     () => (
@@ -121,6 +124,43 @@ export default function Document(props: DocumentProps) {
 
     window.open(`mailto:customer@example.com?body=${body}`, "_blank");
   };
+
+  // TODO create a function that refetches every 1 second while the document status is still GENERATING
+  const refetchDocument = useCallback(async () => {
+    if (fetchTimeoutIdRef.current) {
+      clearTimeout(fetchTimeoutIdRef.current);
+    }
+
+    if (props.document.status === "Completed") {
+      return;
+    }
+
+    fetchTimeoutIdRef.current = setTimeout(async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [
+          "docustreams",
+          props.document.docustream_id.toString(),
+          "documents",
+        ],
+      });
+
+      refetchDocument();
+    }, 300);
+  }, [props.document.status, props.document.docustream_id, queryClient]);
+
+  useEffect(() => {
+    if (props.document.status === "Generating") {
+      refetchDocument();
+    }
+
+    setDocContent(props.document.content);
+
+    return () => {
+      if (fetchTimeoutIdRef.current) {
+        clearTimeout(fetchTimeoutIdRef.current);
+      }
+    };
+  }, [props.document, refetchDocument]);
 
   const Pdf = () => (
     <PdfDocument>
@@ -271,6 +311,7 @@ export default function Document(props: DocumentProps) {
                     size={"icon"}
                     className="text-neutrals-8"
                     onClick={handleCopy}
+                    disabled={props.document.status === "Generating"}
                   >
                     <Copy weight="bold" className="w-4 h-4 text-neutrals-8" />
                   </Button>
@@ -288,6 +329,7 @@ export default function Document(props: DocumentProps) {
                     size={"icon"}
                     className="text-neutrals-8"
                     onClick={handleOpenInEmail}
+                    disabled={props.document.status === "Generating"}
                   >
                     <PaperPlaneTilt
                       weight="bold"
@@ -303,23 +345,24 @@ export default function Document(props: DocumentProps) {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger>
-                  <PDFDownloadLink
-                    document={<Pdf />}
-                    fileName={`${props.patientName}_${props.patientSpecies}_medical_record.pdf`}
+                  <Button
+                    variant={"ghost"}
+                    size={"icon"}
+                    className="text-neutrals-8"
+                    disabled={props.document.status === "Generating"}
                   >
-                    {({ blob, url, loading, error }) => (
-                      <Button
-                        variant={"ghost"}
-                        size={"icon"}
-                        className="text-neutrals-8"
-                      >
+                    <PDFDownloadLink
+                      document={<Pdf />}
+                      fileName={`${props.patientName}_${props.patientSpecies}_medical_record.pdf`}
+                    >
+                      {({ blob, url, loading, error }) => (
                         <FilePdf
                           weight="bold"
                           className="w-4 h-4 text-neutrals-8"
                         />
-                      </Button>
-                    )}
-                  </PDFDownloadLink>
+                      )}
+                    </PDFDownloadLink>
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent className="w-[220px] p-2 flex items-center justify-center">
                   <p className="text-[14px] text-neutrals-10 font-medium">
@@ -336,6 +379,7 @@ export default function Document(props: DocumentProps) {
                           variant={"ghost"}
                           size={"icon"}
                           className="text-neutrals-8"
+                          disabled={props.document.status === "Generating"}
                         >
                           <Printer
                             weight="bold"
@@ -357,8 +401,9 @@ export default function Document(props: DocumentProps) {
                   <DeleteDocumentButton
                     documentId={props.document.id}
                     docustreamId={props.docustreamId}
+                    disabled={props.document.status === "Generating"}
                   >
-                    <Button variant={"ghost"} size="icon">
+                    <Button variant={"ghost"} size="icon" disabled={props.document.status === "Generating"}>
                       <Trash
                         weight="bold"
                         className="w-4 h-4 text-neutrals-8"
@@ -381,7 +426,25 @@ export default function Document(props: DocumentProps) {
           </span>
           {props.document.document_type_name}
         </h2>
-        <Tiptap content={getHTML(docContent!)} onChange={handleUpdate} />
+        {props.document.status === "Generating" && (
+          <div
+            key={"loader"}
+            className="flex-col items-center justify-center -mt-20"
+          >
+            <Player src="/orb.json" className="w-3/4 h-auto" loop autoplay />
+            <p className="text-center -mt-20 text-neutrals-7">
+              DocuVet AI is working on your document... <br />
+              Check back in a couple seconds...
+            </p>
+          </div>
+        )}
+        {props.document.status === "Completed" && docContent && (
+          <Tiptap
+            key={"tiptap"}
+            content={getHTML(docContent!)}
+            onChange={handleUpdate}
+          />
+        )}
       </div>
     </div>
   );

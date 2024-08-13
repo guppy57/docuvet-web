@@ -16,6 +16,7 @@ interface ScoringPanelProps {
   docustreamId: number;
   documentId: number;
   score?: number;
+  disabled?: boolean;
 }
 
 export default function ScoringPanel(props: ScoringPanelProps) {
@@ -59,7 +60,12 @@ export default function ScoringPanel(props: ScoringPanelProps) {
     <div className="flex items-center space-x-1">
       <Popover open={thumbsDownOpen} onOpenChange={setThumbsDownOpen}>
         <PopoverTrigger asChild>
-          <Button variant={"ghost"} size={"icon"} className="text-neutrals-8">
+          <Button
+            variant={"ghost"}
+            size={"icon"}
+            className="text-neutrals-8"
+            disabled={props.disabled}
+          >
             <ThumbsDown
               weight={currentScore === 0 ? "fill" : "bold"}
               className="w-4 h-4 text-neutrals-8"
@@ -96,7 +102,12 @@ export default function ScoringPanel(props: ScoringPanelProps) {
       </Popover>
       <Popover open={thumbsUpOpen} onOpenChange={setThumbsUpOpen}>
         <PopoverTrigger asChild>
-          <Button variant={"ghost"} size={"icon"} className="text-neutrals-8">
+          <Button
+            variant={"ghost"}
+            size={"icon"}
+            className="text-neutrals-8"
+            disabled={props.disabled}
+          >
             <ThumbsUp
               weight={currentScore === 1 ? "fill" : "bold"}
               className="w-4 h-4 text-neutrals-8"

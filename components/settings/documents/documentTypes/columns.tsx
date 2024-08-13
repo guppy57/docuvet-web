@@ -5,17 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import IDocumentType from "@/types/IDocumentType";
-
-const getCategoryStyles = (category: string): string => {
-  switch (category) {
-    case "MEDICAL_RECORD":
-      return "bg-medicalblue-50 text-medicalblue-700";
-    case "EMAIL":
-      return "bg-seafoam-50 text-seafoam-700";
-    default:
-      return "bg-yellow-100 text-yellow-800";
-  }
-}
+import { getCategoryStyles } from "@/lib/utils";
 
 export const columns: ColumnDef<IDocumentType>[] = [
   {

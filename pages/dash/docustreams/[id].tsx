@@ -16,6 +16,7 @@ import {
   FlagCheckered,
   Trash,
   PencilSimpleLine,
+  Plus,
 } from "@phosphor-icons/react/dist/ssr";
 import { getDocuStreamById } from "@/lib/docustreams";
 import {
@@ -24,6 +25,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs2";
+import { Button } from "@/components/ui/button";
 import StatusChangeButton from "@/components/docustreams/StatusChangeButton";
 import React from "react";
 import CalendarIcon from "@/components/CalendarIcon";
@@ -33,8 +35,11 @@ import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
 import { getDocustreamDocumentsWithContent } from "@/lib/documents";
+import { getDocumentTypes } from "@/lib/document_types";
 import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
+import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
+import { Spinner } from "@/components/ui/spinner";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -73,7 +78,14 @@ function Page(): JSX.Element | undefined {
         cookies.kreative_id_key,
         parseInt(id!.toString())
       );
-    }
+    },
+  });
+
+  const documentTypesQuery = useQuery({
+    queryKey: ["documentTypes"],
+    queryFn: async () => {
+      return await getDocumentTypes(cookies.kreative_id_key, false);
+    },
   });
 
   function handleStatusChange() {
@@ -236,9 +248,9 @@ function Page(): JSX.Element | undefined {
               </div>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
-              <div className="border-b-2 border-b-black/10 w-full pt-0">
-                <Container>
-                  <TabsList className="space-x-4 pt-6">
+              <div className="border-b-2 border-b-black/10 w-full pt-6">
+                <Container className="flex items-center justify-start space-x-4">
+                  <TabsList className="space-x-3">
                     <TabsTrigger
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
@@ -255,19 +267,44 @@ function Page(): JSX.Element | undefined {
                         },
                       ]).map((document: IDocument) => (
                         <TabsTrigger
+                          className="flex items-center justify-center"
                           key={document.id}
                           onClick={() =>
                             handleTabChange(document.id.toString())
                           }
                           value={document.id.toString()}
                         >
-                          <span role="img" aria-label="emoji" className="pr-2">
+                          {document.status === "Generating" && (
+                            <Spinner size="xs" className="text-neutrals-10" />
+                          )}
+                          <span
+                            role="img"
+                            aria-label="emoji"
+                            className="pr-2 ml-2"
+                          >
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
                           {document.document_type_name}
                         </TabsTrigger>
                       ))}
                   </TabsList>
+                  {documentTypesQuery.isSuccess && (
+                    <NewDocumentButton
+                      docustreamId={parseInt(id!.toString())}
+                      documentTypes={documentTypesQuery.data.document_types}
+                    >
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="-mt-1.5 hover:bg-black/10"
+                      >
+                        <Plus
+                          weight="bold"
+                          className="h-4 w-4 text-neutrals-8"
+                        />
+                      </Button>
+                    </NewDocumentButton>
+                  )}
                 </Container>
               </div>
               <Container className="mt-6">
@@ -290,24 +327,25 @@ function Page(): JSX.Element | undefined {
                     providerAccountInfo={data.provider}
                   />
                 </TabsContent>
-                {documentsQuery.isSuccess && documentsQuery.data.documents.map((doc: IDocument) => (
-                  <TabsContent key={doc.id} value={doc.id.toString()}>
-                    <Document
-                      patientName={
-                        data.docustream.inferred_patient_name || "Unknown"
-                      }
-                      patientSpecies={
-                        data.docustream.inferred_patient_species || "Unknown"
-                      }
-                      patientIcon={parseInt(
-                        data.docustream.id.toString().slice(-1)
-                      )}
-                      docustreamId={data.docustream.id}
-                      summary={data.docustream.summary}
-                      document={doc}
-                    />
-                  </TabsContent>
-                ))}
+                {documentsQuery.isSuccess &&
+                  documentsQuery.data.documents.map((doc: IDocument) => (
+                    <TabsContent key={doc.id} value={doc.id.toString()}>
+                      <Document
+                        patientName={
+                          data.docustream.inferred_patient_name || "Unknown"
+                        }
+                        patientSpecies={
+                          data.docustream.inferred_patient_species || "Unknown"
+                        }
+                        patientIcon={parseInt(
+                          data.docustream.id.toString().slice(-1)
+                        )}
+                        docustreamId={data.docustream.id}
+                        summary={data.docustream.summary}
+                        document={doc}
+                      />
+                    </TabsContent>
+                  ))}
               </Container>
             </Tabs>
           </div>

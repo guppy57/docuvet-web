@@ -1,4 +1,4 @@
-import DocuStreamsTable from "./documentTypes/DocumentTypesTable";
+import DocumentTypesTable from "./documentTypes/DocumentTypesTable";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { getDocumentTypes } from "@/lib/document_types";
@@ -37,7 +37,7 @@ export default function DocumentTypesManager() {
           </CreateNewDocTypeButton>
         </div>
       </div>
-      <DocuStreamsTable data={data} isPending={isPending} />
+      <DocumentTypesTable data={data} isPending={isPending} />
     </div>
   );
 }

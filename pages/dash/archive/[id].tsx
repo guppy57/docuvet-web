@@ -15,6 +15,7 @@ import {
   PencilSimpleLine,
   Trash,
   ArrowCounterClockwise,
+  Plus,
 } from "@phosphor-icons/react/dist/ssr";
 import { getDocuStreamById, updateDocuStream } from "@/lib/docustreams";
 import {
@@ -30,8 +31,12 @@ import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
 import { getDocustreamDocumentsWithContent } from "@/lib/documents";
+import { getDocumentTypes } from "@/lib/document_types";
 import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
+import { Button } from "@/components/ui/button";
+import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
+import { Spinner } from "@/components/ui/spinner";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -70,6 +75,13 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
         cookies.kreative_id_key,
         parseInt(id!.toString())
       );
+    },
+  });
+
+  const documentTypesQuery = useQuery({
+    queryKey: ["documentTypes"],
+    queryFn: async () => {
+      return await getDocumentTypes(cookies.kreative_id_key);
     },
   });
 
@@ -223,9 +235,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
               </div>
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
-              <div className="border-b-2 border-b-black/10 w-full pt-0">
-                <Container>
-                  <TabsList className="space-x-4 pt-6">
+              <div className="border-b-2 border-b-black/10 w-full pt-6">
+                <Container className="flex items-center justify-start space-x-4">
+                  <TabsList className="space-x-3">
                     <TabsTrigger
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
@@ -239,12 +251,16 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                         },
                       ]).map((document: IDocument) => (
                         <TabsTrigger
+                          className="flex items-center justify-center"
                           key={document.id}
                           onClick={() =>
                             handleTabChange(document.id.toString())
                           }
                           value={document.id.toString()}
                         >
+                          {document.status === "Generating" && (
+                            <Spinner size="xs" className="text-neutrals-10" />
+                          )}
                           <span role="img" aria-label="emoji" className="pr-2">
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
@@ -252,6 +268,23 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                         </TabsTrigger>
                       ))}
                   </TabsList>
+                  {documentTypesQuery.isSuccess && (
+                    <NewDocumentButton
+                      docustreamId={parseInt(id!.toString())}
+                      documentTypes={documentTypesQuery.data.document_types}
+                    >
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="-mt-1.5 hover:bg-black/10"
+                      >
+                        <Plus
+                          weight="bold"
+                          className="h-4 w-4 text-neutrals-8"
+                        />
+                      </Button>
+                    </NewDocumentButton>
+                  )}
                 </Container>
               </div>
               <Container className="mt-6">
@@ -266,7 +299,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                     provider_id={data.docustream.provider_id}
                     hasAudio={!data.docustream.is_audio_deleted}
                     summary={data.docustream.summary}
-                    doctorSpeakerLabel={data.docustram.doctor_speaker_label}
+                    doctorSpeakerLabel={data.docustream.doctor_speaker_label}
                     providerAccountInfo={data.provider}
                   />
                 </TabsContent>

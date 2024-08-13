@@ -26,9 +26,8 @@ import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useCookies } from "react-cookie";
 import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
-import PatientAvatar from "@/components/patients/PatientAvatar";
 import { isChrome, isFirefox, isMobile } from "react-device-detect";
-import { Player, PlayerEvent } from "@lottiefiles/react-lottie-player";
+import { Player } from "@lottiefiles/react-lottie-player";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
