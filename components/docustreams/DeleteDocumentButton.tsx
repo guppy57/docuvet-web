@@ -18,6 +18,7 @@ interface DeleteDocumentButtonProps {
   docustreamId: number;
   disabled?: boolean;
   children: React.ReactNode;
+  onDeleted?: () => void;
 }
 
 export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
@@ -28,7 +29,7 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
 
   async function handleDelete() {
     await deleteDocument(cookies.kreative_id_key, props.documentId);
-    queryClient.invalidateQueries({
+    await queryClient.invalidateQueries({
       queryKey: ["docustreams", props.docustreamId.toString(), "documents"],
     });
     toast({
@@ -36,6 +37,7 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
       description: "The Document has been successfully deleted.",
     });
     setIsOpen(false);
+    if (props.onDeleted) props.onDeleted();
   }
 
   return (

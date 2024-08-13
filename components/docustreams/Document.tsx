@@ -46,6 +46,7 @@ interface DocumentProps {
   docustreamId: number;
   summary: string;
   document: IDocument;
+  onDelete?: (documentId: number) => void;
 }
 
 export default function Document(props: DocumentProps) {
