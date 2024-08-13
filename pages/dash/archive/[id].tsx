@@ -36,6 +36,7 @@ import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
 import { Button } from "@/components/ui/button";
 import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
+import { Spinner } from "@/components/ui/spinner";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -235,8 +236,8 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
             </Container>
             <Tabs defaultValue={tab.toString()} className="w-full block">
               <div className="border-b-2 border-b-black/10 w-full pt-6">
-                <Container className="flex items-center justify-start space-x-3">
-                  <TabsList className="space-x-4">
+                <Container className="flex items-center justify-start space-x-4">
+                  <TabsList className="space-x-3">
                     <TabsTrigger
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
@@ -250,12 +251,16 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                         },
                       ]).map((document: IDocument) => (
                         <TabsTrigger
+                          className="flex items-center justify-center"
                           key={document.id}
                           onClick={() =>
                             handleTabChange(document.id.toString())
                           }
                           value={document.id.toString()}
                         >
+                          {document.status === "Generating" && (
+                            <Spinner size="xs" className="text-neutrals-10" />
+                          )}
                           <span role="img" aria-label="emoji" className="pr-2">
                             {he.decode(document.document_type_emoji_icon)}
                           </span>

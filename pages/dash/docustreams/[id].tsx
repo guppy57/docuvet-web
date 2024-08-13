@@ -274,8 +274,14 @@ function Page(): JSX.Element | undefined {
                           }
                           value={document.id.toString()}
                         >
-                          {document.status === "Generating" && <Spinner size="xs" className="text-neutrals-10" />}
-                          <span role="img" aria-label="emoji" className="pr-2 ml-2">
+                          {document.status === "Generating" && (
+                            <Spinner size="xs" className="text-neutrals-10" />
+                          )}
+                          <span
+                            role="img"
+                            aria-label="emoji"
+                            className="pr-2 ml-2"
+                          >
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
                           {document.document_type_name}
