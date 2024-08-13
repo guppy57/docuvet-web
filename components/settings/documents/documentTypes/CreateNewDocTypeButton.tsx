@@ -107,27 +107,27 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
               <h3 className="text-xl font-bold text-neutrals-8">
                 Create new Document Type
               </h3>
-            <div className="flex items-center justify-end">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DialogClose asChild>
-                    <Button
-                      variant={"ghost"}
-                      size={"icon"}
-                      className="text-neutrals-8"
-                    >
-                      <X weight="bold" />
-                    </Button>
-                  </DialogClose>
-                </TooltipTrigger>
-                <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
-                  <p className="text-[14px] text-neutrals-10 font-medium">
-                    Go back to Settings
-                  </p>
-                </TooltipContent>
-              </Tooltip>
+              <div className="flex items-center justify-end">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DialogClose asChild>
+                      <Button
+                        variant={"ghost"}
+                        size={"icon"}
+                        className="text-neutrals-8"
+                      >
+                        <X weight="bold" />
+                      </Button>
+                    </DialogClose>
+                  </TooltipTrigger>
+                  <TooltipContent className="w-[150px] p-2 flex items-center justify-center">
+                    <p className="text-[14px] text-neutrals-10 font-medium">
+                      Go back to Settings
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
             </div>
-          </div>
             <div className="flex items-center space-x-4">
               <div className="mb-4">
                 <p className="text-md font-medium text-neutrals-8">Icon</p>
@@ -221,6 +221,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
               backgroundColor: "rgba(255,255,255,0.5)",
               marginTop: 12,
               maxHeight: isMobile ? "35rem" : "50rem",
+              overflowY: "scroll",
             }}
             hideSkeleton={true}
             content={getHTML(documentType?.instructions || "")}
