@@ -4,7 +4,7 @@ import Document from "@tiptap/extension-document";
 import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
 import History from "@tiptap/extension-history";
-import { Skeleton } from "@/components/ui/skeleton";
+import TiptapSkeleton from "./TiptapSkeleton";
 
 interface TiptapProps {
   maxHeight?: string;
@@ -31,22 +31,8 @@ const Tiptap = (props: TiptapProps) => {
   });
 
   if (!editor) {
-    if (props.hideSkeleton) {
-      return null;
-    }
-
-    return (
-      <div>
-        {_.times(8, (i) => (
-          <div key={i} className="space-y-2 mb-6">
-            <Skeleton key={i} className="h-4 w-3/4" />
-            <Skeleton key={i} className="h-4 w-5/6" />
-            <Skeleton key={i} className="h-4 w-2/3" />
-            <Skeleton key={i} className="h-4 w-1/2" />
-          </div>
-        ))}
-      </div>
-    );
+    if (props.hideSkeleton) return null;
+    return <TiptapSkeleton />;
   }
 
   return (
