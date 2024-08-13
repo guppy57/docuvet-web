@@ -39,6 +39,7 @@ import { getDocumentTypes } from "@/lib/document_types";
 import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
 import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
+import { Spinner } from "@/components/ui/spinner";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -266,13 +267,15 @@ function Page(): JSX.Element | undefined {
                         },
                       ]).map((document: IDocument) => (
                         <TabsTrigger
+                          className="flex items-center justify-center"
                           key={document.id}
                           onClick={() =>
                             handleTabChange(document.id.toString())
                           }
                           value={document.id.toString()}
                         >
-                          <span role="img" aria-label="emoji" className="pr-2">
+                          {document.status === "Generating" && <Spinner size="xs" className="text-neutrals-10" />}
+                          <span role="img" aria-label="emoji" className="pr-2 ml-2">
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
                           {document.document_type_name}
