@@ -257,6 +257,7 @@ export default function DocuStreamsTable({
               backgroundColor: "rgba(255,255,255,0.5)",
               marginTop: 12,
               maxHeight: isMobile ? "35rem" : "50rem",
+              overflowY: "scroll",
             }}
             hideSkeleton={true}
             content={getHTML(documentType?.instructions || "")}

@@ -55,7 +55,6 @@ const Tiptap = (props: TiptapProps) => {
         style={{
           ...props.additionalStyles,
           whiteSpace: "pre-line",
-          overflowY: "scroll",
         }}
         editor={editor}
         className="bg-transparent"
