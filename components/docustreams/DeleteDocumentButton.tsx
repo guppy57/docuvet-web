@@ -16,6 +16,7 @@ import { deleteDocument } from "@/lib/documents";
 interface DeleteDocumentButtonProps {
   documentId: number;
   docustreamId: number;
+  disabled?: boolean;
   children: React.ReactNode;
 }
 
@@ -62,6 +63,7 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
             variant={"destructive"}
             className="w-1/2 text-md"
             onClick={handleDelete}
+            disabled={props.disabled}
           >
             Yes, Delete
           </Button>

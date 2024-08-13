@@ -59,3 +59,19 @@ export async function addScoreForDocument(key: string, documentId: number, score
 
   return await response.json();
 }
+
+export async function createDocument(key: string, docustreamId: number, documentType: number) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${docustreamId}/documents`;
+
+  const response = await fetch(requestUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+    body: JSON.stringify({ document_type: documentType }),
+  });
+
+  return await response.json();
+} 

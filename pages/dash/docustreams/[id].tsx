@@ -281,13 +281,8 @@ function Page(): JSX.Element | undefined {
                   </TabsList>
                   {documentTypesQuery.isSuccess && (
                     <NewDocumentButton
-                      docustreamId={id!.toString()}
+                      docustreamId={parseInt(id!.toString())}
                       documentTypes={documentTypesQuery.data.document_types}
-                      onNewDocument={() => {
-                        queryClient.invalidateQueries({
-                          queryKey: ["documentTypes"],
-                        });
-                      }}
                     >
                       <Button
                         size="icon"

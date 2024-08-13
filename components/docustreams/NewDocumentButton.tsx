@@ -8,17 +8,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn, getCategoryStyles } from "@/lib/utils";
-
+import { createDocument } from "@/lib/documents";
 import IDocumentType from "@/types/IDocumentType";
+import { useCookies } from "react-cookie";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface NewDocumentButtonProps {
-  docustreamId: string;
+  docustreamId: number;
   documentTypes: IDocumentType[];
-  onNewDocument: () => void;
   children: React.ReactNode;
+  onNewDocument?: () => void;
 }
 
 export default function NewDocumentButton(props: NewDocumentButtonProps) {
+  const [cookies] = useCookies(["kreative_id_key"]);
+  const queryClient = useQueryClient();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="focus:outline-none">
@@ -32,8 +37,11 @@ export default function NewDocumentButton(props: NewDocumentButtonProps) {
         {props.documentTypes.map((documentType: IDocumentType) => (
           <DropdownMenuItem
             key={documentType.id}
-            onClick={() => {
-              props.onNewDocument();
+            className="hover:cursor-pointer"
+            onClick={async () => {
+              await createDocument(cookies.kreative_id_key, props.docustreamId, documentType.id!);
+              queryClient.invalidateQueries({ queryKey: ["docustreams", props.docustreamId.toString(), "documents"] });
+              if (props.onNewDocument) props.onNewDocument();
             }}
           >
             <span
