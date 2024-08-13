@@ -38,7 +38,7 @@ import { updateDocumentType, deleteDocumentType } from "@/lib/document_types";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
 
-export default function DocuStreamsTable({
+export default function DocumentTypesTable({
   data: tableData,
   isPending,
 }: {
