@@ -296,7 +296,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
             <Tabs defaultValue={tab.toString()} className="w-full block">
               <div className="border-b-2 border-b-black/10 w-full pt-6">
                 <Container className="flex items-center justify-start space-x-4">
-                  <TabsList className="space-x-3">
+                  <TabsList className="space-x-3 flex-wrap">
                     <TabsTrigger
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
