@@ -21,6 +21,21 @@ export async function getDocumentTypes(
   return data;
 }
 
+export async function getPrebuiltDocumentTypes(key: string) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/document_types/prebuilt`;
+
+  const response = await fetch(requestUrl, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": key,
+    },
+  });
+
+  return await response.json();
+}
+
 export async function updateDocumentType(key: string, id: number, data: any) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/document_types/${id}`;
 

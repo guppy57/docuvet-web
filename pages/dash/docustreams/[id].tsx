@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/tabs2";
 import { Button } from "@/components/ui/button";
 import StatusChangeButton from "@/components/docustreams/StatusChangeButton";
-import React from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import CalendarIcon from "@/components/CalendarIcon";
 import { getMonth } from "@/lib/utils";
 import Transcript from "@/components/docustreams/Transcript";
@@ -53,7 +53,7 @@ function Page(): JSX.Element | undefined {
   const id = router.query.id;
   const tab = router.query.tab || "transcript";
   const [cookies] = useCookies(["kreative_id_key"]);
-  const queryClient = new QueryClient();
+  const queryClient = useMemo(() => new QueryClient(), []);
   const [_tab, setTab] = useQueryParam(
     "tab",
     withDefault(StringParam, tab.toString())
@@ -87,6 +87,60 @@ function Page(): JSX.Element | undefined {
       return await getDocumentTypes(cookies.kreative_id_key, false);
     },
   });
+
+  const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+
+  const refetchDocument = useCallback(async () => {
+    if (fetchTimeoutIdRef.current) {
+      clearTimeout(fetchTimeoutIdRef.current);
+    }
+
+    let docsReady = true;
+
+    for (const doc of documentsQuery.data.documents) {
+      if (doc.status === "Generating") {
+        docsReady = false;
+      }
+    }
+
+    if (docsReady) {
+      return;
+    }
+
+    fetchTimeoutIdRef.current = setTimeout(async () => {
+      documentsQuery.refetch();
+
+      refetchDocument();
+    }, 3000);
+  }, [documentsQuery]);
+
+  useEffect(() => {
+    if (!documentsQuery.data) {
+      return;
+    }
+
+    let docsReady = true;
+
+    for (const doc of documentsQuery.data.documents) {
+      if (doc.status === "Generating") {
+        //console.log("Documents are still generating");
+        docsReady = false;
+      }
+    }
+
+    console.log(docsReady);
+
+    if (!docsReady) {
+      console.log("Refetching documents");
+      refetchDocument();
+    }
+
+    return () => {
+      if (fetchTimeoutIdRef.current) {
+        clearTimeout(fetchTimeoutIdRef.current);
+      }
+    };
+  }, [documentsQuery?.data, refetchDocument]);
 
   function handleStatusChange() {
     queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
@@ -250,7 +304,7 @@ function Page(): JSX.Element | undefined {
             <Tabs defaultValue={tab.toString()} className="w-full block">
               <div className="border-b-2 border-b-black/10 w-full pt-6">
                 <Container className="flex items-center justify-start space-x-4">
-                  <TabsList className="space-x-3">
+                  <TabsList className="space-x-3 flex-wrap">
                     <TabsTrigger
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
@@ -284,7 +338,7 @@ function Page(): JSX.Element | undefined {
                           >
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
-                          {document.document_type_name}
+                          {document.title}
                         </TabsTrigger>
                       ))}
                   </TabsList>

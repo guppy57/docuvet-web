@@ -39,7 +39,7 @@ export default function NewDocumentButton(props: NewDocumentButtonProps) {
             key={documentType.id}
             className="hover:cursor-pointer"
             onClick={async () => {
-              await createDocument(cookies.kreative_id_key, props.docustreamId, documentType.id!);
+              await createDocument(cookies.kreative_id_key, props.docustreamId, [documentType.id!]);
               queryClient.invalidateQueries({ queryKey: ["docustreams", props.docustreamId.toString(), "documents"] });
               if (props.onNewDocument) props.onNewDocument();
             }}

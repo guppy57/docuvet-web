@@ -12,6 +12,7 @@ import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteDocument } from "@/lib/documents";
+import { Spinner } from "@/components/ui/spinner";
 
 interface DeleteDocumentButtonProps {
   documentId: number;
@@ -22,12 +23,14 @@ interface DeleteDocumentButtonProps {
 }
 
 export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
+  const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   async function handleDelete() {
+    setLoading(true);
     await deleteDocument(cookies.kreative_id_key, props.documentId);
     await queryClient.invalidateQueries({
       queryKey: ["docustreams", props.docustreamId.toString(), "documents"],
@@ -37,6 +40,7 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
       description: "The Document has been successfully deleted.",
     });
     setIsOpen(false);
+    setLoading(false);
     if (props.onDeleted) props.onDeleted();
   }
 
@@ -67,7 +71,14 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
             onClick={handleDelete}
             disabled={props.disabled}
           >
-            Yes, Delete
+            {loading ? (
+              <div className="flex items-center justify-center">
+                <Spinner size="small" className="text-white mr-2" />
+                <p>Deleting...</p>
+              </div>
+            ) : (
+              <div>Yes, Delete</div>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

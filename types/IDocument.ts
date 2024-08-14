@@ -1,5 +1,6 @@
 interface IDocument {
   id: number;
+  title: string;
   docustream_id: number;
   document_type: string;
   status: string;
