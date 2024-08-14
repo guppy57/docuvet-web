@@ -33,8 +33,8 @@ export default function DocumentTypesManager() {
         </div>
         <div className="col-span-1 flex items-center justify-end">
           <CreateNewDocTypeButton
-            prebuiltDocumentTypes={PrebuiltDocumentTypesQuery.data.document_types}
-            prebuiltIsPending={PrebuiltDocumentTypesQuery.isPending}
+            prebuiltDocumentTypes={PrebuiltDocumentTypesQuery?.data?.document_types || []}
+            prebuiltIsPending={PrebuiltDocumentTypesQuery?.isPending}
           >
             <Button
               className="flex items-center justify-center"
