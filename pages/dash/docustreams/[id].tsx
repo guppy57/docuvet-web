@@ -98,9 +98,7 @@ function Page(): JSX.Element | undefined {
     let docsReady = true;
 
     for (const doc of documentsQuery.data.documents) {
-      console.log(`${doc.id}: ${doc.status}`);
       if (doc.status === "Generating") {
-        console.log("Documents are still generating");
         docsReady = false;
       }
     }

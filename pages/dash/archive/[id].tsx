@@ -37,6 +37,7 @@ import Document from "@/components/docustreams/Document";
 import { Button } from "@/components/ui/button";
 import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
 import { Spinner } from "@/components/ui/spinner";
+import { useCallback, useEffect, useRef } from "react";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -84,6 +85,64 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
       return await getDocumentTypes(cookies.kreative_id_key);
     },
   });
+
+  const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+
+  const refetchDocument = useCallback(async () => {
+    if (fetchTimeoutIdRef.current) {
+      clearTimeout(fetchTimeoutIdRef.current);
+    }
+
+    let docsReady = true;
+
+    for (const doc of documentsQuery.data.documents) {
+      if (doc.status === "Generating") {
+        docsReady = false;
+      }
+    }
+
+    if (docsReady) {
+      return;
+    }
+
+    fetchTimeoutIdRef.current = setTimeout(async () => {
+      // await queryClient.invalidateQueries({
+      //   queryKey: ["docustreams", id, "documents"],
+      // });
+
+      documentsQuery.refetch();
+
+      refetchDocument();
+    }, 3000);
+  }, [documentsQuery]);
+
+  useEffect(() => {
+    if (!documentsQuery.data) {
+      return;
+    }
+
+    let docsReady = true;
+
+    for (const doc of documentsQuery.data.documents) {
+      if (doc.status === "Generating") {
+        //console.log("Documents are still generating");
+        docsReady = false;
+      }
+    }
+
+    console.log(docsReady);
+
+    if (!docsReady) {
+      console.log("Refetching documents");
+      refetchDocument();
+    }
+
+    return () => {
+      if (fetchTimeoutIdRef.current) {
+        clearTimeout(fetchTimeoutIdRef.current);
+      }
+    };
+  }, [documentsQuery?.data, refetchDocument]);
 
   function handleTabChange(tab: string) {
     setTab(tab);
