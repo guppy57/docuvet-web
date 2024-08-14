@@ -57,7 +57,7 @@ export default function Document(props: DocumentProps) {
 
   const queryClient = useQueryClient();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
-  const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+  //const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const PatientTag = useMemo(
     () => (
@@ -125,42 +125,11 @@ export default function Document(props: DocumentProps) {
     window.open(`mailto:customer@example.com?body=${body}`, "_blank");
   };
 
-  // TODO create a function that refetches every 1 second while the document status is still GENERATING
-  const refetchDocument = useCallback(async () => {
-    if (fetchTimeoutIdRef.current) {
-      clearTimeout(fetchTimeoutIdRef.current);
-    }
-
-    if (props.document.status === "Completed") {
-      return;
-    }
-
-    fetchTimeoutIdRef.current = setTimeout(async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [
-          "docustreams",
-          props.document.docustream_id.toString(),
-          "documents",
-        ],
-      });
-
-      refetchDocument();
-    }, 300);
-  }, [props.document.status, props.document.docustream_id, queryClient]);
-
   useEffect(() => {
-    if (props.document.status === "Generating") {
-      refetchDocument();
+    if (props.document.status === "Completed") {
+      setDocContent(props.document.content);
     }
-
-    setDocContent(props.document.content);
-
-    return () => {
-      if (fetchTimeoutIdRef.current) {
-        clearTimeout(fetchTimeoutIdRef.current);
-      }
-    };
-  }, [props.document, refetchDocument]);
+  }, [props.document]);
 
   const Pdf = () => (
     <PdfDocument>
