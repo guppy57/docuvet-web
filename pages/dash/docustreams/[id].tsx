@@ -338,7 +338,7 @@ function Page(): JSX.Element | undefined {
                           >
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
-                          {document.document_type_name}
+                          {document.title}
                         </TabsTrigger>
                       ))}
                   </TabsList>

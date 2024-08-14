@@ -323,7 +323,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                           <span role="img" aria-label="emoji" className="pr-2">
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
-                          {document.document_type_name}
+                          {document.title}
                         </TabsTrigger>
                       ))}
                   </TabsList>

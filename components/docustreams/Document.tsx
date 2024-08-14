@@ -170,7 +170,7 @@ export default function Document(props: DocumentProps) {
               paddingTop: 42,
             }}
           >
-            {props.document.document_type_name}
+            {props.document.title}
           </Text>
           <View style={{ flexDirection: "column", width: "100%" }}>
             {user?.pdf_include_summary && (
@@ -393,7 +393,7 @@ export default function Document(props: DocumentProps) {
           <span role="img" aria-label="emoji" className="mr-2 text-[1.6rem]">
             {he.decode(props.document.document_type_emoji_icon)}
           </span>
-          {props.document.document_type_name}
+          {props.document.title}
         </h2>
         {props.document.status === "Generating" && (
           <div
