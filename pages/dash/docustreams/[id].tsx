@@ -108,10 +108,6 @@ function Page(): JSX.Element | undefined {
     }
 
     fetchTimeoutIdRef.current = setTimeout(async () => {
-      // await queryClient.invalidateQueries({
-      //   queryKey: ["docustreams", id, "documents"],
-      // });
-
       documentsQuery.refetch();
 
       refetchDocument();
