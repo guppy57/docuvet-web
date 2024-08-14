@@ -13,6 +13,7 @@ export async function getDocustreamDocumentsWithContent(key: string, docustreamI
   return await response.json();
 }
 
+
 export async function updateDocument(key: string, documentId: number, data: any) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/documents/${documentId}`;
 
