@@ -48,8 +48,6 @@ interface TranscriptProps {
   provider_id: number;
   hasAudio: boolean;
   summary?: string;
-  doctorSpeakerLabel?: string;
-  providerAccountInfo: any;
 }
 
 export default function Transcript(props: TranscriptProps) {
@@ -138,13 +136,6 @@ export default function Transcript(props: TranscriptProps) {
             <RenderTranscriptPDF
               docustreamId={props.docustream_id}
               transcript={data.transcript}
-              doctorSpeakerLabel={props.doctorSpeakerLabel}
-              doctorAvatar={props.providerAccountInfo.profilePicture}
-              doctorFullName={
-                props.providerAccountInfo.firstName +
-                " " +
-                props.providerAccountInfo.lastName
-              }
             />
           </View>
         </View>
@@ -263,13 +254,6 @@ export default function Transcript(props: TranscriptProps) {
                 <RenderTranscript
                   docustreamId={props.docustream_id}
                   transcript={data.transcript}
-                  doctorSpeakerLabel={props.doctorSpeakerLabel}
-                  doctorAvatar={props.providerAccountInfo.profilePicture}
-                  doctorFullName={
-                    props.providerAccountInfo.firstName +
-                    " " +
-                    props.providerAccountInfo.lastName
-                  }
                 />
               </p>
             </div>
