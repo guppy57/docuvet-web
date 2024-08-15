@@ -358,8 +358,6 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                     provider_id={data.docustream.provider_id}
                     hasAudio={!data.docustream.is_audio_deleted}
                     summary={data.docustream.summary}
-                    doctorSpeakerLabel={data.docustream.doctor_speaker_label}
-                    providerAccountInfo={data.provider}
                   />
                 </TabsContent>
                 {documentsQuery.isSuccess &&
