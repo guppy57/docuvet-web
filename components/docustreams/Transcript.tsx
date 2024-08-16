@@ -146,7 +146,7 @@ export default function Transcript(props: TranscriptProps) {
   if (isSuccess) {
     return (
       <Dialog open={open} onOpenChange={setIsOpen}>
-        <Summary summary={props.summary} />
+        <Summary summary={props.summary} className="mb-2" />
         {isPending && <TranscriptSkeleton />}
         {isSuccess && (
           <div>

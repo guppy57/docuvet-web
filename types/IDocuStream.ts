@@ -1,3 +1,5 @@
+import IPatientSignalment from "./IPatientSignalment";
+
 export default interface IDocuStream {
   id: number;
   status: string;
@@ -11,8 +13,7 @@ export default interface IDocuStream {
   is_gippitied: boolean;
   patient_id?: number;
   title: string;
-  inferred_patient_name?: string;
-  inferred_patient_species?: string;
+  patient: IPatientSignalment;
   provider_id: number;
   summary?: string;
 }
