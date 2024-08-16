@@ -384,23 +384,23 @@ export default function DocuStreamsTable({
               )}
             </SheetHeader>
             {["Ready", "Completed"].includes(docustream?.status || "") &&
-              docustream?.inferred_patient_name &&
-              docustream?.inferred_patient_species && (
+              docustream?.patient?.name &&
+              docustream?.patient?.species && (
                 <div className="flex justify-start items-center space-x-3">
                   <PatientAvatar
-                    speciesName={docustream?.inferred_patient_species}
+                    speciesName={docustream?.patient?.species}
                     iconInt={2}
                     className="w-12 h-12"
                   />
                   <div>
-                    <p className="text-neutrals-8">Inferred patient</p>
+                    <p className="text-neutrals-8">Patient Information</p>
                     <p className="text-lg tracking-tight font-bold text-neutrals-13">
-                      {docustream?.inferred_patient_name}{" "}
+                      {docustream?.patient?.name}{" "}
                       <span className="text-neutrals-7 font-medium">as</span>{" "}
-                      {docustream?.inferred_patient_species
+                      {docustream?.patient?.species
                         ?.substring(0, 1)
                         ?.toUpperCase() +
-                        docustream?.inferred_patient_species?.substring(1)}
+                        docustream?.patient?.species?.substring(1)}
                     </p>
                   </div>
                 </div>

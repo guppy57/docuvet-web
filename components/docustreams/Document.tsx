@@ -2,7 +2,7 @@ import IDocument from "../../types/IDocument";
 import _ from "lodash";
 import he from "he";
 import { getHTML, convertTiptapJSONtoText } from "@/lib/utils";
-import { useRef, useMemo, useState, useEffect, useCallback } from "react";
+import { useRef, useMemo, useState, useEffect } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -38,10 +38,11 @@ import { useCookies } from "react-cookie";
 import DeleteDocumentButton from "./DeleteDocumentButton";
 import ScoringPanel from "./ScoringPanel";
 import { Player } from "@lottiefiles/react-lottie-player";
+import IPatientSignalment from "@/types/IPatientSignalment";
+import PatientSignalment from "@/components/docustreams/PatientSignalment";
 
 interface DocumentProps {
-  patientName: string;
-  patientSpecies: string;
+  patient: IPatientSignalment;
   patientIcon: number;
   docustreamId: number;
   summary: string;
@@ -63,11 +64,11 @@ export default function Document(props: DocumentProps) {
     () => (
       <div className="flex items-center font-bold">
         <PatientAvatar
-          speciesName={props.patientSpecies}
+          speciesName={props.patient.species}
           iconInt={props.patientIcon}
           className="w-5 h-5 mr-1.5"
         />
-        {props.patientName}
+        {props.patient.name}
       </div>
     ),
     [props]
@@ -104,8 +105,7 @@ export default function Document(props: DocumentProps) {
     global?.analytics?.track("document_copied_to_clipboard", {
       docustreamId: props.document.docustream_id,
       documentId: props.document.id,
-      patientName: props.patientName,
-      patientSpecies: props.patientSpecies,
+      patient: props.patient,
     });
 
     toast({
@@ -207,7 +207,7 @@ export default function Document(props: DocumentProps) {
                       Name
                     </Text>
                     <Text style={{ fontSize: 12, color: "#086268" }}>
-                      {props.patientName}
+                      {props.patient.name}
                     </Text>
                   </View>
                   <View style={{ marginRight: 24 }}>
@@ -222,7 +222,7 @@ export default function Document(props: DocumentProps) {
                       Species
                     </Text>
                     <Text style={{ fontSize: 12, color: "#086268" }}>
-                      {props.patientSpecies}
+                      {props.patient.species}
                     </Text>
                   </View>
                 </View>
@@ -262,7 +262,13 @@ export default function Document(props: DocumentProps) {
 
   return (
     <div>
-      <Summary summary={props.summary} />
+      <Summary summary={props.summary} className="mb-2" />
+      <PatientSignalment
+        patient={props?.patient}
+        patientIcon={props.patientIcon}
+        docustreamId={props.docustreamId}
+        className="mb-2"
+      />
       <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
         <div className="flex items-center justify-between">
           {PatientTag}
@@ -322,7 +328,7 @@ export default function Document(props: DocumentProps) {
                   >
                     <PDFDownloadLink
                       document={<Pdf />}
-                      fileName={`${props.patientName}_${props.patientSpecies}_medical_record.pdf`}
+                      fileName={`${props.patient.name}_${props.patient.species}_medical_record.pdf`}
                     >
                       {({ blob, url, loading, error }) => (
                         <FilePdf
@@ -372,7 +378,11 @@ export default function Document(props: DocumentProps) {
                     docustreamId={props.docustreamId}
                     disabled={props.document.status === "Generating"}
                   >
-                    <Button variant={"ghost"} size="icon" disabled={props.document.status === "Generating"}>
+                    <Button
+                      variant={"ghost"}
+                      size="icon"
+                      disabled={props.document.status === "Generating"}
+                    >
                       <Trash
                         weight="bold"
                         className="w-4 h-4 text-neutrals-8"
