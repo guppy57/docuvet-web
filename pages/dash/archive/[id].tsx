@@ -364,10 +364,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                   documentsQuery.data.documents.map((doc: IDocument) => (
                     <TabsContent key={doc.id} value={doc.id.toString()}>
                       <Document
-                        patientName={data.docustream.patient?.name || "Unknown"}
-                        patientSpecies={
-                          data.docustream.patient?.species || "Unknown"
-                        }
+                        patient={data.docustream.patient || undefined}
                         patientIcon={parseInt(
                           data.docustream.id.toString().slice(-1)
                         )}
