@@ -186,7 +186,7 @@ export default function Document(props: DocumentProps) {
                 <Text
                   style={{ fontSize: 14, marginBottom: 4, paddingVertical: 4 }}
                 >
-                  Patient Information
+                  Patient Signalment
                 </Text>
                 <View
                   style={{
@@ -223,6 +223,66 @@ export default function Document(props: DocumentProps) {
                     </Text>
                     <Text style={{ fontSize: 12, color: "#086268" }}>
                       {props.patient.species}
+                    </Text>
+                  </View>
+                  <View style={{ marginRight: 24 }}>
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: "bold",
+                        color: "#6d6c6d",
+                        marginBottom: 3,
+                      }}
+                    >
+                      Breed
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#086268" }}>
+                      {props.patient.breed}
+                    </Text>
+                  </View>
+                  <View style={{ marginRight: 24 }}>
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: "bold",
+                        color: "#6d6c6d",
+                        marginBottom: 3,
+                      }}
+                    >
+                      Sex
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#086268" }}>
+                      {props.patient.sex}
+                    </Text>
+                  </View>
+                  <View style={{ marginRight: 24 }}>
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: "bold",
+                        color: "#6d6c6d",
+                        marginBottom: 3,
+                      }}
+                    >
+                      Age
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#086268" }}>
+                      {props.patient.age}
+                    </Text>
+                  </View>
+                  <View style={{ marginRight: 24 }}>
+                    <Text
+                      style={{
+                        fontSize: 10,
+                        fontWeight: "bold",
+                        color: "#6d6c6d",
+                        marginBottom: 3,
+                      }}
+                    >
+                      Color
+                    </Text>
+                    <Text style={{ fontSize: 12, color: "#086268" }}>
+                      {props.patient.color}
                     </Text>
                   </View>
                 </View>
