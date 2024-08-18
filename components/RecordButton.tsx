@@ -19,15 +19,16 @@ import {
   DownloadSimple,
   HandWaving,
 } from "@phosphor-icons/react/dist/ssr";
-import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
+import { createDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useCookies } from "react-cookie";
-import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
-import { isChrome, isFirefox, isMobile } from "react-device-detect";
+import { isChrome, isFirefox } from "react-device-detect";
 import { Player } from "@lottiefiles/react-lottie-player";
+import { getTotalAudioDuration } from "@/lib/utils";
+import { uploadAudioForDocustream } from "@/lib/audio";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
@@ -35,7 +36,6 @@ const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
 export default function RecordButton() {
   const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
-  const [docustream, setDocustream] = useState<any>(null);
   const [permission, setPermission] = useState(false);
   const [stream, setStream] = useState<any>(null);
   const mediaRecorder = useRef(null);
@@ -58,14 +58,6 @@ export default function RecordButton() {
   );
 
   const clear = async () => {
-    if (stage === "creating" && docustream) {
-      await deleteDocuStream({
-        key: cookies.kreative_id_key,
-        id: docustream?.id,
-      });
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-    }
-
     setAudio(null);
     setAudioChunks([]);
     setDuration(0);
@@ -183,7 +175,7 @@ export default function RecordButton() {
     // @ts-ignore
     mediaRecorder.current.onstop = () => {
       stream.getTracks().forEach((track: any) => {
-        track.stop();
+        track.stop()
         track.enabled = false;
       });
       //creates a blob file from the audiochunks data
@@ -236,15 +228,29 @@ export default function RecordButton() {
   }
 
   const createDocustreamMutation = useMutation({
-    mutationFn: async (key: string) =>
-      await createDocuStream({
+    mutationFn: async (key: string) => {
+      const response = await createDocuStream({
         key,
         startTime: trueStartTime.toUTCString(),
-      }),
+      });
+
+      const docustream = response.docustream;
+
+      let totalDuration = await getTotalAudioDuration([audioFile!]);
+      if (!totalDuration || totalDuration === Infinity) totalDuration = duration;
+
+      await uploadAudioForDocustream({
+        key: cookies.kreative_id_key,
+        docustreamId: docustream.id,
+        files: [audioFile!],
+        length: totalDuration,
+      });
+
+      return response.docustream;
+    },
     onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-      setDocustream(data.docustream);
-      setStage("creating");
+      setStage("done");
     },
   });
 
@@ -483,40 +489,14 @@ export default function RecordButton() {
             ) : null}
           </div>
         )}
-        {stage === "creating" && (
-          <div>
-            <DialogHeader>
-              <DialogTitle>Submit new Docustream</DialogTitle>
-              <DialogDescription>
-                Choose the note type for the notes you want to create and
-                submit.
-              </DialogDescription>
-            </DialogHeader>
-            <SubmitDocustream
-              docustream={docustream}
-              files={[audioFile!]}
-              fallbackDuration={duration}
-              onSuccess={(newDocustream: any) => {
-                setDocustream(newDocustream);
-                setStage("done");
-              }}
-            />
-          </div>
-        )}
         {stage === "done" && (
           <div>
             <DialogHeader>
               <DialogTitle>Your notes are generating 🔥</DialogTitle>
               <DialogDescription className="pb-4">
-                You will have your transcript, notes, and client facing email in
-                3-5 minutes.
+                You will have your transcript and default document in less than
+                a minute.
               </DialogDescription>
-              <div className="px-6 py-4 rounded-lg bg-white border border-neutrals-5 divide-y-2 space-y-1">
-                <div className="flex items-baseline justify-between">
-                  <p className="text-brand-forrest font-medium">Title</p>
-                  <p>{docustream?.title}</p>
-                </div>
-              </div>
               <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
                 <DialogClose>
                   <Button

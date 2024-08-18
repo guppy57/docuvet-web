@@ -13,8 +13,8 @@ export async function deleteAudioForDocustream({ key, docustreamId }: { key: str
   return response;
 }
 
-export async function uploadAudioForDocustream({ key, docustreamId, files }: { key: string, docustreamId: number, files: File[] }) {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${docustreamId}/audio`;
+export async function uploadAudioForDocustream({ key, docustreamId, files, length }: { key: string, docustreamId: number, files: File[], length: number }) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/docustreams/${docustreamId}/audio?length=${length}`;
   const formData = new FormData();
 
   files.forEach((file) => {

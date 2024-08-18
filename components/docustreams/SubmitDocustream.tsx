@@ -85,10 +85,7 @@ export default function SubmitDocustream({
   return (
     <div>
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="mt-4"
-        >
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
           <FormField
             control={form.control}
             name="title"
