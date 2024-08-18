@@ -6,16 +6,14 @@ import { DataTable } from "./data-table";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
+import { Spinner } from "@/components/ui/spinner";
 import {
-  MicrophoneStage,
   FlagCheckered,
   SealCheck,
   Brain,
   PencilSimpleLine,
   TrashSimple,
-  Headphones,
   Note,
-  EnvelopeSimple,
   ArrowLineLeft,
   ArrowBendUpLeft,
   Sparkle,
@@ -85,35 +83,6 @@ export default function DocuStreamsTable({
       <Sheet open={open} onOpenChange={setOpen}>
         {showingActive && (
           <div>
-            <div className="flex items-center justify-between rounded-full text-neutrals-8 my-6">
-              <div className="flex items-center justify-start space-x-1.5">
-                <MicrophoneStage weight="bold" className="h-6 w-6" />
-                <span className="text-xl font-bold">In Progress</span>
-              </div>
-              <div className="text-sm text-neutrals-8  flex items-center justify-center font-bold">
-                {!isPending ? (
-                  <p>
-                    {
-                      _.filter(data?.docustreams, (docustream) => {
-                        return docustream.status === "In Progress";
-                      }).length
-                    }
-                  </p>
-                ) : (
-                  "0"
-                )}
-              </div>
-            </div>
-            <DataTable
-              hideSearch={true}
-              pageSizeForPagination={7}
-              onRowClick={handleRowClick}
-              columns={columns}
-              isLoading={isPending}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "In Progress";
-              })}
-            />
             <div className="flex items-center justify-between rounded-full text-medicalblue-700 my-6">
               <div className="flex items-center justify-start space-x-1.5">
                 <Brain weight="bold" className="h-6 w-6" />
@@ -321,7 +290,12 @@ export default function DocuStreamsTable({
                   </linearGradient>
                 </defs>
               </svg>
-              <h2 className="text-2xl font-bold pt-3">{docustream?.title}</h2>
+              <h2 className="text-2xl font-bold pt-3 flex items-center justify-start">
+                {docustream?.title}
+                {docustream?.status === "Generating" && (
+                  <Spinner size="small" className="text-brand-forrest ml-2 -mb-1" />
+                )}
+              </h2>
               <DSProvider
                 provider_id={docustream?.provider_id || 0}
                 className="text-xl"

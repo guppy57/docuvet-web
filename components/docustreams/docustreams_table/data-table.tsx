@@ -115,7 +115,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-12 text-center font-medium text-md text-neutrals-8"
                 >
-                 <div className="flex items-center justify-center space-x-2 italic">
+                  <div className="flex items-center justify-center space-x-2 italic">
                     <Spinner className="w-6 h-6 mr-2" />
                     <p>Fetching ...</p>
                   </div>

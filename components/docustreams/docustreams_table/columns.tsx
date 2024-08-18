@@ -1,6 +1,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import IDocuStream from "@/types/IDocuStream";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
 import { getMonth } from "@/lib/utils";
 import DSProvider from "./DSProvider";
@@ -69,8 +70,11 @@ export const columns: ColumnDef<IDocuStream>[] = [
         <div className="flex justify-start items-center space-x-2.5">
           <DSAudioFile />
           <div className="flex flex-col flex-wrap">
-            <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5">
+            <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5 flex items-center justify-start">
               {docustream.title}
+              {docustream.status === "Generating" && (
+                <Spinner size="xs" className="text-brand-forrest ml-2" />
+              )}
             </h3>
             <p className="text-neutrals-7 font-medium text-[15px]">
               <span className="text-neutrals-13">{`${monthDate} ${date}`}</span>{" "}
