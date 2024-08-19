@@ -20,7 +20,7 @@ import {
   HandWaving,
 } from "@phosphor-icons/react/dist/ssr";
 import { createDocuStream } from "@/lib/docustreams";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -36,6 +36,7 @@ const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
 
 interface RecordButtonProps {
   givenDocustream?: IDocuStream;
+  afterUpload?: () => void;
   children: React.ReactNode;
 }
 
@@ -233,34 +234,6 @@ export default function RecordButton(props: RecordButtonProps) {
       setTimeout(timeoutCallback, remaining);
     }
   }
-
-  const createDocustreamMutation = useMutation({
-    mutationFn: async (key: string) => {
-      const response = await createDocuStream({
-        key,
-        startTime: trueStartTime.toUTCString(),
-      });
-
-      const docustream = response.docustream;
-
-      let totalDuration = await getTotalAudioDuration([audioFile!]);
-      if (!totalDuration || totalDuration === Infinity)
-        totalDuration = duration;
-
-      await uploadAudioForDocustream({
-        key: cookies.kreative_id_key,
-        docustreamId: docustream.id,
-        files: [audioFile!],
-        length: totalDuration,
-      });
-
-      return response.docustream;
-    },
-    onSuccess: async (data) => {
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-      setStage("done");
-    },
-  });
 
   const getDurationString = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
@@ -486,6 +459,7 @@ export default function RecordButton(props: RecordButtonProps) {
                     });
 
                     setStage("done");
+                    if (props.afterUpload) props.afterUpload();
                   }}
                 >
                   {loading ? (
@@ -534,24 +508,31 @@ export default function RecordButton(props: RecordButtonProps) {
                   </span>
                 )}
               </DialogDescription>
-              <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
-                <DialogClose>
+              {props.givenDocustream && (
+                <DialogFooter>
+                  <p className="italic text-neutrals-7">Redirecting you to Docustreams list...</p>
+                </DialogFooter>
+              )}
+              {!props.givenDocustream && (
+                <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
+                  <DialogClose>
+                    <Button
+                      variant="ghost"
+                      className="w-full hover:bg-neutrals-5/70"
+                    >
+                      Close this dialog
+                    </Button>
+                  </DialogClose>
                   <Button
-                    variant="ghost"
-                    className="w-full hover:bg-neutrals-5/70"
+                    onClick={async () => {
+                      await clear();
+                      await startRecording();
+                    }}
                   >
-                    Close this dialog
+                    Record more audio
                   </Button>
-                </DialogClose>
-                <Button
-                  onClick={async () => {
-                    await clear();
-                    await startRecording();
-                  }}
-                >
-                  Record more audio
-                </Button>
-              </DialogFooter>
+                </DialogFooter>
+              )}
             </DialogHeader>
           </div>
         )}

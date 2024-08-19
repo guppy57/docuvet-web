@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -36,6 +36,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useQueryParam, StringParam, withDefault } from "use-query-params";
 
 function WelcomeMessage({
   firstName,
@@ -73,6 +74,18 @@ export default function DocuStreams() {
   const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
   const [date, setDate] = useState<Date>(new Date());
+  const [queryDate, setQueryDate] = useQueryParam(
+    "date",
+    withDefault(StringParam, "")
+  );
+
+  useEffect(() => {
+    if (queryDate) {
+      const decoded = decodeURIComponent(queryDate);
+      if (new Date(decoded).toString() === "Invalid Date") return;
+      setDate(new Date(decoded));
+    }
+  }, [queryDate])
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", providerFilter, date],
@@ -208,7 +221,12 @@ export default function DocuStreams() {
                 <Calendar
                   mode="single"
                   selected={date}
-                  onSelect={(value) => value && setDate(value)}
+                  onSelect={(value) => {
+                    if (value) {
+                      setDate(value);
+                      setQueryDate(encodeURIComponent(value));
+                    }
+                  }}
                   initialFocus
                 />
               </PopoverContent>

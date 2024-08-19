@@ -173,7 +173,16 @@ export default function Transcript(props: TranscriptProps) {
                 </div>
               </div>
               <div className="flex items-center space-x-2 justify-end">
-                <RecordButton givenDocustream={props.docustream}>
+                <RecordButton
+                  givenDocustream={props.docustream}
+                  afterUpload={() => {
+                    setTimeout(() => {
+                      const dsDate = props.docustream.start_time;
+                      const date = encodeURIComponent(new Date(dsDate).toString());
+                      window.location.href = `/dash/docustreams?date=${date}`;
+                    }, 500)
+                  }}
+                >
                   <Button
                     variant="outline"
                     className="bg-white/80 hover:border-seafoam-100 hover:bg-seafoam-50 hover:text-seafoam-700 rounded-lg"
