@@ -302,64 +302,6 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </ProviderOnlyDialog>
                 )}
-                {/* <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div
-                      onClick={() => setOpen(true)}
-                      className="hover:cursor-pointer"
-                    >
-                      <motion.div
-                        whileHover={{
-                          scale: 0.95,
-                          transition: { duration: 0.1 },
-                        }}
-                        whileTap={{ scale: 0.92 }}
-                      >
-                        <MagnifyingGlass
-                          weight="bold"
-                          size={21}
-                          className="text-neutrals-9"
-                        />
-                      </motion.div>
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent className="border-none bg-white/70 px-2 py-1 backdrop-blur-sm">
-                    <p className="text-neutrals-9 text-sm font-medium">
-                      Search
-                    </p>
-                  </TooltipContent>
-                </Tooltip> */}
-                {/* <Tooltip>
-                  <Popover>
-                    <TooltipTrigger asChild>
-                      <PopoverTrigger>
-                        <motion.div
-                          whileHover={{
-                            scale: 0.95,
-                            transition: { duration: 0.1 },
-                          }}
-                          whileTap={{ scale: 0.92 }}
-                        >
-                          <Bell
-                            weight="bold"
-                            size={21}
-                            className="text-neutrals-9"
-                          />
-                        </motion.div>
-                      </PopoverTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent className="border-none bg-white/70 px-2 py-1 backdrop-blur-sm">
-                      <p className="text-neutrals-9 text-sm font-medium">
-                        Notifications
-                      </p>
-                    </TooltipContent>
-                    <PopoverContent className="mt-1 min-w-72">
-                      <p className="text-neutrals-9 text-sm font-medium">
-                        Notifications
-                      </p>
-                    </PopoverContent>
-                  </Popover>
-                </Tooltip> */}
                 <Tooltip>
                   <Popover>
                     <TooltipTrigger asChild>
