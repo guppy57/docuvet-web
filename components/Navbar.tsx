@@ -17,14 +17,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  Bell,
-  MagnifyingGlass,
-  CalendarBlank,
   Record,
   UploadSimple,
   Archive,
   Microphone,
-  AddressBook,
   GearSix,
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
@@ -252,7 +248,23 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </ProviderOnlyDialog>
                 )}
-                {isProvider && !isMobile && <RecordButton />}
+                {isProvider && !isMobile && (
+                  <RecordButton>
+                    <Button
+                      size={"sm"}
+                      variant="default"
+                      className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
+                      animated
+                    >
+                      <Record
+                        weight="bold"
+                        size={12}
+                        className="mr-1.5 text-white"
+                      />
+                      Record
+                    </Button>
+                  </RecordButton>
+                )}
                 {isProvider && isMobile && (
                   <DownloadAppDialog
                     message="For the best recording experience on

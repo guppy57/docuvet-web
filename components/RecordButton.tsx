@@ -29,11 +29,17 @@ import { isChrome, isFirefox } from "react-device-detect";
 import { Player } from "@lottiefiles/react-lottie-player";
 import { getTotalAudioDuration } from "@/lib/utils";
 import { uploadAudioForDocustream } from "@/lib/audio";
+import IDocuStream from "@/types/IDocuStream";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
 
-export default function RecordButton() {
+interface RecordButtonProps {
+  givenDocustream?: IDocuStream;
+  children: React.ReactNode;
+}
+
+export default function RecordButton(props: RecordButtonProps) {
   const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
   const [permission, setPermission] = useState(false);
@@ -43,6 +49,7 @@ export default function RecordButton() {
   const [audioChunks, setAudioChunks] = useState<any>([]);
   const [audio, setAudio] = useState<any>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(true);
   const [progress, setProgress] = useState<number>(0);
   const audioRef = useRef(null);
@@ -175,7 +182,7 @@ export default function RecordButton() {
     // @ts-ignore
     mediaRecorder.current.onstop = () => {
       stream.getTracks().forEach((track: any) => {
-        track.stop()
+        track.stop();
         track.enabled = false;
       });
       //creates a blob file from the audiochunks data
@@ -237,7 +244,8 @@ export default function RecordButton() {
       const docustream = response.docustream;
 
       let totalDuration = await getTotalAudioDuration([audioFile!]);
-      if (!totalDuration || totalDuration === Infinity) totalDuration = duration;
+      if (!totalDuration || totalDuration === Infinity)
+        totalDuration = duration;
 
       await uploadAudioForDocustream({
         key: cookies.kreative_id_key,
@@ -321,17 +329,8 @@ export default function RecordButton() {
         }
       }}
     >
-      <DialogTrigger>
-        <Button
-          size={"sm"}
-          variant="default"
-          className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
-          animated
-          onClick={async () => await startRecording()}
-        >
-          <Record weight="bold" size={12} className="mr-1.5 text-white" />
-          Record
-        </Button>
+      <DialogTrigger onClick={async () => await startRecording()}>
+        {props.children}
       </DialogTrigger>
       <DialogContent showDefaultClose={false} className="bg-neutrals-3">
         {stage === "recording" && (
@@ -454,20 +453,48 @@ export default function RecordButton() {
                   fullWidth
                   animatedSize="grow"
                   className="w-full mt-3"
-                  disabled={createDocustreamMutation.isPending}
+                  disabled={loading}
                   onClick={async () => {
-                    await createDocustreamMutation.mutateAsync(
-                      cookies.kreative_id_key
-                    );
+                    let docustream;
+
+                    if (!props.givenDocustream) {
+                      const response = await createDocuStream({
+                        key: cookies.kreative_id_key,
+                        startTime: trueStartTime.toUTCString(),
+                      });
+
+                      docustream = response.docustream;
+                    }
+
+                    docustream = props.givenDocustream;
+
+                    let totalDuration = await getTotalAudioDuration([
+                      audioFile!,
+                    ]);
+                    if (!totalDuration || totalDuration === Infinity)
+                      totalDuration = duration;
+
+                    await uploadAudioForDocustream({
+                      key: cookies.kreative_id_key,
+                      docustreamId: docustream!.id,
+                      files: [audioFile!],
+                      length: totalDuration,
+                    });
+
+                    queryClient.invalidateQueries({
+                      queryKey: ["docustreams"],
+                    });
+
+                    setStage("done");
                   }}
                 >
-                  {createDocustreamMutation.isPending ? (
+                  {loading ? (
                     <div className="flex items-center justify-center">
                       <Spinner size="small" className="text-white" />
-                      <span className="ml-2">Creating Docustream...</span>
+                      <span className="ml-2">Uploading...</span>
                     </div>
                   ) : (
-                    "Upload and create Docustream"
+                    "Upload new audio"
                   )}
                 </Button>
                 {isFirefox && (
@@ -494,8 +521,18 @@ export default function RecordButton() {
             <DialogHeader>
               <DialogTitle>Your notes are generating 🔥</DialogTitle>
               <DialogDescription className="pb-4">
-                You will have your transcript and default document in less than
-                a minute.
+                {props.givenDocustream && (
+                  <span>
+                    {props.givenDocustream.title} is being processed and content
+                    from your new audio recording will be added to it.
+                  </span>
+                )}
+                {!props.givenDocustream && (
+                  <span>
+                    You will have your transcript and default document in less
+                    than a minute.
+                  </span>
+                )}
               </DialogDescription>
               <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
                 <DialogClose>
@@ -512,7 +549,7 @@ export default function RecordButton() {
                     await startRecording();
                   }}
                 >
-                  Record another Docustream
+                  Record more audio
                 </Button>
               </DialogFooter>
             </DialogHeader>

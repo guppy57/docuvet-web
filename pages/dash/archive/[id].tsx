@@ -349,6 +349,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
               <Container className="mt-6">
                 <TabsContent value="transcript">
                   <Transcript
+                    docustream={data?.docustream}
                     patientName={data.docustream.patient?.name}
                     patientSpecies={data.docustream.patient?.species}
                     patientIcon={parseInt(
