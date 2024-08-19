@@ -12,11 +12,11 @@ import {
 } from "@/components/ui/dialog";
 import { useCookies } from "react-cookie";
 import { FileUploader } from "@/components/file-uploader";
-import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
+import { createDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
-import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
-import PatientAvatar from "@/components/patients/PatientAvatar";
+import { getTotalAudioDuration } from "@/lib/utils";
+import { uploadAudioForDocustream } from "@/lib/audio";
 
 export default function AudioUploadButton({
   children,
@@ -26,22 +26,33 @@ export default function AudioUploadButton({
   const queryClient = useQueryClient();
   const [files, setFiles] = React.useState<File[]>([]);
   const [cookies] = useCookies(["kreative_id_key"]);
-  const [docustream, setDocustream] = React.useState<any>(null);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
-  const [stage, setStage] = React.useState<"uploading" | "creating" | "done">(
-    "uploading"
-  );
+  const [stage, setStage] = React.useState<"uploading" | "done">("uploading");
 
   const createDocustreamMutation = useMutation({
-    mutationFn: async (key: string) =>
-      await createDocuStream({
+    mutationFn: async (key: string) => {
+      const response = await createDocuStream({
         key,
         startTime: new Date().toUTCString(),
-      }),
-    onSuccess: async (data) => {
+      });
+
+      const docustream = response.docustream;
+
+      let totalDuration = await getTotalAudioDuration(files);
+      if (!totalDuration || totalDuration === Infinity) totalDuration = 0;
+
+      await uploadAudioForDocustream({
+        key: cookies.kreative_id_key,
+        docustreamId: docustream.id,
+        files,
+        length: totalDuration,
+      });
+
+      return response.docustream;
+    },
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-      setDocustream(data.docustream);
-      setStage("creating");
+      setStage("done");
     },
   });
 
@@ -67,13 +78,6 @@ export default function AudioUploadButton({
     setFiles([]);
     setStage("uploading");
     setErrorMessage(null);
-    if (stage === "creating" && docustream) {
-      await deleteDocuStream({
-        key: cookies.kreative_id_key,
-        id: docustream?.id,
-      });
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-    }
   };
 
   return (
@@ -132,44 +136,17 @@ export default function AudioUploadButton({
             )}
           </div>
         )}
-        {stage === "creating" && (
-          <div>
-            <DialogHeader>
-              <DialogTitle>Submit new Docustream</DialogTitle>
-              <DialogDescription>
-                Choose the note type for the notes you want to create and
-                submit.
-              </DialogDescription>
-            </DialogHeader>
-            <SubmitDocustream
-              docustream={docustream}
-              files={files}
-              fallbackDuration={0}
-              onSuccess={(newDocustream: any) => {
-                setDocustream(newDocustream);
-                setStage("done");
-              }}
-            />
-          </div>
-        )}
         {stage === "done" && (
           <div>
             <DialogHeader>
               <DialogTitle>Your notes are generating 🔥</DialogTitle>
               <DialogDescription className="pb-4">
-                You will have your transcript, notes, and client facing email in
-                3-5 minutes.
+                You will have your transcript and default document in less than a minute.
               </DialogDescription>
-              <div className="px-6 py-4 rounded-lg bg-white border border-neutrals-5 divide-y-2 space-y-1">
-                <div className="flex items-baseline justify-between">
-                  <p className="text-brand-forrest font-medium">Title</p>
-                  <p>{docustream?.title}</p>
-                </div>
-              </div>
               <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
                 <DialogClose>
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     className="w-full hover:bg-neutrals-5/70"
                   >
                     Close this dialog

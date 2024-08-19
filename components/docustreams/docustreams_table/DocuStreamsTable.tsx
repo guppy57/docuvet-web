@@ -6,16 +6,15 @@ import { DataTable } from "./data-table";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import { Sheet, SheetContent, SheetHeader } from "@/components/ui/sheet";
+import { Spinner } from "@/components/ui/spinner";
 import {
-  MicrophoneStage,
+  Microphone,
   FlagCheckered,
   SealCheck,
   Brain,
   PencilSimpleLine,
   TrashSimple,
-  Headphones,
   Note,
-  EnvelopeSimple,
   ArrowLineLeft,
   ArrowBendUpLeft,
   Sparkle,
@@ -32,6 +31,7 @@ import StatusChangeButton from "../StatusChangeButton";
 import { updateDocuStream } from "@/lib/docustreams";
 import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import RecordButton from "@/components/RecordButton";
 
 export default function DocuStreamsTable({
   data,
@@ -85,35 +85,6 @@ export default function DocuStreamsTable({
       <Sheet open={open} onOpenChange={setOpen}>
         {showingActive && (
           <div>
-            <div className="flex items-center justify-between rounded-full text-neutrals-8 my-6">
-              <div className="flex items-center justify-start space-x-1.5">
-                <MicrophoneStage weight="bold" className="h-6 w-6" />
-                <span className="text-xl font-bold">In Progress</span>
-              </div>
-              <div className="text-sm text-neutrals-8  flex items-center justify-center font-bold">
-                {!isPending ? (
-                  <p>
-                    {
-                      _.filter(data?.docustreams, (docustream) => {
-                        return docustream.status === "In Progress";
-                      }).length
-                    }
-                  </p>
-                ) : (
-                  "0"
-                )}
-              </div>
-            </div>
-            <DataTable
-              hideSearch={true}
-              pageSizeForPagination={7}
-              onRowClick={handleRowClick}
-              columns={columns}
-              isLoading={isPending}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "In Progress";
-              })}
-            />
             <div className="flex items-center justify-between rounded-full text-medicalblue-700 my-6">
               <div className="flex items-center justify-start space-x-1.5">
                 <Brain weight="bold" className="h-6 w-6" />
@@ -321,7 +292,15 @@ export default function DocuStreamsTable({
                   </linearGradient>
                 </defs>
               </svg>
-              <h2 className="text-2xl font-bold pt-3">{docustream?.title}</h2>
+              <h2 className="text-2xl font-bold pt-3 flex items-center justify-start">
+                {docustream?.title}
+                {docustream?.status === "Generating" && (
+                  <Spinner
+                    size="small"
+                    className="text-brand-forrest ml-2 -mb-1"
+                  />
+                )}
+              </h2>
               <DSProvider
                 provider_id={docustream?.provider_id || 0}
                 className="text-xl"
@@ -406,6 +385,36 @@ export default function DocuStreamsTable({
                 </div>
               )}
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
+            {docustream && docustream?.status !== "Generating" && showingActive && (
+              <RecordButton
+                triggerClassname="w-full"
+                givenDocustream={docustream}
+                afterUpload={() => {
+                  setOpen(false);
+                }}
+              >
+                <motion.div
+                  whileHover={{
+                    scale: 0.97,
+                    transition: { duration: 0.1 },
+                  }}
+                  whileTap={{ scale: 0.92 }}
+                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
+                >
+                  <div className="flex justify-start items-center space-x-2.5">
+                    <div className="p-2 rounded-lg bg-seafoam-50">
+                      <Microphone
+                        weight="bold"
+                        className="w-6 h-6 text-brand-forrest"
+                      />
+                    </div>
+                    <p className="font-medium text-neutrals-13">
+                      Continue recording
+                    </p>
+                  </div>
+                </motion.div>
+              </RecordButton>
+            )}
             {(docustream?.status === "Completed" ||
               docustream?.status === "Ready") && (
               <div className="mb-3">

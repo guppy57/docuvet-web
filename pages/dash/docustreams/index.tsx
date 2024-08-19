@@ -1,5 +1,5 @@
-import _ from "lodash";
-import { useState } from "react";
+import _, { set } from "lodash";
+import { useEffect, useState } from "react";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
@@ -36,8 +36,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { isMobile } from "react-device-detect";
-
+import { useQueryParam, StringParam, withDefault } from "use-query-params";
 
 function WelcomeMessage({
   firstName,
@@ -71,13 +70,27 @@ function WelcomeMessage({
 export default function DocuStreams() {
   const [account] = useAtom(accountStore);
   const [clinic] = useAtom(clinicStore);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
   const [date, setDate] = useState<Date>(new Date());
+  const [queryDate, setQueryDate] = useQueryParam(
+    "date",
+    withDefault(StringParam, "")
+  );
+
+  useEffect(() => {
+    if (queryDate) {
+      const decoded = decodeURIComponent(queryDate);
+      if (new Date(decoded).toString() === "Invalid Date") return;
+      setDate(new Date(decoded));
+    }
+  }, [queryDate]);
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", providerFilter, date],
+    refetchInterval: isGenerating ? 2000 : 60000,
     queryFn: async () => {
       const start = new Date(date! as Date);
       start.setHours(0, 0, 0, 0);
@@ -101,6 +114,17 @@ export default function DocuStreams() {
       }
     },
   });
+
+  useEffect(() => {
+    if (!data?.docustreams) return;
+
+    const numOfGenerating = _.filter(data?.docustreams, (docustream) => {
+      return docustream.status === "Generating";
+    }).length;
+
+    if (numOfGenerating === 0) setIsGenerating(false);
+    else setIsGenerating(true);
+  }, [data?.docustreams]);
 
   const providers = useQuery({
     queryKey: ["providersList"],
@@ -210,7 +234,12 @@ export default function DocuStreams() {
                 <Calendar
                   mode="single"
                   selected={date}
-                  onSelect={(value) => value && setDate(value)}
+                  onSelect={(value) => {
+                    if (value) {
+                      setDate(value);
+                      setQueryDate(encodeURIComponent(value.toString()));
+                    }
+                  }}
                   initialFocus
                 />
               </PopoverContent>

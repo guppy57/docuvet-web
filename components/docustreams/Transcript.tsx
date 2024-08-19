@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTrigger,
   DialogClose,
   DialogFooter,
 } from "@/components/ui/dialog";
@@ -25,7 +24,7 @@ import {
   ClipboardText,
   TrashSimple,
   FilePdf,
-  Sparkle,
+  Microphone,
 } from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -39,8 +38,11 @@ import { deleteAudioForDocustream } from "@/lib/audio";
 import Summary from "@/components/docustreams/Summary";
 import RenderTranscript from "./RenderTranscript";
 import RenderTranscriptPDF from "./RenderTranscriptPDF";
+import RecordButton from "@/components/RecordButton";
+import IDocuStream from "@/types/IDocuStream";
 
 interface TranscriptProps {
+  docustream: IDocuStream;
   docustream_id: number;
   patientName: string;
   patientSpecies: string;
@@ -170,21 +172,35 @@ export default function Transcript(props: TranscriptProps) {
                   </div>
                 </div>
               </div>
-              {hasAudio ? (
-                <div className="flex items-center space-x-2 justify-end">
-                  <DialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="bg-white/80 hover:border-red-100 hover:bg-red-100 hover:text-red-600"
-                    >
-                      <TrashSimple weight="bold" className="w-4 h-4 mr-2" />
-                      <p className="text-md font-medium">Delete file</p>
-                    </Button>
-                  </DialogTrigger>
-                </div>
-              ) : (
-                <p className="text-neutrals-8 italic">Audio deleted</p>
-              )}
+              <div className="flex items-center space-x-2 justify-end">
+                <RecordButton
+                  givenDocustream={props.docustream}
+                  afterUpload={() => {
+                    setTimeout(() => {
+                      const dsDate = props.docustream.start_time;
+                      const date = encodeURIComponent(new Date(dsDate).toString());
+                      window.location.href = `/dash/docustreams?date=${date}`;
+                    }, 500)
+                  }}
+                >
+                  <Button
+                    variant="outline"
+                    className="bg-white/80 hover:border-seafoam-100 hover:bg-seafoam-50 hover:text-seafoam-700 rounded-lg"
+                  >
+                    <Microphone weight="bold" className="w-4 h-4 mr-2" />
+                    <p className="text-md font-medium">Add more</p>
+                  </Button>
+                </RecordButton>
+                <Button
+                  disabled={!hasAudio}
+                  variant="outline"
+                  className="bg-white/80 hover:border-red-100 hover:bg-red-100 hover:text-red-600 rounded-lg"
+                  onClick={() => setIsOpen(true)}
+                >
+                  <TrashSimple weight="bold" className="w-4 h-4 mr-2" />
+                  <p className="text-md font-medium">Delete</p>
+                </Button>
+              </div>
             </div>
             <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full py-8 px-10">
               <div className="flex items-center justify-between">

@@ -52,6 +52,7 @@ function Page(): JSX.Element | undefined {
   const router = useRouter();
   const id = router.query.id;
   const tab = router.query.tab || "transcript";
+  const [docsReady, setDocsReady] = React.useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useMemo(() => new QueryClient(), []);
   const [_tab, setTab] = useQueryParam(
@@ -73,6 +74,7 @@ function Page(): JSX.Element | undefined {
 
   const documentsQuery = useQuery({
     queryKey: ["docustreams", id, "documents"],
+    refetchInterval: docsReady ? 60000 : 3000,
     queryFn: async () => {
       return await getDocustreamDocumentsWithContent(
         cookies.kreative_id_key,
@@ -88,59 +90,18 @@ function Page(): JSX.Element | undefined {
     },
   });
 
-  const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
-
-  const refetchDocument = useCallback(async () => {
-    if (fetchTimeoutIdRef.current) {
-      clearTimeout(fetchTimeoutIdRef.current);
-    }
-
-    let docsReady = true;
-
-    for (const doc of documentsQuery.data.documents) {
-      if (doc.status === "Generating") {
-        docsReady = false;
-      }
-    }
-
-    if (docsReady) {
-      return;
-    }
-
-    fetchTimeoutIdRef.current = setTimeout(async () => {
-      documentsQuery.refetch();
-
-      refetchDocument();
-    }, 3000);
-  }, [documentsQuery]);
-
   useEffect(() => {
-    if (!documentsQuery.data) {
-      return;
-    }
-
-    let docsReady = true;
+    if (!documentsQuery.data) return;
 
     for (const doc of documentsQuery.data.documents) {
       if (doc.status === "Generating") {
-        //console.log("Documents are still generating");
-        docsReady = false;
+        setDocsReady(false);
+        return;
       }
     }
 
-    console.log(docsReady);
-
-    if (!docsReady) {
-      console.log("Refetching documents");
-      refetchDocument();
-    }
-
-    return () => {
-      if (fetchTimeoutIdRef.current) {
-        clearTimeout(fetchTimeoutIdRef.current);
-      }
-    };
-  }, [documentsQuery?.data, refetchDocument]);
+    setDocsReady(true);
+  }, [documentsQuery?.data]);
 
   function handleStatusChange() {
     queryClient.invalidateQueries({ queryKey: ["docustreams", id] });
@@ -364,6 +325,7 @@ function Page(): JSX.Element | undefined {
               <Container className="mt-6">
                 <TabsContent value="transcript">
                   <Transcript
+                    docustream={data?.docustream}
                     patientName={data.docustream.patient?.name || "Unknown"}
                     patientSpecies={
                       data.docustream.patient?.species || "Unknown"

@@ -19,23 +19,32 @@ import {
   DownloadSimple,
   HandWaving,
 } from "@phosphor-icons/react/dist/ssr";
-import { createDocuStream, deleteDocuStream } from "@/lib/docustreams";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createDocuStream } from "@/lib/docustreams";
+import { useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useCookies } from "react-cookie";
-import SubmitDocustream from "@/components/docustreams/SubmitDocustream";
-import { isChrome, isFirefox, isMobile } from "react-device-detect";
+import { isChrome, isFirefox } from "react-device-detect";
 import { Player } from "@lottiefiles/react-lottie-player";
+import { getTotalAudioDuration } from "@/lib/utils";
+import { uploadAudioForDocustream } from "@/lib/audio";
+import IDocuStream from "@/types/IDocuStream";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
 
-export default function RecordButton() {
+interface RecordButtonProps {
+  givenDocustream?: IDocuStream;
+  afterUpload?: () => void;
+  triggerClassname?: string;
+  children: React.ReactNode;
+}
+
+export default function RecordButton(props: RecordButtonProps) {
   const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
-  const [docustream, setDocustream] = useState<any>(null);
+  const [open, setOpen] = useState(false);
   const [permission, setPermission] = useState(false);
   const [stream, setStream] = useState<any>(null);
   const mediaRecorder = useRef(null);
@@ -43,6 +52,7 @@ export default function RecordButton() {
   const [audioChunks, setAudioChunks] = useState<any>([]);
   const [audio, setAudio] = useState<any>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(true);
   const [progress, setProgress] = useState<number>(0);
   const audioRef = useRef(null);
@@ -58,14 +68,6 @@ export default function RecordButton() {
   );
 
   const clear = async () => {
-    if (stage === "creating" && docustream) {
-      await deleteDocuStream({
-        key: cookies.kreative_id_key,
-        id: docustream?.id,
-      });
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-    }
-
     setAudio(null);
     setAudioChunks([]);
     setDuration(0);
@@ -235,19 +237,6 @@ export default function RecordButton() {
     }
   }
 
-  const createDocustreamMutation = useMutation({
-    mutationFn: async (key: string) =>
-      await createDocuStream({
-        key,
-        startTime: trueStartTime.toUTCString(),
-      }),
-    onSuccess: async (data) => {
-      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-      setDocustream(data.docustream);
-      setStage("creating");
-    },
-  });
-
   const getDurationString = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -309,23 +298,17 @@ export default function RecordButton() {
 
   return (
     <Dialog
+      open={open}
       onOpenChange={async (value: boolean) => {
-        if (!value) {
-          await clear();
-        }
+        if (!value) await clear();
+        setOpen(value);
       }}
     >
-      <DialogTrigger>
-        <Button
-          size={"sm"}
-          variant="default"
-          className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
-          animated
-          onClick={async () => await startRecording()}
-        >
-          <Record weight="bold" size={12} className="mr-1.5 text-white" />
-          Record
-        </Button>
+      <DialogTrigger
+        className={props.triggerClassname}
+        onClick={async () => await startRecording()}
+      >
+        {props.children}
       </DialogTrigger>
       <DialogContent showDefaultClose={false} className="bg-neutrals-3">
         {stage === "recording" && (
@@ -448,20 +431,50 @@ export default function RecordButton() {
                   fullWidth
                   animatedSize="grow"
                   className="w-full mt-3"
-                  disabled={createDocustreamMutation.isPending}
+                  disabled={loading}
                   onClick={async () => {
-                    await createDocustreamMutation.mutateAsync(
-                      cookies.kreative_id_key
-                    );
+                    let docustream;
+
+                    if (!props.givenDocustream) {
+                      const response = await createDocuStream({
+                        key: cookies.kreative_id_key,
+                        startTime: trueStartTime.toUTCString(),
+                      });
+
+                      docustream = response.docustream;
+                    } else {
+                      docustream = props.givenDocustream;
+                    }
+
+                    let totalDuration = await getTotalAudioDuration([
+                      audioFile!,
+                    ]);
+                    if (!totalDuration || totalDuration === Infinity)
+                      totalDuration = duration;
+
+                    await uploadAudioForDocustream({
+                      key: cookies.kreative_id_key,
+                      docustreamId: docustream!.id,
+                      files: [audioFile!],
+                      length: totalDuration,
+                    });
+
+                    queryClient.invalidateQueries({
+                      queryKey: ["docustreams"],
+                    });
+
+                    setStage("done");
+
+                    if (props.afterUpload) props.afterUpload();
                   }}
                 >
-                  {createDocustreamMutation.isPending ? (
+                  {loading ? (
                     <div className="flex items-center justify-center">
                       <Spinner size="small" className="text-white" />
-                      <span className="ml-2">Creating Docustream...</span>
+                      <span className="ml-2">Uploading...</span>
                     </div>
                   ) : (
-                    "Upload and create Docustream"
+                    "Upload new audio"
                   )}
                 </Button>
                 {isFirefox && (
@@ -483,58 +496,51 @@ export default function RecordButton() {
             ) : null}
           </div>
         )}
-        {stage === "creating" && (
-          <div>
-            <DialogHeader>
-              <DialogTitle>Submit new Docustream</DialogTitle>
-              <DialogDescription>
-                Choose the note type for the notes you want to create and
-                submit.
-              </DialogDescription>
-            </DialogHeader>
-            <SubmitDocustream
-              docustream={docustream}
-              files={[audioFile!]}
-              fallbackDuration={duration}
-              onSuccess={(newDocustream: any) => {
-                setDocustream(newDocustream);
-                setStage("done");
-              }}
-            />
-          </div>
-        )}
         {stage === "done" && (
           <div>
             <DialogHeader>
               <DialogTitle>Your notes are generating 🔥</DialogTitle>
               <DialogDescription className="pb-4">
-                You will have your transcript, notes, and client facing email in
-                3-5 minutes.
+                {props.givenDocustream && (
+                  <span>
+                    {props.givenDocustream.title} is being processed and content
+                    from your new audio recording will be added to it.
+                  </span>
+                )}
+                {!props.givenDocustream && (
+                  <span>
+                    You will have your transcript and default document in less
+                    than a minute.
+                  </span>
+                )}
               </DialogDescription>
-              <div className="px-6 py-4 rounded-lg bg-white border border-neutrals-5 divide-y-2 space-y-1">
-                <div className="flex items-baseline justify-between">
-                  <p className="text-brand-forrest font-medium">Title</p>
-                  <p>{docustream?.title}</p>
-                </div>
-              </div>
-              <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
-                <DialogClose>
+              {props.givenDocustream && (
+                <DialogFooter>
+                  <p className="italic text-neutrals-7">
+                    Redirecting you to Docustreams list...
+                  </p>
+                </DialogFooter>
+              )}
+              {!props.givenDocustream && (
+                <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
+                  <DialogClose>
+                    <Button
+                      variant="ghost"
+                      className="w-full hover:bg-neutrals-5/70"
+                    >
+                      Close this dialog
+                    </Button>
+                  </DialogClose>
                   <Button
-                    variant="ghost"
-                    className="w-full hover:bg-neutrals-5/70"
+                    onClick={async () => {
+                      await clear();
+                      await startRecording();
+                    }}
                   >
-                    Close this dialog
+                    Record more audio
                   </Button>
-                </DialogClose>
-                <Button
-                  onClick={async () => {
-                    await clear();
-                    await startRecording();
-                  }}
-                >
-                  Record another Docustream
-                </Button>
-              </DialogFooter>
+                </DialogFooter>
+              )}
             </DialogHeader>
           </div>
         )}
