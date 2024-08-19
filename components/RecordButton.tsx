@@ -43,6 +43,7 @@ interface RecordButtonProps {
 export default function RecordButton(props: RecordButtonProps) {
   const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
+  const [open, setOpen] = useState(false);
   const [permission, setPermission] = useState(false);
   const [stream, setStream] = useState<any>(null);
   const mediaRecorder = useRef(null);
@@ -296,13 +297,13 @@ export default function RecordButton(props: RecordButtonProps) {
 
   return (
     <Dialog
+      open={open}
       onOpenChange={async (value: boolean) => {
-        if (!value) {
-          await clear();
-        }
+        if (!value) await clear();
+        setOpen(value);
       }}
     >
-      <DialogTrigger onClick={async () => await startRecording()}>
+      <DialogTrigger className="w-full" onClick={async () => await startRecording()}>
         {props.children}
       </DialogTrigger>
       <DialogContent showDefaultClose={false} className="bg-neutrals-3">
@@ -459,6 +460,7 @@ export default function RecordButton(props: RecordButtonProps) {
                     });
 
                     setStage("done");
+
                     if (props.afterUpload) props.afterUpload();
                   }}
                 >
@@ -510,7 +512,9 @@ export default function RecordButton(props: RecordButtonProps) {
               </DialogDescription>
               {props.givenDocustream && (
                 <DialogFooter>
-                  <p className="italic text-neutrals-7">Redirecting you to Docustreams list...</p>
+                  <p className="italic text-neutrals-7">
+                    Redirecting you to Docustreams list...
+                  </p>
                 </DialogFooter>
               )}
               {!props.givenDocustream && (
