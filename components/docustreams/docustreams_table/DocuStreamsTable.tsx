@@ -387,6 +387,7 @@ export default function DocuStreamsTable({
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {docustream && docustream?.status !== "Generating" && showingActive && (
               <RecordButton
+                triggerClassname="w-full"
                 givenDocustream={docustream}
                 afterUpload={() => {
                   setOpen(false);

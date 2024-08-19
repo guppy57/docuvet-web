@@ -37,6 +37,7 @@ const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
 interface RecordButtonProps {
   givenDocustream?: IDocuStream;
   afterUpload?: () => void;
+  triggerClassname?: string;
   children: React.ReactNode;
 }
 
@@ -304,7 +305,7 @@ export default function RecordButton(props: RecordButtonProps) {
       }}
     >
       <DialogTrigger
-        className="w-full"
+        className={props.triggerClassname}
         onClick={async () => await startRecording()}
       >
         {props.children}
