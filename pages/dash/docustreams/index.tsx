@@ -1,4 +1,4 @@
-import _ from "lodash";
+import _, { set } from "lodash";
 import { useEffect, useState } from "react";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
@@ -70,6 +70,7 @@ function WelcomeMessage({
 export default function DocuStreams() {
   const [account] = useAtom(accountStore);
   const [clinic] = useAtom(clinicStore);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [providerFilter, setProviderFilter] = useState("all");
   const [cookies] = useCookies(["kreative_id_key"]);
@@ -85,10 +86,11 @@ export default function DocuStreams() {
       if (new Date(decoded).toString() === "Invalid Date") return;
       setDate(new Date(decoded));
     }
-  }, [queryDate])
+  }, [queryDate]);
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", providerFilter, date],
+    refetchInterval: isGenerating ? 2000 : 60000,
     queryFn: async () => {
       const start = new Date(date! as Date);
       start.setHours(0, 0, 0, 0);
@@ -112,6 +114,17 @@ export default function DocuStreams() {
       }
     },
   });
+
+  useEffect(() => {
+    if (!data?.docustreams) return;
+
+    const numOfGenerating = _.filter(data?.docustreams, (docustream) => {
+      return docustream.status === "Generating";
+    }).length;
+
+    if (numOfGenerating === 0) setIsGenerating(false);
+    else setIsGenerating(true);
+  }, [data?.docustreams]);
 
   const providers = useQuery({
     queryKey: ["providersList"],
@@ -224,7 +237,7 @@ export default function DocuStreams() {
                   onSelect={(value) => {
                     if (value) {
                       setDate(value);
-                      setQueryDate(encodeURIComponent(value));
+                      setQueryDate(encodeURIComponent(value.toString()));
                     }
                   }}
                   initialFocus

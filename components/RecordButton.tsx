@@ -303,7 +303,10 @@ export default function RecordButton(props: RecordButtonProps) {
         setOpen(value);
       }}
     >
-      <DialogTrigger className="w-full" onClick={async () => await startRecording()}>
+      <DialogTrigger
+        className="w-full"
+        onClick={async () => await startRecording()}
+      >
         {props.children}
       </DialogTrigger>
       <DialogContent showDefaultClose={false} className="bg-neutrals-3">
@@ -438,9 +441,9 @@ export default function RecordButton(props: RecordButtonProps) {
                       });
 
                       docustream = response.docustream;
+                    } else {
+                      docustream = props.givenDocustream;
                     }
-
-                    docustream = props.givenDocustream;
 
                     let totalDuration = await getTotalAudioDuration([
                       audioFile!,
