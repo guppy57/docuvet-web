@@ -137,7 +137,7 @@ export default function DocuStreams() {
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="docustreams" gradientType="regular" />
-      <div className="pb-24 min-h-screen">
+      <div className="pb-24 min-h-screen pt-12">
         <Container>
           <PageHeader>
             <WelcomeMessage

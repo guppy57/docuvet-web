@@ -151,7 +151,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
             <Container>
               <Link
                 href="/dash/archive"
-                className="text-md text-neutrals-10 flex items-center space-x-2 pt-10 pb-4"
+                className="text-md text-neutrals-10 flex items-center space-x-2 pt-20 pb-4"
               >
                 <CaretLeft size={13} weight="bold" />
                 <span>Your archive</span>

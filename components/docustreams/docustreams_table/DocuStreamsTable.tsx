@@ -171,7 +171,13 @@ export default function DocuStreamsTable({
             return docustream.status === "Completed";
           })}
         />
-        <SheetContent side="right" className="w-[600px]">
+        <SheetContent
+          side="right"
+          className="w-[600px]"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+          }}
+        >
           <ScrollArea className="h-full overflow-y-auto">
             <SheetHeader className="flex flex-col items-start mt-6 mb-6">
               <svg
@@ -385,36 +391,38 @@ export default function DocuStreamsTable({
                 </div>
               )}
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
-            {docustream && docustream?.status !== "Generating" && showingActive && (
-              <RecordButton
-                triggerClassname="w-full"
-                givenDocustream={docustream}
-                afterUpload={() => {
-                  setOpen(false);
-                }}
-              >
-                <motion.div
-                  whileHover={{
-                    scale: 0.97,
-                    transition: { duration: 0.1 },
+            {docustream &&
+              docustream?.status !== "Generating" &&
+              showingActive && (
+                <RecordButton
+                  triggerClassname="w-full"
+                  givenDocustream={docustream}
+                  afterUpload={() => {
+                    setOpen(false);
                   }}
-                  whileTap={{ scale: 0.92 }}
-                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
                 >
-                  <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-seafoam-50">
-                      <Microphone
-                        weight="bold"
-                        className="w-6 h-6 text-brand-forrest"
-                      />
+                  <motion.div
+                    whileHover={{
+                      scale: 0.97,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
+                  >
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <Microphone
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        Continue recording
+                      </p>
                     </div>
-                    <p className="font-medium text-neutrals-13">
-                      Continue recording
-                    </p>
-                  </div>
-                </motion.div>
-              </RecordButton>
-            )}
+                  </motion.div>
+                </RecordButton>
+              )}
             {(docustream?.status === "Completed" ||
               docustream?.status === "Ready") && (
               <div className="mb-3">
