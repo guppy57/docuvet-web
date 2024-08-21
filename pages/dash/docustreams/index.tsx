@@ -1,4 +1,4 @@
-import _, { set } from "lodash";
+import _ from "lodash";
 import { useEffect, useState } from "react";
 import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
@@ -15,7 +15,7 @@ import {
   getDocuStreamsForProvider,
 } from "@/lib/docustreams";
 import { getProviders } from "@/lib/users";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -37,6 +37,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
+import { ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
 
 function WelcomeMessage({
   firstName,
@@ -73,12 +74,14 @@ export default function DocuStreams() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [providerFilter, setProviderFilter] = useState("all");
+  const [refreshing, setRefreshing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const [date, setDate] = useState<Date>(new Date());
   const [queryDate, setQueryDate] = useQueryParam(
     "date",
     withDefault(StringParam, "")
   );
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (queryDate) {
@@ -185,7 +188,7 @@ export default function DocuStreams() {
                   setProviderFilter(value);
                 }}
               >
-                <SelectTrigger className="w-[200px] bg-white">
+                <SelectTrigger className="w-[200px] bg-white/70">
                   <SelectValue placeholder="Theme" />
                 </SelectTrigger>
                 <SelectContent>
@@ -222,7 +225,7 @@ export default function DocuStreams() {
                 <Button
                   variant={"outline"}
                   className={cn(
-                    "w-[200px] justify-start text-left font-normal",
+                    "w-[200px] justify-start text-left font-normal bg-white/70",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -244,6 +247,15 @@ export default function DocuStreams() {
                 />
               </PopoverContent>
             </Popover>
+            <Button size="icon" variant="secondary" className="h-10 w-10 bg-white/70" onClick={async () => {
+              setRefreshing(true);
+              queryClient.invalidateQueries({
+                queryKey: ["docustreams", providerFilter, date],
+              });
+              setTimeout(() => setRefreshing(false), 1000);
+            }}>
+              <ArrowClockwise weight="bold" className={cn("h-[1.1rem] w-[1.1rem] text-neutrals-10", refreshing ? "animate-spin" : null)} />
+            </Button>
           </div>
           <DocuStreamsTable
             data={data}
