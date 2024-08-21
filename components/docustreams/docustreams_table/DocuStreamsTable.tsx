@@ -83,38 +83,6 @@ export default function DocuStreamsTable({
   return (
     <div>
       <Sheet open={open} onOpenChange={setOpen}>
-        {showingActive && (
-          <div>
-            <div className="flex items-center justify-between rounded-full text-medicalblue-700 my-6">
-              <div className="flex items-center justify-start space-x-1.5">
-                <Brain weight="bold" className="h-6 w-6" />
-                <span className="text-xl font-bold">Generating</span>
-              </div>
-              <div className="text-sm text-medicalblue-700 flex items-center justify-center font-bold">
-                {!isPending ? (
-                  <p>
-                    {
-                      _.filter(data?.docustreams, (docustream) => {
-                        return docustream.status === "Generating";
-                      }).length
-                    }
-                  </p>
-                ) : (
-                  "0"
-                )}
-              </div>
-            </div>
-            <DataTable
-              hideSearch={true}
-              onRowClick={handleRowClick}
-              columns={columns}
-              isLoading={isPending}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "Generating";
-              })}
-            />
-          </div>
-        )}
         <div className="flex items-center justify-between rounded-full text-seafoam-700 my-6">
           <div className="flex items-center justify-start space-x-1.5">
             <FlagCheckered weight="bold" className="h-6 w-6" />
@@ -125,7 +93,10 @@ export default function DocuStreamsTable({
               <p>
                 {
                   _.filter(data?.docustreams, (docustream) => {
-                    return docustream.status === "Ready";
+                    return (
+                      docustream.status === "Ready" ||
+                      docustream.status === "Generating"
+                    );
                   }).length
                 }
               </p>
@@ -140,7 +111,7 @@ export default function DocuStreamsTable({
           onRowClick={handleRowClick}
           isLoading={isPending}
           data={_.filter(data?.docustreams, (docustream) => {
-            return docustream.status === "Ready";
+            return docustream.status === "Ready" || docustream.status === "Generating";
           })}
         />
         <div className="flex items-center justify-between rounded-full text-[#4DAE2A] my-6">
