@@ -10,6 +10,7 @@ import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
+import { default as MobileDSTable } from "@/components/docustreams/docustreams_table_mobile/DocuStreamsTable";
 import {
   getDocuStreamsForClinic,
   getDocuStreamsForProvider,
@@ -287,12 +288,22 @@ export default function DocuStreams() {
               />
             </Button>
           </div>
-          <DocuStreamsTable
-            data={data}
-            isPending={isPending}
-            isSuccess={isSuccess}
-            showingActive={true}
-          />
+          <div className="hidden sm:block">
+            <DocuStreamsTable
+              data={data}
+              isPending={isPending}
+              isSuccess={isSuccess}
+              showingActive={true}
+            />
+          </div>
+          <div className="block sm:hidden">
+            <MobileDSTable
+              data={data}
+              isPending={isPending}
+              isSuccess={isSuccess}
+              showingActive={true}
+            />
+          </div>
         </Container>
       </div>
     </Authenticate>
