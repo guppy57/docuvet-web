@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/popover";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import { ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
+import TruncatedText from "@/components/TruncatedText";
 
 function WelcomeMessage({
   firstName,
@@ -210,8 +211,21 @@ export default function DocuStreams() {
                                 {provider.lastName.charAt(0)}
                               </AvatarFallback>
                             </Avatar>
-                            <p>
-                              {provider.firstName} {provider.lastName}
+                            <p className="hidden xs:block">
+                              <TruncatedText
+                                text={
+                                  provider.firstName + " " + provider.lastName
+                                }
+                                maxLength={13}
+                              />
+                            </p>
+                            <p className="block xs:hidden">
+                              <TruncatedText
+                                text={
+                                  provider.firstName + " " + provider.lastName
+                                }
+                                maxLength={8}
+                              />
                             </p>
                           </div>
                         </SelectItem>
@@ -225,12 +239,17 @@ export default function DocuStreams() {
                 <Button
                   variant={"outline"}
                   className={cn(
-                    "w-[200px] justify-start text-left font-normal bg-white/70",
+                    "w-[90px] sm:w-[180px] justify-start text-left font-normal bg-white/70",
                     !date && "text-muted-foreground"
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
+                  <p className="hidden sm:block">
+                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                  </p>
+                  <p className="block sm:hidden">
+                    {date ? format(date, "M/d") : <span>Pick a date</span>}
+                  </p>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
@@ -247,14 +266,25 @@ export default function DocuStreams() {
                 />
               </PopoverContent>
             </Popover>
-            <Button size="icon" variant="secondary" className="h-10 w-10 bg-white/70" onClick={async () => {
-              setRefreshing(true);
-              queryClient.invalidateQueries({
-                queryKey: ["docustreams", providerFilter, date],
-              });
-              setTimeout(() => setRefreshing(false), 1000);
-            }}>
-              <ArrowClockwise weight="bold" className={cn("h-[1.1rem] w-[1.1rem] text-neutrals-10", refreshing ? "animate-spin" : null)} />
+            <Button
+              size="icon"
+              variant="secondary"
+              className="min-h-10 min-w-10 bg-white/70"
+              onClick={async () => {
+                setRefreshing(true);
+                queryClient.invalidateQueries({
+                  queryKey: ["docustreams", providerFilter, date],
+                });
+                setTimeout(() => setRefreshing(false), 1000);
+              }}
+            >
+              <ArrowClockwise
+                weight="bold"
+                className={cn(
+                  "h-[1.1rem] w-[1.1rem] text-neutrals-10",
+                  refreshing ? "animate-spin" : null
+                )}
+              />
             </Button>
           </div>
           <DocuStreamsTable

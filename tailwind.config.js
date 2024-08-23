@@ -22,6 +22,7 @@ module.exports = {
     },
     extend: {
       screens: {
+        "xs": "390px",
         "2xl": "1400px",
       },
       typography: {
