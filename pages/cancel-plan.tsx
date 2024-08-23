@@ -44,9 +44,9 @@ export default function OffboardingIndex(): JSX.Element {
         </div>
       </div>
       <Container className="sm:hidden block pt-12 py-20">
-        {step === 3 && <OffboardingSurvey setStep={setStep} />}
+        {step === 1 && <OffboardingSurvey setStep={setStep} />}
         {step === 2 && <ConfirmCancellation setStep={setStep} />}
-        {step === 1 && <Complete />}
+        {step === 3 && <Complete />}
       </Container>
     </Authenticate>
   );

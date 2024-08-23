@@ -3,9 +3,9 @@ import he from "he";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
-import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import IDocumentType from "@/types/IDocumentType";
 import { getCategoryStyles } from "@/lib/utils";
+import TruncatedText from "@/components/TruncatedText";
 
 export const columns: ColumnDef<IDocumentType>[] = [
   {
@@ -32,11 +32,18 @@ export const columns: ColumnDef<IDocumentType>[] = [
       const documentType = row.original;
 
       return (
-        <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5">
-          <span role="img" aria-label="Document Type Emoji Icon" className="mr-2">
-          {he.decode(documentType.emoji_icon!)}
+        <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5 flex items-center justify-start">
+          <span
+            role="img"
+            aria-label="Document Type Emoji Icon"
+            className="mr-2"
+          >
+            {he.decode(documentType.emoji_icon!)}
           </span>
-          {documentType.name}
+          <p className="hidden sm:block">{documentType.name}</p>
+          <p className="block sm:hidden">
+            <TruncatedText text={documentType.name!} maxLength={10} />
+          </p>
         </h3>
       );
     },

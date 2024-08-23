@@ -74,7 +74,7 @@ export default function PDFCustomizationOptions() {
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-8 mt-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-12">
         <div className="col-span-1">
           <h3 className="pb-2 text-xl font-bold tracking-tight">
             Display custom text in top right
@@ -114,7 +114,7 @@ export default function PDFCustomizationOptions() {
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-8 mt-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-12">
         <div className="col-span-1 flex items-center justify-between">
           <h3 className="pb-2 text-xl font-bold tracking-tight">
             Include Docustream summary?
@@ -142,7 +142,7 @@ export default function PDFCustomizationOptions() {
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-8 mt-12">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-12">
         <div className="col-span-1">
           <div className="col-span-1 flex items-start justify-between">
             <div>
