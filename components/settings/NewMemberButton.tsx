@@ -114,7 +114,7 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add new member</DialogTitle>
+            <DialogTitle className="text-left">Add new member</DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

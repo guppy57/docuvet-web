@@ -162,14 +162,14 @@ export default function TeamSection(props: TeamSectionProps) {
         </DropdownMenu>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit roles for {props.name}</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-left">Edit roles for {props.name}</DialogTitle>
+            <DialogDescription className="text-left">
               Providers count towards licenses you&apos;re billed for. Admins
               have full access to manage your clinic details, billing, and note
               types.
             </DialogDescription>
             {props.isSelf && (
-              <DialogDescription className="italic">
+              <DialogDescription className="italic text-left">
                 Since you&apos;re an admin, you cannot remove yourself as an
                 administrator. Please submit a request with our team with the
                 chat in the bottom right.

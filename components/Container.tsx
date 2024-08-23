@@ -4,7 +4,7 @@ export default function Container({ children, className }: { children: React.Rea
   return (
     <main
       className={cn(
-        "max-w-[--max-width] mx-auto z-20 relative px-4 min-[740px]:px-0",
+        "max-w-[--max-width] mx-auto z-20 relative px-4 min-[840px]:px-0",
         className
       )}
     >

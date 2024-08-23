@@ -96,7 +96,7 @@ export default function EditRoleForm(props: EditRoleFormProps) {
         onSubmit={roleForm.handleSubmit(onRoleFormSubmit)}
         className="space-y-6"
       >
-        <div className="grid grid-cols-2 gap-2 pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-4">
           <FormField
             control={roleForm.control}
             name="role"
@@ -160,7 +160,7 @@ export default function EditRoleForm(props: EditRoleFormProps) {
           />
         </div>
         <DialogFooter>
-          <DialogClose id="edit_roles_close_btn" asChild>
+          <DialogClose id="edit_roles_close_btn" asChild className="w-full mt-2 sm:w-auto sm:mt-0">
             <Button type="button" variant="secondary" animated>
               Close
             </Button>
