@@ -42,7 +42,7 @@ export default function BillingContent(props: BillingContentProps) {
 
   return (
     <div>
-      <div className="grid grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
         <div className="col-span-1">
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
             Your subscription
@@ -74,7 +74,7 @@ export default function BillingContent(props: BillingContentProps) {
         </div>
       </div>
       <SectionDivider />
-      <div className="grid grid-cols-3 gap-0">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-0">
         <div className="col-span-2">
           <h2 className="pb-2 text-2xl font-bold tracking-tight">
             Manage your subscription

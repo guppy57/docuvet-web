@@ -71,7 +71,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             alt="Kreative DocuVet app icon in hybrid colorway "
           />
           <h3 className="text-xl font-bold tracking-tight">
-            Kreative DocuVet Pro
+            DocuVet Pro
           </h3>
         </div>
         <SubscriptionPill status={props.status} plan_type={props.plan_type} />
