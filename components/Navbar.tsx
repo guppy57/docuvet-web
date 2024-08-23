@@ -1,4 +1,5 @@
-import React from "react";
+import { cn } from "@/lib/utils";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -96,6 +97,15 @@ export default function Navbar(props: NavbarProps): JSX.Element {
     performLogout();
   };
 
+  const [colorChange, setColorchange] = useState(false);
+
+  const changeNavbarColor = () => {
+    if (window.scrollY >= 10) setColorchange(true);
+    else setColorchange(false);
+  };
+
+  window.addEventListener("scroll", changeNavbarColor);
+
   return (
     <div>
       <CommandDialog open={open} onOpenChange={setOpen}>
@@ -122,14 +132,19 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-      <div className="animated sticky backdrop-blur-lg">
-        {props.gradientType === "fullPageGreen" && (
-          <div className="background-gradient-green animated" />
-        )}
-        {props.gradientType === "regular" && (
-          <div className="background-gradient animated" />
-        )}
-        <nav className="relative z-30 flex w-[100%] items-center justify-between p-4">
+      {props.gradientType === "fullPageGreen" && (
+        <div className="background-gradient-green animated" />
+      )}
+      {props.gradientType === "regular" && (
+        <div className="background-gradient animated" />
+      )}
+      <div className="fixed w-full top-0 right-0 z-[100]">
+        <nav
+          className={cn(
+            "flex w-[100%] items-center justify-between p-4",
+            colorChange ? "backdrop-blur-lg border-b border-black/5" : ""
+          )}
+        >
           <Link href="/dash/docustreams">
             <motion.div
               className="flex items-center"

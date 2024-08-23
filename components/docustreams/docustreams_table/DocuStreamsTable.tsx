@@ -83,38 +83,6 @@ export default function DocuStreamsTable({
   return (
     <div>
       <Sheet open={open} onOpenChange={setOpen}>
-        {showingActive && (
-          <div>
-            <div className="flex items-center justify-between rounded-full text-medicalblue-700 my-6">
-              <div className="flex items-center justify-start space-x-1.5">
-                <Brain weight="bold" className="h-6 w-6" />
-                <span className="text-xl font-bold">Generating</span>
-              </div>
-              <div className="text-sm text-medicalblue-700 flex items-center justify-center font-bold">
-                {!isPending ? (
-                  <p>
-                    {
-                      _.filter(data?.docustreams, (docustream) => {
-                        return docustream.status === "Generating";
-                      }).length
-                    }
-                  </p>
-                ) : (
-                  "0"
-                )}
-              </div>
-            </div>
-            <DataTable
-              hideSearch={true}
-              onRowClick={handleRowClick}
-              columns={columns}
-              isLoading={isPending}
-              data={_.filter(data?.docustreams, (docustream) => {
-                return docustream.status === "Generating";
-              })}
-            />
-          </div>
-        )}
         <div className="flex items-center justify-between rounded-full text-seafoam-700 my-6">
           <div className="flex items-center justify-start space-x-1.5">
             <FlagCheckered weight="bold" className="h-6 w-6" />
@@ -125,7 +93,10 @@ export default function DocuStreamsTable({
               <p>
                 {
                   _.filter(data?.docustreams, (docustream) => {
-                    return docustream.status === "Ready";
+                    return (
+                      docustream.status === "Ready" ||
+                      docustream.status === "Generating"
+                    );
                   }).length
                 }
               </p>
@@ -140,7 +111,7 @@ export default function DocuStreamsTable({
           onRowClick={handleRowClick}
           isLoading={isPending}
           data={_.filter(data?.docustreams, (docustream) => {
-            return docustream.status === "Ready";
+            return docustream.status === "Ready" || docustream.status === "Generating";
           })}
         />
         <div className="flex items-center justify-between rounded-full text-[#4DAE2A] my-6">
@@ -171,7 +142,13 @@ export default function DocuStreamsTable({
             return docustream.status === "Completed";
           })}
         />
-        <SheetContent side="right" className="w-[600px]">
+        <SheetContent
+          side="right"
+          className="w-[600px]"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+          }}
+        >
           <ScrollArea className="h-full overflow-y-auto">
             <SheetHeader className="flex flex-col items-start mt-6 mb-6">
               <svg
@@ -385,36 +362,38 @@ export default function DocuStreamsTable({
                 </div>
               )}
             <div className="border-t border-neutrals-5 pb-6 mt-6" />
-            {docustream && docustream?.status !== "Generating" && showingActive && (
-              <RecordButton
-                triggerClassname="w-full"
-                givenDocustream={docustream}
-                afterUpload={() => {
-                  setOpen(false);
-                }}
-              >
-                <motion.div
-                  whileHover={{
-                    scale: 0.97,
-                    transition: { duration: 0.1 },
+            {docustream &&
+              docustream?.status !== "Generating" &&
+              showingActive && (
+                <RecordButton
+                  triggerClassname="w-full"
+                  givenDocustream={docustream}
+                  afterUpload={() => {
+                    setOpen(false);
                   }}
-                  whileTap={{ scale: 0.92 }}
-                  className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
                 >
-                  <div className="flex justify-start items-center space-x-2.5">
-                    <div className="p-2 rounded-lg bg-seafoam-50">
-                      <Microphone
-                        weight="bold"
-                        className="w-6 h-6 text-brand-forrest"
-                      />
+                  <motion.div
+                    whileHover={{
+                      scale: 0.97,
+                      transition: { duration: 0.1 },
+                    }}
+                    whileTap={{ scale: 0.92 }}
+                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
+                  >
+                    <div className="flex justify-start items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-seafoam-50">
+                        <Microphone
+                          weight="bold"
+                          className="w-6 h-6 text-brand-forrest"
+                        />
+                      </div>
+                      <p className="font-medium text-neutrals-13">
+                        Continue recording
+                      </p>
                     </div>
-                    <p className="font-medium text-neutrals-13">
-                      Continue recording
-                    </p>
-                  </div>
-                </motion.div>
-              </RecordButton>
-            )}
+                  </motion.div>
+                </RecordButton>
+              )}
             {(docustream?.status === "Completed" ||
               docustream?.status === "Ready") && (
               <div className="mb-3">

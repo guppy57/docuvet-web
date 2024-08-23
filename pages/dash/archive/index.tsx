@@ -22,7 +22,7 @@ export default function ArchivePage() {
   return (
     <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
       <Navbar activeLink="archive" gradientType="regular" />
-      <div className="pb-24 min-h-screen">
+      <div className="pb-24 pt-12 min-h-screen">
         <Container>
           <PageHeader>
             <h1 className="text-3xl font-bold pt-3 tracking-tight">

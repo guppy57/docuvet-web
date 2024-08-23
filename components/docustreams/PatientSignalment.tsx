@@ -176,7 +176,7 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
             </Button>
           </div>
         </div>
-        <div className="font-medium tracking-tight text-md grid grid-cols-6 gap-2 pl-1">
+        <div className="font-medium tracking-tight text-md flex justify-between items-center gap-2 pl-1 pr-8">
           <div>
             <p className={labelStyle}>Name</p>
             <p className={cn(valueStyle, "flex items-center justify-start")}>

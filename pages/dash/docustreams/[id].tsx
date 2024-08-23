@@ -157,8 +157,10 @@ function Page(): JSX.Element | undefined {
           <div>
             <Container>
               <Link
-                href="/dash/docustreams"
-                className="text-md text-neutrals-10 flex items-center space-x-2 pt-10 pb-4"
+                href={`/dash/docustreams?date=${encodeURIComponent(
+                  start_time.toString()
+                )}`}
+                className="text-md text-neutrals-10 flex items-center space-x-2 pt-20 pb-4"
               >
                 <CaretLeft size={13} weight="bold" />
                 <span>Docustreams</span>

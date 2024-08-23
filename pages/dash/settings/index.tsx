@@ -33,7 +33,7 @@ export default function Settings() {
     <Authenticate permissions={["DOCUVET_BASE"]}>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
-        <h1 className="pt-10 text-3xl font-bold tracking-tight">Settings</h1>
+        <h1 className="pt-24 text-3xl font-bold tracking-tight">Settings</h1>
       </Container>
       <Tabs defaultValue={tab} className="block w-full">
         <div className="w-full border-b-2 border-b-black/10 pt-0">
