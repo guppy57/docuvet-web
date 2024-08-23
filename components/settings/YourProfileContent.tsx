@@ -105,7 +105,7 @@ export default function YourProfileContent() {
             onSubmit={form.handleSubmit(onSubmit)}
             className="grid grid-cols-2 gap-4"
           >
-            <div className="col-span-1">
+            <div className="col-span-2 sm:col-span-1">
               <FormField
                 control={form.control}
                 name="title"
@@ -135,13 +135,8 @@ export default function YourProfileContent() {
                   </FormItem>
                 )}
               />
-              <div className="flex justify-start mt-4">
-                <Button type="submit" animated>
-                  Update profile
-                </Button>
-              </div>
             </div>
-            <div className="col-span-1">
+            <div className="col-span-2 sm:col-span-1">
               <FormField
                 control={form.control}
                 name="speciesServed"
@@ -179,12 +174,17 @@ export default function YourProfileContent() {
                 )}
               />
             </div>
+            <div className="flex justify-start mt-4">
+              <Button type="submit" animated>
+                Update profile
+              </Button>
+            </div>
           </form>
         </Form>
       </div>
       <SectionDivider />
       <div className="grid grid-cols-2">
-        <div className="col-span-1">
+        <div className="col-span-2 md:col-span-1">
           <h2 className="text-2xl font-bold tracking-tight pb-2">
             Account details
           </h2>
@@ -206,7 +206,7 @@ export default function YourProfileContent() {
             </Button>
           </div>
         </div>
-        <div className="col-span-1 flex justify-end pt-3">
+        <div className="col-span-2 sm:col-span-1 flex justify-center sm:justify-end pt-8 sm:pt-3">
           <svg
             className="h-7 w-auto"
             viewBox="0 0 113 17"
@@ -300,7 +300,7 @@ export default function YourProfileContent() {
           have been processed. This will help you ensure that your audio files
           are removed from our servers without having to manually delete them.
         </p>
-        <div className="w-1/2">
+        <div className="w-full sm:w-1/2">
           {isPending && <ChangeTitleSkeleton />}
           {isSuccess && data && (
             <AutoDeleteForm
