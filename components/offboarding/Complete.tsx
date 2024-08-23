@@ -6,7 +6,7 @@ export default function Complete() {
   const { performLogout } = useLogout();
 
   return (
-    <div className="flex flex-col items-center text-center max-w-[65%] ml-16 -mt-8">
+    <div className="flex flex-col items-center text-center max-w-full sm:max-w-[65%] ml-0 mt-0 sm:ml-16 sm:-mt-8">
       <SealCheck className="text-brand-seafoam mb-6" size={100} />
       <h1 className="text-3xl font-bold tracking-tight">
         You have successfully cancelled your subscription to Kreative DocuVet.

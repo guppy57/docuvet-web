@@ -5,6 +5,7 @@ import Navbar from "@/components/onboarding/Navbar";
 import OffboardingSurvey from "@/components/offboarding/Survey";
 import ConfirmCancellation from "@/components/offboarding/Confirm";
 import Complete from "@/components/offboarding/Complete";
+import Container from "@/components/Container";
 
 export default function OffboardingIndex(): JSX.Element {
   const [step, setStep] = useState(1);
@@ -30,7 +31,7 @@ export default function OffboardingIndex(): JSX.Element {
   return (
     <Authenticate permissions={["DOCUVET_BASE"]}>
       <Navbar gradientStyle="2" />
-      <div className="mx-auto my-24 grid max-w-6xl grid-cols-4">
+      <div className="hidden sm:grid mx-auto my-24 max-w-6xl grid-cols-4">
         <div className="col-span-1 pt-6">
           {step === 1 && <VerticalSteps steps={steps[1]} />}
           {step === 2 && <VerticalSteps steps={steps[2]} />}
@@ -42,6 +43,11 @@ export default function OffboardingIndex(): JSX.Element {
           {step === 3 && <Complete />}
         </div>
       </div>
+      <Container className="sm:hidden block pt-12 py-20">
+        {step === 3 && <OffboardingSurvey setStep={setStep} />}
+        {step === 2 && <ConfirmCancellation setStep={setStep} />}
+        {step === 1 && <Complete />}
+      </Container>
     </Authenticate>
   );
 }
