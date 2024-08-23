@@ -16,14 +16,14 @@ module.exports = {
     container: {
       center: true,
       padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
     },
     fontFamily: {
       sans: ["Satoshi", "sans-serif", "system-ui"],
     },
     extend: {
+      screens: {
+        "2xl": "1400px",
+      },
       typography: {
       DEFAULT: {
         css: {
