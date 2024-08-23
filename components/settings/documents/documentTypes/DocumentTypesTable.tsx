@@ -8,7 +8,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { Dialog, DialogContent, DialogClose } from "@/components/ui/dialog2";
+import {
+  Dialog,
+  DialogContent,
+  DialogClose,
+  DialogOverlay,
+} from "@/components/ui/dialog2";
 import {
   Select,
   SelectContent,
@@ -166,7 +171,7 @@ export default function DocumentTypesTable({
                 </Tooltip>
               </div>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-start sm:items-center space-x-4">
               <div className="mb-4">
                 <p className="text-md font-medium text-neutrals-8">Icon</p>
                 <Popover>
@@ -190,7 +195,7 @@ export default function DocumentTypesTable({
                   </PopoverContent>
                 </Popover>
               </div>
-              <div className="grid grid-cols-2 gap-4 flex-grow">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow">
                 <div className="border-b-2 border-b-black mb-4">
                   <p className="text-md font-medium text-neutrals-8">Name</p>
                   <Input
@@ -249,16 +254,18 @@ export default function DocumentTypesTable({
               </div>
             </div>
           </TooltipProvider>
-          <p className="text-md font-medium text-neutrals-8">Instructions</p>
+          <p className="pt-6 sm:pt-0 text-md font-medium text-neutrals-8">
+            Instructions
+          </p>
           <Tiptap
             additionalStyles={{
               border: "1px solid #E5E7EB",
               borderRadius: "0.25rem",
               backgroundColor: "rgba(255,255,255,0.5)",
               marginTop: 12,
-              maxHeight: isMobile ? "35rem" : "50rem",
               overflowY: "scroll",
             }}
+            className="max-h-[15rem] md:max-h-[25rem] xl:max-h-[30rem]"
             hideSkeleton={true}
             content={getHTML(documentType?.instructions || "")}
             onChange={(tiptapJSON: string) => {

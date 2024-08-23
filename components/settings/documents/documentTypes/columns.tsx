@@ -41,8 +41,11 @@ export const columns: ColumnDef<IDocumentType>[] = [
             {he.decode(documentType.emoji_icon!)}
           </span>
           <p className="hidden sm:block">{documentType.name}</p>
-          <p className="block sm:hidden">
+          <p className="hidden min-[390px]:block sm:hidden">
             <TruncatedText text={documentType.name!} maxLength={10} />
+          </p>
+          <p className="block min-[390px]:hidden sm:hidden">
+            <TruncatedText text={documentType.name!} maxLength={6} />
           </p>
         </h3>
       );

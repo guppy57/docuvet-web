@@ -1,4 +1,5 @@
 import _ from "lodash";
+import { cn } from "@/lib/utils";
 import { useEditor, EditorContent } from "@tiptap/react";
 import Document from "@tiptap/extension-document";
 import Paragraph from "@tiptap/extension-paragraph";
@@ -9,6 +10,7 @@ import TiptapSkeleton from "./TiptapSkeleton";
 interface TiptapProps {
   maxHeight?: string;
   additionalStyles?: any;
+  className?: string;
   hideSkeleton?: boolean;
   content: string | undefined | null;
   onChange: any;
@@ -43,7 +45,7 @@ const Tiptap = (props: TiptapProps) => {
           whiteSpace: "pre-line",
         }}
         editor={editor}
-        className="bg-transparent"
+        className={cn("bg-transparent", props.className)}
       />
     </div>
   );
