@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Authenticate from "@/components/Authenticate";
-import Navbar from "@/components/Navbar";
+import Navbar from "@/components/onboarding/Navbar";
 import Container from "@/components/Container";
 import {
   Tabs,
