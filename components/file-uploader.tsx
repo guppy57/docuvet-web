@@ -1,4 +1,5 @@
 import * as React from "react";
+import Image from "next/image";
 import { X, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import Dropzone, {
   type DropzoneProps,
@@ -287,14 +288,21 @@ interface FileCardProps {
 function FileCard({ file, progress, onRemove }: FileCardProps) {
   return (
     <div className="relative flex items-center space-x-4">
-      <div className="flex flex-1 space-x-4">
-        <DSAudioFile className="w-12 h-12" />
-        <div className="flex w-full flex-col gap-2">
+      <div className="flex flex-1 items-center">
+        <DSAudioFile className="w-12 h-12 hidden sm:block" />
+        <Image
+          src={"/ds-audiofile.webp"}
+          alt="audio file"
+          width={30}
+          height={42}
+          className="w-14 h-14 drop-shadow-md block sm:hidden"
+        />
+        <div className="flex w-full flex-col ml-3">
           <div className="space-y-px">
-            <p className="line-clamp-1 text-sm font-medium text-foreground/80">
+            <p className="line-clamp-1 text-md text-foreground/80 font-bold">
               {file.name}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {formatBytes(file.size)}
             </p>
           </div>

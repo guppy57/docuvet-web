@@ -9,6 +9,16 @@ import {
   DialogClose,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerTrigger,
+  DrawerClose,
+} from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import {
   Record,
@@ -45,6 +55,7 @@ export default function RecordButton(props: RecordButtonProps) {
   const queryClient = useQueryClient();
   const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [permission, setPermission] = useState(false);
   const [stream, setStream] = useState<any>(null);
   const mediaRecorder = useRef(null);
@@ -297,254 +308,513 @@ export default function RecordButton(props: RecordButtonProps) {
   }, [audioRef, audio]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={async (value: boolean) => {
-        if (!value) await clear();
-        setOpen(value);
-      }}
-    >
-      <DialogTrigger
-        className={props.triggerClassname}
-        onClick={async () => await startRecording()}
-      >
-        {props.children}
-      </DialogTrigger>
-      <DialogContent showDefaultClose={false} className="bg-neutrals-3">
-        {stage === "recording" && (
-          <div>
-            <DialogHeader className="flex flex-row items-center justify-between">
-              <DialogTitle className="flex items-center justify-start">
-                <Record
-                  weight="fill"
-                  size={24}
-                  className={`mr-2 text-red-500 ${
-                    recordingStatus === "recording"
-                      ? "animate-pulse"
-                      : "opacity-50"
-                  }`}
-                />
-                {`${getDurationString(duration)}`}
-              </DialogTitle>
-              {(recordingStatus === "recording" ||
-                recordingStatus === "paused") && (
-                <div className="flex items-center justify-center space-x-1">
-                  {recordingStatus === "paused" ? (
-                    <Button variant="ghost" onClick={resumeRecording}>
-                      <Play
-                        weight="bold"
-                        size={20}
-                        className="text-brand-forrest"
-                      />
-                    </Button>
-                  ) : (
-                    <Button variant="ghost" onClick={pauseRecording}>
-                      <Pause
-                        weight="bold"
-                        size={20}
-                        className="text-brand-forrest"
-                      />
-                    </Button>
-                  )}
-                  <Button
-                    variant={"ghost"}
-                    onClick={stopRecording}
-                    type="button"
-                    className="text-red-500"
-                  >
-                    <Stop weight="bold" size={20} />
-                  </Button>
-                  <DialogClose>
-                    <Button
-                      variant="ghost"
-                      onClick={async () => await clear()}
-                      type="button"
-                      className="text-neutrals-8"
-                    >
-                      <TrashSimple weight="bold" size={20} />
-                    </Button>
-                  </DialogClose>
-                </div>
-              )}
-              {audio && (
-                <div className="flex items-center justify-center space-x-1">
-                  {isPaused ? (
-                    <Button variant="ghost" onClick={togglePaused}>
-                      <Play
-                        weight="bold"
-                        size={20}
-                        className="text-brand-forrest"
-                      />
-                    </Button>
-                  ) : (
-                    <Button variant="ghost" onClick={togglePaused}>
-                      <Pause
-                        weight="bold"
-                        size={20}
-                        className="text-brand-forrest"
-                      />
-                    </Button>
-                  )}
-                  <a download="New Recording" href={audio}>
-                    <Button
-                      variant={"ghost"}
-                      type="button"
-                      className="text-red-500"
-                    >
-                      <DownloadSimple
-                        weight="bold"
-                        size={20}
-                        className="text-brand-forrest"
-                      />
-                    </Button>
-                  </a>
-                  <DialogClose>
-                    <Button
-                      variant="ghost"
-                      onClick={async () => await clear()}
-                      type="button"
-                      className="text-neutrals-8"
-                    >
-                      <TrashSimple weight="bold" size={20} />
-                    </Button>
-                  </DialogClose>
-                </div>
-              )}
-            </DialogHeader>
-            <div>
-              <Player
-                src="/waveform3.json"
-                className="w-full"
-                loop
-                ref={playerRef}
-              />
-            </div>
-            {audio ? (
-              <div className="audio-container">
-                <audio ref={audioRef} src={audio} controls={false}></audio>
-                <Progress
-                  value={progress}
-                  className="w-full mt-4 h-3"
-                  max={100}
-                />
-                <Button
-                  fullWidth
-                  animatedSize="grow"
-                  className="w-full mt-3"
-                  disabled={loading}
-                  onClick={async () => {
-                    let docustream;
-
-                    if (!props.givenDocustream) {
-                      const response = await createDocuStream({
-                        key: cookies.kreative_id_key,
-                        startTime: trueStartTime.toUTCString(),
-                      });
-
-                      docustream = response.docustream;
-                    } else {
-                      docustream = props.givenDocustream;
-                    }
-
-                    let totalDuration = await getTotalAudioDuration([
-                      audioFile!,
-                    ]);
-                    if (!totalDuration || totalDuration === Infinity)
-                      totalDuration = duration;
-
-                    await uploadAudioForDocustream({
-                      key: cookies.kreative_id_key,
-                      docustreamId: docustream!.id,
-                      files: [audioFile!],
-                      length: totalDuration,
-                    });
-
-                    queryClient.invalidateQueries({
-                      queryKey: ["docustreams"],
-                    });
-
-                    setStage("done");
-
-                    if (props.afterUpload) props.afterUpload();
-                  }}
-                >
-                  {loading ? (
-                    <div className="flex items-center justify-center">
-                      <Spinner size="small" className="text-white" />
-                      <span className="ml-2">Uploading...</span>
-                    </div>
-                  ) : (
-                    "Upload new audio"
-                  )}
-                </Button>
-                {isFirefox && (
-                  <Alert className="mt-4">
-                    <HandWaving
-                      weight="bold"
-                      size={20}
-                      className="text-neutrals-10"
+    <div>
+      <div className="hidden sm:block">
+        <Dialog
+          open={open}
+          onOpenChange={async (value: boolean) => {
+            if (!value) await clear();
+            setOpen(value);
+          }}
+        >
+          <DialogTrigger
+            className={props.triggerClassname}
+            onClick={async () => await startRecording()}
+          >
+            {props.children}
+          </DialogTrigger>
+          <DialogContent showDefaultClose={false} className="bg-neutrals-3">
+            {stage === "recording" && (
+              <div>
+                <DialogHeader className="flex flex-row items-center justify-between">
+                  <DialogTitle className="flex items-center justify-start">
+                    <Record
+                      weight="fill"
+                      size={24}
+                      className={`mr-2 text-red-500 ${
+                        recordingStatus === "recording"
+                          ? "animate-pulse"
+                          : "opacity-50"
+                      }`}
                     />
-                    <AlertTitle>Quick note about Firefox browsers</AlertTitle>
-                    <AlertDescription>
-                      We detected you&apos;re recording with Firefox. Please
-                      note that recordings in Firefox will be quieter than other
-                      browsers.
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </div>
-            ) : null}
-          </div>
-        )}
-        {stage === "done" && (
-          <div>
-            <DialogHeader>
-              <DialogTitle>Your notes are generating 🔥</DialogTitle>
-              <DialogDescription className="pb-4">
-                {props.givenDocustream && (
-                  <span>
-                    {props.givenDocustream.title} is being processed and content
-                    from your new audio recording will be added to it.
-                  </span>
-                )}
-                {!props.givenDocustream && (
-                  <span>
-                    You will have your transcript and default document in less
-                    than a minute.
-                  </span>
-                )}
-              </DialogDescription>
-              {props.givenDocustream && (
-                <DialogFooter>
-                  <p className="italic text-neutrals-7">
-                    Redirecting you to Docustreams list...
-                  </p>
-                </DialogFooter>
-              )}
-              {!props.givenDocustream && (
-                <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
-                  <DialogClose>
+                    {`${getDurationString(duration)}`}
+                  </DialogTitle>
+                  {(recordingStatus === "recording" ||
+                    recordingStatus === "paused") && (
+                    <div className="flex items-center justify-center space-x-1">
+                      {recordingStatus === "paused" ? (
+                        <Button variant="ghost" onClick={resumeRecording}>
+                          <Play
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" onClick={pauseRecording}>
+                          <Pause
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      )}
+                      <Button
+                        variant={"ghost"}
+                        onClick={stopRecording}
+                        type="button"
+                        className="text-red-500"
+                      >
+                        <Stop weight="bold" size={20} />
+                      </Button>
+                      <DialogClose>
+                        <Button
+                          variant="ghost"
+                          onClick={async () => await clear()}
+                          type="button"
+                          className="text-neutrals-8"
+                        >
+                          <TrashSimple weight="bold" size={20} />
+                        </Button>
+                      </DialogClose>
+                    </div>
+                  )}
+                  {audio && (
+                    <div className="flex items-center justify-center space-x-1">
+                      {isPaused ? (
+                        <Button variant="ghost" onClick={togglePaused}>
+                          <Play
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" onClick={togglePaused}>
+                          <Pause
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      )}
+                      <a download="New Recording" href={audio}>
+                        <Button
+                          variant={"ghost"}
+                          type="button"
+                          className="text-red-500"
+                        >
+                          <DownloadSimple
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      </a>
+                      <DialogClose>
+                        <Button
+                          variant="ghost"
+                          onClick={async () => await clear()}
+                          type="button"
+                          className="text-neutrals-8"
+                        >
+                          <TrashSimple weight="bold" size={20} />
+                        </Button>
+                      </DialogClose>
+                    </div>
+                  )}
+                </DialogHeader>
+                <div>
+                  <Player
+                    src="/waveform3.json"
+                    className="w-full"
+                    loop
+                    ref={playerRef}
+                  />
+                </div>
+                {audio ? (
+                  <div className="audio-container">
+                    <audio ref={audioRef} src={audio} controls={false}></audio>
+                    <Progress
+                      value={progress}
+                      className="w-full mt-4 h-3"
+                      max={100}
+                    />
                     <Button
-                      variant="ghost"
-                      className="w-full hover:bg-neutrals-5/70"
+                      fullWidth
+                      animatedSize="grow"
+                      className="w-full mt-3"
+                      disabled={loading}
+                      onClick={async () => {
+                        let docustream;
+
+                        if (!props.givenDocustream) {
+                          const response = await createDocuStream({
+                            key: cookies.kreative_id_key,
+                            startTime: trueStartTime.toUTCString(),
+                          });
+
+                          docustream = response.docustream;
+                        } else {
+                          docustream = props.givenDocustream;
+                        }
+
+                        let totalDuration = await getTotalAudioDuration([
+                          audioFile!,
+                        ]);
+                        if (!totalDuration || totalDuration === Infinity)
+                          totalDuration = duration;
+
+                        await uploadAudioForDocustream({
+                          key: cookies.kreative_id_key,
+                          docustreamId: docustream!.id,
+                          files: [audioFile!],
+                          length: totalDuration,
+                        });
+
+                        queryClient.invalidateQueries({
+                          queryKey: ["docustreams"],
+                        });
+
+                        setStage("done");
+
+                        if (props.afterUpload) props.afterUpload();
+                      }}
                     >
-                      Close this dialog
+                      {loading ? (
+                        <div className="flex items-center justify-center">
+                          <Spinner size="small" className="text-white" />
+                          <span className="ml-2">Uploading...</span>
+                        </div>
+                      ) : (
+                        "Upload new audio"
+                      )}
                     </Button>
-                  </DialogClose>
-                  <Button
-                    onClick={async () => {
-                      await clear();
-                      await startRecording();
-                    }}
-                  >
-                    Record more audio
-                  </Button>
-                </DialogFooter>
-              )}
-            </DialogHeader>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
+                    {isFirefox && (
+                      <Alert className="mt-4">
+                        <HandWaving
+                          weight="bold"
+                          size={20}
+                          className="text-neutrals-10"
+                        />
+                        <AlertTitle>
+                          Quick note about Firefox browsers
+                        </AlertTitle>
+                        <AlertDescription>
+                          We detected you&apos;re recording with Firefox. Please
+                          note that recordings in Firefox will be quieter than
+                          other browsers.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            )}
+            {stage === "done" && (
+              <div>
+                <DialogHeader>
+                  <DialogTitle>Your notes are generating 🔥</DialogTitle>
+                  <DialogDescription className="pb-4">
+                    {props.givenDocustream && (
+                      <span>
+                        {props.givenDocustream.title} is being processed and
+                        content from your new audio recording will be added to
+                        it.
+                      </span>
+                    )}
+                    {!props.givenDocustream && (
+                      <span>
+                        You will have your transcript and default document in
+                        less than a minute.
+                      </span>
+                    )}
+                  </DialogDescription>
+                  {props.givenDocustream && (
+                    <DialogFooter>
+                      <p className="italic text-neutrals-7">
+                        Redirecting you to Docustreams list...
+                      </p>
+                    </DialogFooter>
+                  )}
+                  {!props.givenDocustream && (
+                    <DialogFooter className="grid grid-cols-2 gap-2 pt-4">
+                      <DialogClose>
+                        <Button
+                          variant="ghost"
+                          className="w-full hover:bg-neutrals-5/70"
+                        >
+                          Close this dialog
+                        </Button>
+                      </DialogClose>
+                      <Button
+                        onClick={async () => {
+                          await clear();
+                          await startRecording();
+                        }}
+                      >
+                        Record more audio
+                      </Button>
+                    </DialogFooter>
+                  )}
+                </DialogHeader>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+      <div className="block sm:hidden">
+        <Drawer
+          open={mobileOpen}
+          onOpenChange={async (value: boolean) => {
+            if (!value) await clear();
+            setMobileOpen(value);
+          }}
+        >
+          <DrawerTrigger
+            className={props.triggerClassname}
+            onClick={async () => await startRecording()}
+          >
+            {props.children}
+          </DrawerTrigger>
+          <DrawerContent className="bg-neutrals-3">
+            {stage === "recording" && (
+              <div>
+                <DrawerHeader className="flex flex-row items-center justify-between">
+                  <DrawerTitle className="flex items-center justify-start">
+                    <Record
+                      weight="fill"
+                      size={24}
+                      className={`mr-2 text-red-500 ${
+                        recordingStatus === "recording"
+                          ? "animate-pulse"
+                          : "opacity-50"
+                      }`}
+                    />
+                    {`${getDurationString(duration)}`}
+                  </DrawerTitle>
+                  {(recordingStatus === "recording" ||
+                    recordingStatus === "paused") && (
+                    <div className="flex items-center justify-center space-x-1">
+                      {recordingStatus === "paused" ? (
+                        <Button variant="ghost" onClick={resumeRecording}>
+                          <Play
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" onClick={pauseRecording}>
+                          <Pause
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      )}
+                      <Button
+                        variant={"ghost"}
+                        onClick={stopRecording}
+                        type="button"
+                        className="text-red-500"
+                      >
+                        <Stop weight="bold" size={20} />
+                      </Button>
+                      <DrawerClose>
+                        <Button
+                          variant="ghost"
+                          onClick={async () => await clear()}
+                          type="button"
+                          className="text-neutrals-8"
+                        >
+                          <TrashSimple weight="bold" size={20} />
+                        </Button>
+                      </DrawerClose>
+                    </div>
+                  )}
+                  {audio && (
+                    <div className="flex items-center justify-center space-x-1">
+                      {isPaused ? (
+                        <Button variant="ghost" onClick={togglePaused}>
+                          <Play
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" onClick={togglePaused}>
+                          <Pause
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      )}
+                      <a download="New Recording" href={audio}>
+                        <Button
+                          variant={"ghost"}
+                          type="button"
+                          className="text-red-500"
+                        >
+                          <DownloadSimple
+                            weight="bold"
+                            size={20}
+                            className="text-brand-forrest"
+                          />
+                        </Button>
+                      </a>
+                      <DrawerClose>
+                        <Button
+                          variant="ghost"
+                          onClick={async () => await clear()}
+                          type="button"
+                          className="text-neutrals-8"
+                        >
+                          <TrashSimple weight="bold" size={20} />
+                        </Button>
+                      </DrawerClose>
+                    </div>
+                  )}
+                </DrawerHeader>
+                  <Player
+                    src="/waveform3.json"
+                    className="w-full"
+                    loop
+                    ref={playerRef}
+                  />
+                {audio ? (
+                  <div className="audio-container px-4 pb-12">
+                    <audio ref={audioRef} src={audio} controls={false}></audio>
+                    <Progress
+                      value={progress}
+                      className="w-full mt-4 h-3"
+                      max={100}
+                    />
+                    <Button
+                      fullWidth
+                      animatedSize="grow"
+                      className="w-full mt-3"
+                      disabled={loading}
+                      onClick={async () => {
+                        let docustream;
+
+                        if (!props.givenDocustream) {
+                          const response = await createDocuStream({
+                            key: cookies.kreative_id_key,
+                            startTime: trueStartTime.toUTCString(),
+                          });
+
+                          docustream = response.docustream;
+                        } else {
+                          docustream = props.givenDocustream;
+                        }
+
+                        let totalDuration = await getTotalAudioDuration([
+                          audioFile!,
+                        ]);
+                        if (!totalDuration || totalDuration === Infinity)
+                          totalDuration = duration;
+
+                        await uploadAudioForDocustream({
+                          key: cookies.kreative_id_key,
+                          docustreamId: docustream!.id,
+                          files: [audioFile!],
+                          length: totalDuration,
+                        });
+
+                        queryClient.invalidateQueries({
+                          queryKey: ["docustreams"],
+                        });
+
+                        setStage("done");
+
+                        if (props.afterUpload) props.afterUpload();
+                      }}
+                    >
+                      {loading ? (
+                        <div className="flex items-center justify-center">
+                          <Spinner size="small" className="text-white" />
+                          <span className="ml-2">Uploading...</span>
+                        </div>
+                      ) : (
+                        "Upload new audio"
+                      )}
+                    </Button>
+                    {isFirefox && (
+                      <Alert className="mt-4">
+                        <HandWaving
+                          weight="bold"
+                          size={20}
+                          className="text-neutrals-10"
+                        />
+                        <AlertTitle>
+                          Quick note about Firefox browsers
+                        </AlertTitle>
+                        <AlertDescription>
+                          We detected you&apos;re recording with Firefox. Please
+                          note that recordings in Firefox will be quieter than
+                          other browsers.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            )}
+            {stage === "done" && (
+              <div>
+                <DrawerHeader>
+                  <DrawerTitle>Your notes are generating 🔥</DrawerTitle>
+                  <DrawerDescription className="pb-4">
+                    {props.givenDocustream && (
+                      <span>
+                        {props.givenDocustream.title} is being processed and
+                        content from your new audio recording will be added to
+                        it.
+                      </span>
+                    )}
+                    {!props.givenDocustream && (
+                      <span>
+                        You will have your transcript and default document in
+                        less than a minute.
+                      </span>
+                    )}
+                  </DrawerDescription>
+                  {props.givenDocustream && (
+                    <DrawerFooter>
+                      <p className="italic text-neutrals-7">
+                        Redirecting you to Docustreams list...
+                      </p>
+                    </DrawerFooter>
+                  )}
+                  {!props.givenDocustream && (
+                    <DrawerFooter className="grid grid-cols-2 gap-2 pt-4">
+                      <DrawerClose>
+                        <Button
+                          variant="ghost"
+                          className="w-full hover:bg-neutrals-5/70"
+                        >
+                          Close this Drawer
+                        </Button>
+                      </DrawerClose>
+                      <Button
+                        onClick={async () => {
+                          await clear();
+                          await startRecording();
+                        }}
+                      >
+                        Record more audio
+                      </Button>
+                    </DrawerFooter>
+                  )}
+                </DrawerHeader>
+              </div>
+            )}
+          </DrawerContent>
+        </Drawer>
+      </div>
+    </div>
   );
 }
