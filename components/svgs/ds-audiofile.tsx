@@ -6,7 +6,7 @@ export function DSAudioFile({ className }: ISVGProps): JSX.Element {
     <svg
       viewBox="0 0 33 42"
       fill="none"
-      className={cn("h-14 w-auto drop-shadow-md", className)}
+      className={cn("w-full h-auto max-w-[42px] drop-shadow-md", className)}
       xmlns="http://www.w3.org/2000/svg"
     >
       <g filter="url(#filter0_i_1082_906)">

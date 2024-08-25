@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ColumnDef } from "@tanstack/react-table";
 import IDocuStream from "@/types/IDocuStream";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,13 @@ export const columns: ColumnDef<IDocuStream>[] = [
 
       return (
         <div className="flex justify-start items-center space-x-2.5">
-          <DSAudioFile />
+          <Image
+            src={"/ds-audiofile.webp"}
+            alt="audio file"
+            width={30}
+            height={30}
+            className="w-full h-auto max-w-[42px] drop-shadow-md"
+          />
           <div className="flex flex-col flex-wrap">
             <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5 flex items-center justify-start">
               {docustream.title}

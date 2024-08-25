@@ -6,6 +6,7 @@ import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStr
 import { useCookies } from "react-cookie";
 import  { useQuery } from "@tanstack/react-query";
 import { getArchivedDocuStreams } from "@/lib/docustreams";
+import { default as MobileDSTable } from "@/components/docustreams/docustreams_table_mobile/DocuStreamsTable";
 
 export default function ArchivePage() {
   const [cookies] = useCookies(["kreative_id_key"]);
@@ -29,12 +30,22 @@ export default function ArchivePage() {
               Your Archive
             </h1>
           </PageHeader>
-          <DocuStreamsTable
-            data={data}
-            isPending={isPending}
-            isSuccess={isSuccess}
-            showingActive={false}
-          />
+          <div className="hidden sm:block">
+            <DocuStreamsTable
+              data={data}
+              isPending={isPending}
+              isSuccess={isSuccess}
+              showingActive={false}
+            />
+          </div>
+          <div className="block sm:hidden">
+            <MobileDSTable
+              data={data}
+              isPending={isPending}
+              isSuccess={isSuccess}
+              showingActive={false}
+            />
+          </div>
         </Container>
       </div>
     </Authenticate>

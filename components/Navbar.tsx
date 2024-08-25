@@ -18,7 +18,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  Record,
   UploadSimple,
   Archive,
   Microphone,
@@ -271,7 +270,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
                       animated
                     >
-                      <Record
+                      <Microphone
                         weight="bold"
                         size={12}
                         className="mr-0 sm:mr-1.5 text-white"
@@ -288,7 +287,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
                       animated
                     >
-                      <Record
+                      <Microphone
                         weight="bold"
                         size={12}
                         className="mr-0 sm:mr-1.5 text-white"
