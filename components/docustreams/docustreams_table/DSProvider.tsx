@@ -9,10 +9,12 @@ export default function DSRowRight({
   provider_id,
   className,
   prefix = "by",
+  showText = true,
 }: {
   provider_id: number;
   className?: string;
   prefix?: string;
+  showText?: boolean;
 }) {
   const [cookies] = useCookies(["kreative_id_key"]);
 
@@ -54,10 +56,12 @@ export default function DSRowRight({
                 {provider.lastName.charAt(0)}
               </AvatarFallback>
             </Avatar>
-            <span className="text-neutrals-13 font-medium">
-              {provider.prefix === "Dr." ? "Dr. " : ""}
-              {`${provider.firstName} ${provider.lastName}`}
-            </span>
+            {showText && (
+              <span className="text-neutrals-13 font-medium">
+                {provider.prefix === "Dr." ? "Dr. " : ""}
+                {`${provider.firstName} ${provider.lastName}`}
+              </span>
+            )}
           </div>
         </div>
       </div>
