@@ -68,7 +68,7 @@ export default function Document(props: DocumentProps) {
           iconInt={props.patientIcon}
           className="w-5 h-5 mr-1.5"
         />
-        {props.patient.name}
+        <span className="hidden min-[475px]:block">{props.patient.name}</span>
       </div>
     ),
     [props]
@@ -332,7 +332,7 @@ export default function Document(props: DocumentProps) {
       <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full pt-6 pb-12 px-10">
         <div className="flex items-center justify-between">
           {PatientTag}
-          <div className="flex items-center justify-end space-x-1">
+          <div className="flex items-center justify-end space-x-0.5 min-[475px]:space-x-1">
             <ScoringPanel
               documentId={props.document.id}
               docustreamId={props.docustreamId}
@@ -459,7 +459,7 @@ export default function Document(props: DocumentProps) {
             </TooltipProvider>
           </div>
         </div>
-        <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+        <h2 className="text-2xl text-center font-bold tracking-tight mb-3 sm:mb-6 pt-4 sm:pt-0">
           <span role="img" aria-label="emoji" className="mr-2 text-[1.6rem]">
             {he.decode(props.document.document_type_emoji_icon)}
           </span>

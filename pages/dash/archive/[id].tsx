@@ -154,16 +154,18 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                 className="text-md text-neutrals-10 flex items-center space-x-2 pt-20 pb-4"
               >
                 <CaretLeft size={13} weight="bold" />
-                <span>Your archive</span>
+                <span>Archive</span>
               </Link>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <CalendarIcon
-                    month={getMonth(
-                      new Date(data.docustream?.start_time).getMonth()
-                    ).slice(0, 3)}
-                    day={new Date(data.docustream?.start_time).getDate()}
-                  />
+              <div className="block sm:flex items-center justify-between">
+                <div className="flex items-start sm:items-center space-x-3">
+                  <div className="pt-2 sm:pt-0">
+                    <CalendarIcon
+                      month={getMonth(
+                        new Date(data.docustream?.start_time).getMonth()
+                      ).slice(0, 3)}
+                      day={new Date(data.docustream?.start_time).getDate()}
+                    />
+                  </div>
                   <div className="space-y-0.5">
                     <h2 className="text-[26px] font-bold tracking-tight">
                       {data.docustream?.title}
@@ -188,11 +190,80 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                           </span>
                         )}
                       </p>
-                      <DSProvider provider_id={data.docustream.provider_id} />
+                      <DSProvider
+                        provider_id={data.docustream.provider_id}
+                        showText={false}
+                        className="block sm:hidden"
+                      />
+                      <DSProvider
+                        provider_id={data.docustream.provider_id}
+                        showText={true}
+                        className="hidden sm:block"
+                      />
+                    </div>
+                    <div className="flex sm:hidden space-x-6 flex-wrap text-black/80 text-xl pt-4">
+                      <div
+                        className="flex justify-start items-center space-x-2.5"
+                        onClick={async () => {
+                          await updateDocuStream({
+                            key: cookies.kreative_id_key,
+                            id: parseInt(id!.toString()),
+                            data: {
+                              is_active: true,
+                            },
+                          });
+                          await queryClient.invalidateQueries({
+                            queryKey: ["docustreams"],
+                          });
+
+                          window.location.href = `/dash/docustreams/${id}`;
+                        }}
+                      >
+                        <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                          <ArrowCounterClockwise
+                            size={16}
+                            className="mr-1"
+                            weight={"bold"}
+                          />
+                          Restore
+                        </div>
+                      </div>
+                      {id && (
+                        <div className="text-md flex items-center justify-end space-x-6">
+                          <EditDSButton
+                            docustreamId={parseInt(id.toString())}
+                            queryKey={["docustreams", id.toString()]}
+                            parentCallback={handleEdit}
+                          >
+                            <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                              <PencilSimpleLine
+                                size={16}
+                                className="mr-1"
+                                weight={"bold"}
+                              />
+                              Edit
+                            </div>
+                          </EditDSButton>
+                          <DeleteDSButton
+                            docustreamId={parseInt(id.toString())}
+                            parentCallback={handleDelete}
+                            isArchived={true}
+                          >
+                            <div className="flex items-center justify-center space-x-1 hover:underline hover:cursor-pointer">
+                              <Trash
+                                size={16}
+                                className="mr-1"
+                                weight={"bold"}
+                              />
+                              Delete
+                            </div>
+                          </DeleteDSButton>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
-                <div className="flex space-x-4 flex-wrap text-black/80">
+                <div className="hidden sm:flex space-x-4 flex-wrap text-black/80">
                   <div
                     className="flex justify-start items-center space-x-2.5"
                     onClick={async () => {

@@ -47,8 +47,8 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
   );
 
   const queryClient = useQueryClient();
-  const labelStyle = "font-regular text-xs tracking-tight";
-  const valueStyle = "text-seafoam-700";
+  const labelStyle = "font-regular text-sm sm:text-xs tracking-tight";
+  const valueStyle = "text-seafoam-700 text-lg sm:text-md";
 
   const speciesIcon = (species: string) => {
     switch (species) {
@@ -153,7 +153,7 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
               onClick={handleCopy}
               className={`${
                 hasMouse ? "opacity-100" : "opacity-0"
-              } transition-opacity ease-in-out delay-0 duration-300`}
+              } transition-opacity ease-in-out delay-0 duration-300 opacity-100 sm:opacity-0`}
             >
               <Copy size={15} weight="bold" className="text-neutrals-8" />
             </Button>
@@ -162,7 +162,7 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
               variant="ghost"
               className={`${
                 hasMouse ? "opacity-100" : "opacity-0"
-              } transition-opacity ease-in-out delay-0 duration-300`}
+              } transition-opacity ease-in-out delay-0 duration-300 opacity-100 sm:opacity-0`}
               onClick={() => {
                 setOriginal(patient);
                 setOpen(true);
@@ -176,7 +176,7 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
             </Button>
           </div>
         </div>
-        <div className="font-medium tracking-tight text-md flex justify-between items-center gap-2 pl-1 pr-8">
+        <div className="font-medium tracking-tight text-md grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-6 gap-2 pl-1 pr-8">
           <div>
             <p className={labelStyle}>Name</p>
             <p className={cn(valueStyle, "flex items-center justify-start")}>
@@ -233,7 +233,7 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
         <h3 className="text-xl font-bold text-neutrals-10">
           Edit Patient Signalment
         </h3>
-        <div className="grid grid-cols-3 gap-2 gap-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 gap-y-4">
           <div>
             <div className="flex items-center justify-start mb-1 text-seafoam-900">
               <HandWaving size="15" weight="bold" className="mr-1" />

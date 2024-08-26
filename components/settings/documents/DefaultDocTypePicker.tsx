@@ -57,7 +57,7 @@ export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
         Our AI will create this document for each Docustream you record
         automatically.
       </p>
-      <div className="grid grid-cols-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2">
         {isLoading && <Skeleton className="h-8 w-full" />}
         {isSuccess && data && (
           <Select

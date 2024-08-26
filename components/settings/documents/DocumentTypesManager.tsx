@@ -25,15 +25,12 @@ export default function DocumentTypesManager() {
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-4 pb-6">
-        <div className="col-span-1">
-          <h2 className="text-2xl font-bold tracking-tight">
-            Your Document Types
-          </h2>
-        </div>
-        <div className="col-span-1 flex items-center justify-end">
+      <div className="flex items-center justify-between pb-6">
+          <h2 className="text-2xl font-bold tracking-tight">Document Types</h2>
           <CreateNewDocTypeButton
-            prebuiltDocumentTypes={PrebuiltDocumentTypesQuery?.data?.document_types || []}
+            prebuiltDocumentTypes={
+              PrebuiltDocumentTypesQuery?.data?.document_types || []
+            }
             prebuiltIsPending={PrebuiltDocumentTypesQuery?.isPending}
           >
             <Button
@@ -42,10 +39,10 @@ export default function DocumentTypesManager() {
               animated
             >
               <Plus weight="bold" className="mr-2" color="white" />
-              New Document Type
+              <p className="hidden sm:block">New Document Type</p>
+              <p className="block sm:hidden">Add new</p>
             </Button>
           </CreateNewDocTypeButton>
-        </div>
       </div>
       <DocumentTypesTable data={data} isPending={isPending} />
     </div>

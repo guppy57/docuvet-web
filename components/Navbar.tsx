@@ -18,7 +18,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-  Record,
   UploadSimple,
   Archive,
   Microphone,
@@ -240,9 +239,9 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       <UploadSimple
                         weight="bold"
                         size={12}
-                        className="mr-1.5 text-white"
+                        className="mr-0 sm:mr-1.5 text-white"
                       />
-                      Upload
+                      <span className="hidden sm:block">Upload</span>
                     </Button>
                   </AudioUploadButton>
                 )}
@@ -257,13 +256,13 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       <UploadSimple
                         weight="bold"
                         size={12}
-                        className="mr-1.5 text-white"
+                        className="mr-0 sm:mr-1.5 text-white"
                       />
-                      Upload
+                      <span className="hidden sm:block">Upload</span>
                     </Button>
                   </ProviderOnlyDialog>
                 )}
-                {isProvider && !isMobile && (
+                {isProvider && (
                   <RecordButton>
                     <Button
                       size={"sm"}
@@ -271,34 +270,14 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
                       animated
                     >
-                      <Record
+                      <Microphone
                         weight="bold"
                         size={12}
-                        className="mr-1.5 text-white"
+                        className="mr-0 sm:mr-1.5 text-white"
                       />
-                      Record
+                      <span className="hidden sm:block">Record</span>
                     </Button>
                   </RecordButton>
-                )}
-                {isProvider && isMobile && (
-                  <DownloadAppDialog
-                    message="For the best recording experience on
-            your phone, we have a fully featured mobile app that's included with your subscription. Download it now!"
-                  >
-                    <Button
-                      size={"sm"}
-                      variant="default"
-                      className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
-                      animated
-                    >
-                      <Record
-                        weight="bold"
-                        size={12}
-                        className="mr-1.5 text-white"
-                      />
-                      Record
-                    </Button>
-                  </DownloadAppDialog>
                 )}
                 {!isProvider && (
                   <ProviderOnlyDialog message="Recording audio is currently a feature that only Providers can use. If there has been a mistake, please contact your administrator or reach us at Kreative Support.">
@@ -308,12 +287,12 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                       className="text-xs h-6 rounded-full flex items-center justify-center bg-brand-deepocean hover:bg-medicalblue-700"
                       animated
                     >
-                      <Record
+                      <Microphone
                         weight="bold"
                         size={12}
-                        className="mr-1.5 text-white"
+                        className="mr-0 sm:mr-1.5 text-white"
                       />
-                      Record
+                      <span className="hidden sm:block">Record</span>
                     </Button>
                   </ProviderOnlyDialog>
                 )}

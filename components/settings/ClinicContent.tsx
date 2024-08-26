@@ -411,7 +411,7 @@ export default function ClinicContent(props: ClinicContentProps) {
             below.
           </span>
         </p>
-        <div className="w-1/2">
+        <div className="w-full sm:w-1/2">
           {isPending && <ChangeTitleSkeleton />}
           {isSuccess && data && (
             <ClinicAutoDeleteForm

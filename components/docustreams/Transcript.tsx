@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useState, useMemo } from "react";
 import {
   Tooltip,
@@ -152,9 +153,16 @@ export default function Transcript(props: TranscriptProps) {
         {isPending && <TranscriptSkeleton />}
         {isSuccess && (
           <div>
-            <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full px-5 py-3 mb-2 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <DSAudioFile className="h-16" />
+            <div className="rounded-xl bg-white/70 border border-neutrals-4 w-full px-5 py-3 mb-2 flex flex-col min-[740px]:flex-row items-center justify-between">
+              <div className="flex items-start min-[740px]:items-center gap-3 w-full min-[740px]:w-auto">
+                <DSAudioFile className="h-16 hidden min-[740px]:block" />
+                <Image
+                  src={"/ds-audiofile.webp"}
+                  alt="audio file"
+                  width={30}
+                  height={42}
+                  className="w-auto h-[3.2rem] drop-shadow-md block min-[740px]:hidden"
+                />
                 <div>
                   <p className="text-lg font-bold">{audioFileName}</p>
                   <div className="flex items-center justify-start space-x-2">
@@ -162,30 +170,35 @@ export default function Transcript(props: TranscriptProps) {
                       provider_id={props.provider_id}
                       prefix="recorded by"
                     />
-                    <p>for</p>
+                    <p className="hidden min-[560px]:block">for</p>
                     <PatientAvatar
                       speciesName={props.patientSpecies}
                       iconInt={props.patientIcon}
-                      className="w-5 h-5"
+                      className="w-5 h-5 hidden min-[560px]:block"
                     />
-                    <p>{props.patientName}</p>
+                    <p className="hidden min-[560px]:block">
+                      {props.patientName}
+                    </p>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center space-x-2 justify-end">
+              <div className="grid grid-cols-2 min-[740px]:flex items-center space-x-2 justify-end w-full min-[740px]:w-auto pt-4 min-[740px]:pt-0">
                 <RecordButton
+                  triggerClassname="w-full min-[740px]:w-auto"
                   givenDocustream={props.docustream}
                   afterUpload={() => {
                     setTimeout(() => {
                       const dsDate = props.docustream.start_time;
-                      const date = encodeURIComponent(new Date(dsDate).toString());
+                      const date = encodeURIComponent(
+                        new Date(dsDate).toString()
+                      );
                       window.location.href = `/dash/docustreams?date=${date}`;
-                    }, 500)
+                    }, 500);
                   }}
                 >
                   <Button
                     variant="outline"
-                    className="bg-white/80 hover:border-seafoam-100 hover:bg-seafoam-50 hover:text-seafoam-700 rounded-lg"
+                    className="bg-white/80 hover:border-seafoam-100 hover:bg-seafoam-50 hover:text-seafoam-700 rounded-lg w-full min-[740px]:w-auto"
                   >
                     <Microphone weight="bold" className="w-4 h-4 mr-2" />
                     <p className="text-md font-medium">Add more</p>
@@ -263,7 +276,7 @@ export default function Transcript(props: TranscriptProps) {
                   </TooltipProvider>
                 </div>
               </div>
-              <h2 className="text-2xl text-center font-bold tracking-tight mb-6">
+              <h2 className="text-2xl text-center font-bold tracking-tight mb-3 sm:mb-6 pt-2 sm:pt-0">
                 Transcript
               </h2>
               <p className="text-neutrals-13" id="transcript">
@@ -275,9 +288,11 @@ export default function Transcript(props: TranscriptProps) {
             </div>
           </div>
         )}
-        <DialogContent>
+        <DialogContent className="rounded-2xl sm:rounded-xl">
           <DialogHeader>
-            <p className="font-bold tracking-tight text-2xl">Are you sure?</p>
+            <p className="text-left font-bold tracking-tight text-2xl">
+              Are you sure?
+            </p>
           </DialogHeader>
           <p className="text-md">
             Deleting this audio will permanently delete this file them for all
@@ -287,10 +302,10 @@ export default function Transcript(props: TranscriptProps) {
               it.
             </span>
           </p>
-          <DialogFooter className="flex items-center gap-2">
+          <DialogFooter className="grid grid-cols-2 gap-2">
             <DialogClose asChild>
               <Button
-                className="w-1/2 text-md"
+                className="w-full text-md"
                 type="button"
                 variant="secondary"
               >
@@ -299,7 +314,7 @@ export default function Transcript(props: TranscriptProps) {
             </DialogClose>
             <Button
               variant={"destructive"}
-              className="w-1/2 text-md"
+              className="w-full text-md"
               onClick={() => deleteAudioMutation.mutateAsync()}
             >
               Yes, delete

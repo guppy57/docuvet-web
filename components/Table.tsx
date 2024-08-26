@@ -55,8 +55,8 @@ function TableItem(props: TableItemProps): JSX.Element {
         <h3 className="text-neutrals-13 font-medium text-[16px] tracking-tight">
           {props.mainText}
         </h3>
-        <p className="text-neutrals-8 text-md">{props.supportingText}</p>
-        <div className="flex space-x-1.5 items-center">
+        <p className="hidden sm:block text-neutrals-8 text-md">{props.supportingText}</p>
+        <div className="hidden sm:flex space-x-1.5 items-center">
           {props.labels?.map((label: LabelProps, index: number) => (
             <Label
               key={index}
