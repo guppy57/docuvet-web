@@ -21,7 +21,7 @@ const Tiptap = (props: TiptapProps) => {
     editorProps: {
       attributes: {
         class:
-          "prose max-w-none font-medium text-black w-full h-full min-h-64 px-4 py-2 text-md bg-transparent focus:ring-0 focus:outline-none",
+          "prose max-w-none font-medium text-black w-full h-full min-h-64 py-2 text-md bg-transparent focus:ring-0 focus:outline-none",
       },
     },
     extensions: [Document, Paragraph, Text, History],

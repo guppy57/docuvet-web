@@ -55,13 +55,13 @@ export default function DeleteDSButton(
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{props.children}</DialogTrigger>
-      <DialogContent>
+      <DialogContent className="rounded-2xl sm:rounded-xl">
         <DialogHeader>
-          <p className="font-bold tracking-tight text-2xl">
+          <p className="font-bold tracking-tight text-2xl text-left">
             {props.isArchived ? "Permanently delete?" : "Archive or delete?"}
           </p>
         </DialogHeader>
-        <p className="text-md">
+        <p className="text-md text-left">
           {!props.isArchived && (
             <span>
               Archiving will remove it from your Pipeline view and allow you to
@@ -74,10 +74,10 @@ export default function DeleteDSButton(
           </span>
         </p>
         {!props.isArchived ? (
-          <DialogFooter className="flex items-center">
+          <DialogFooter className="grid grid-cols-3 gap-2">
             <DialogClose asChild>
               <Button
-                className="w-1/3 text-md"
+                className="w-full text-md"
                 type="button"
                 variant="secondary"
               >
@@ -86,14 +86,14 @@ export default function DeleteDSButton(
             </DialogClose>
             <Button
               variant={"default"}
-              className="w-1/3 text-md"
+              className="w-full text-md"
               onClick={handleArchive}
             >
               Archive
             </Button>
             <Button
               variant={"destructive"}
-              className="w-1/3 text-md"
+              className="w-full text-md"
               onClick={handleDelete}
             >
               Delete

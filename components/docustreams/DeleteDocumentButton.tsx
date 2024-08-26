@@ -47,9 +47,9 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>{props.children}</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <p className="font-bold tracking-tight text-2xl">
+      <DialogContent className="rounded-2xl sm:rounded-xl">
+        <DialogHeader className="text-left">
+          <p className="font-bold tracking-tight text-2xl text-left">
             Permanently delete this Document?
           </p>
         </DialogHeader>
@@ -59,15 +59,15 @@ export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
             This action is irreversible.
           </span>
         </p>
-        <DialogFooter className="flex items-center">
+        <DialogFooter className="grid grid-cols-2 gap-2">
           <DialogClose asChild>
-            <Button className="w-1/2 text-md" type="button" variant="secondary">
+            <Button className="w-full text-md" type="button" variant="secondary">
               Nevermind
             </Button>
           </DialogClose>
           <Button
             variant={"destructive"}
-            className="w-1/2 text-md"
+            className="w-full text-md"
             onClick={handleDelete}
             disabled={props.disabled}
           >

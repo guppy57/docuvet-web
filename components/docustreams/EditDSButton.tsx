@@ -138,8 +138,8 @@ export default function EditDSButton(props: EditDSButtonProps) {
         }}
       >
         <DialogHeader>
-          <DialogTitle>Edit this DocuStream</DialogTitle>
-          <p className="text-neutrals-8 text-sm">
+          <DialogTitle className="text-left">Edit this DocuStream</DialogTitle>
+          <p className="text-neutrals-8 text-sm text-left">
             Note, this will update the DocuStream for all users across your
             clinic.
           </p>

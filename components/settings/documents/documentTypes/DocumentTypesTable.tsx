@@ -265,7 +265,7 @@ export default function DocumentTypesTable({
               marginTop: 12,
               overflowY: "scroll",
             }}
-            className="max-h-[15rem] md:max-h-[25rem] xl:max-h-[30rem]"
+            className="px-4 max-h-[15rem] md:max-h-[25rem] xl:max-h-[30rem]"
             hideSkeleton={true}
             content={getHTML(documentType?.instructions || "")}
             onChange={(tiptapJSON: string) => {
