@@ -88,10 +88,8 @@ export default function DocuStreamsTable({
   const getFontSize = (title?: string): string => {
     if (!title) return "text-4xl";
     if (title.length <= 15) return "text-4xl";
-    else if (title.length > 15 && title.length <= 25)
-      return "text-3xl";
-    else if (title.length > 25 && title.length <= 35)
-      return "text-2xl";
+    else if (title.length > 15 && title.length <= 25) return "text-3xl";
+    else if (title.length > 25 && title.length <= 35) return "text-2xl";
     else return "text-xl";
   };
 
@@ -164,37 +162,36 @@ export default function DocuStreamsTable({
           onOpenAutoFocus={(e) => {
             e.preventDefault();
           }}
+          className="px-4"
         >
-          <DrawerHeader className="flex items-center justify-start mt-6 mb-2">
+          <DrawerHeader className="mt-6 mb-2">
             <Image
               src={"/ds-audiofile.webp"}
               alt="audio file"
               width={30}
               height={42}
-              className="w-full h-auto max-w-[58px] drop-shadow-md mr-2"
+              className="w-full h-auto max-w-[72px] drop-shadow-md mb-4"
             />
-            <div>
-              <DrawerTitle>
-                <h2
-                  className={cn(
-                    "font-bold flex items-center justify-start text-left",
-                    getFontSize(docustream?.title)
-                  )}
-                >
-                  {docustream?.title}
-                  {docustream?.status === "Generating" && (
-                    <Spinner
-                      size="small"
-                      className="text-brand-forrest ml-2 -mb-1"
-                    />
-                  )}
-                </h2>
-              </DrawerTitle>
-              <DSProvider
-                provider_id={docustream?.provider_id || 0}
-                className="text-xl"
-              />
-            </div>
+            <DrawerTitle>
+              <h2
+                className={cn(
+                  "font-bold flex items-center justify-start text-left",
+                  getFontSize(docustream?.title)
+                )}
+              >
+                {docustream?.title}
+                {docustream?.status === "Generating" && (
+                  <Spinner
+                    size="small"
+                    className="text-brand-forrest ml-2 -mb-1"
+                  />
+                )}
+              </h2>
+            </DrawerTitle>
+            <DSProvider
+              provider_id={docustream?.provider_id || 0}
+              className="text-xl"
+            />
           </DrawerHeader>
           <ScrollArea className="h-full overflow-y-auto px-4 pb-12">
             {["Ready", "Completed"].includes(docustream?.status || "") && (
@@ -256,7 +253,7 @@ export default function DocuStreamsTable({
             {["Ready", "Completed"].includes(docustream?.status || "") &&
               docustream?.patient?.name &&
               docustream?.patient?.species && (
-                <div className="flex justify-start items-center space-x-3 pt-4">
+                <div className="flex justify-start items-center space-x-3 pt-4 mb-8">
                   <PatientAvatar
                     speciesName={docustream?.patient?.species}
                     iconInt={2}
@@ -275,7 +272,6 @@ export default function DocuStreamsTable({
                   </div>
                 </div>
               )}
-            <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {docustream &&
               docustream?.status !== "Generating" &&
               showingActive && (
