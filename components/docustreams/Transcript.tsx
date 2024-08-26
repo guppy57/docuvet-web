@@ -161,7 +161,7 @@ export default function Transcript(props: TranscriptProps) {
                   alt="audio file"
                   width={30}
                   height={42}
-                  className="w-auto h-12 drop-shadow-md block min-[740px]:hidden mt-1"
+                  className="w-auto h-[3.2rem] drop-shadow-md block min-[740px]:hidden"
                 />
                 <div>
                   <p className="text-lg font-bold">{audioFileName}</p>

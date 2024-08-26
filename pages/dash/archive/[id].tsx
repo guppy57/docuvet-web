@@ -154,7 +154,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                 className="text-md text-neutrals-10 flex items-center space-x-2 pt-20 pb-4"
               >
                 <CaretLeft size={13} weight="bold" />
-                <span>Your archive</span>
+                <span>Archive</span>
               </Link>
               <div className="block sm:flex items-center justify-between">
                 <div className="flex items-start sm:items-center space-x-3">
