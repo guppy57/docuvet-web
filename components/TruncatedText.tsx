@@ -1,4 +1,9 @@
-export default function TruncatedText({ text, maxLength }) {
+interface TruncatedTextProps {
+  text: string;
+  maxLength: number;
+}
+
+export default function TruncatedText({ text, maxLength }: TruncatedTextProps) {
   const style = {
     whiteSpace: "nowrap",
     overflow: "hidden",
