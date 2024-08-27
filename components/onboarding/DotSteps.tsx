@@ -8,7 +8,7 @@ interface DotStepsProps {
 
 export default function DotSteps(props: DotStepsProps) {
   return (
-    <div className="flex items-center justify-center space-x-1">
+    <div className="flex items-center justify-center -space-x-2">
       {Array.from({ length: props.steps }, (_, i) => (
         <Dot
           key={i}
