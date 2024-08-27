@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import useLogout from "@/hooks/useLogout";
-import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
+import { DocuVetTypograhicLogo } from "@/components/svgs/logos/kdv-typographic";
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
@@ -154,7 +154,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               whileTap={{ scale: 0.92 }}
             >
               <Link href="/dash/docustreams">
-                <DocuVetBlackTypograhicLogo className="hidden h-auto w-32 xl:block" />
+                <DocuVetTypograhicLogo className="hidden h-auto w-32 xl:block" color="black" />
                 <DocuVetBlackIconologo className="mr-8 block h-auto w-4 xl:hidden" />
               </Link>
             </motion.div>

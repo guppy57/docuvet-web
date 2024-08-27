@@ -144,7 +144,7 @@
     height: 100vh;
     z-index: -10;
     background: linear-gradient(
-      rgba(19, 202, 147, 0.8) 0%,
+      rgba(1, 164, 115, 0.8) 0%,
       rgb(0, 255, 0, 0.5) 50%,
       rgba(23, 202, 214, 0.5) 100%
     );
