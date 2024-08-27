@@ -58,7 +58,6 @@ export default function Document(props: DocumentProps) {
 
   const queryClient = useQueryClient();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
-  //const fetchTimeoutIdRef = useRef<NodeJS.Timeout | null>(null);
 
   const PatientTag = useMemo(
     () => (

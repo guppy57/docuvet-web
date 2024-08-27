@@ -18,6 +18,7 @@ const spinnerVariants = cva("flex-col items-center justify-center", {
 const loaderVariants = cva("animate-spin text-primary", {
   variants: {
     size: {
+      xxs: "size-4",
       xs: "size-5",
       small: "size-6",
       medium: "size-8",
