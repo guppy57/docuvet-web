@@ -39,7 +39,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
         )}
         <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <div className="flex items-center">
-            <DocuVetTypograhicLogo className="w-32 h-auto" color="white" />
+            <DocuVetTypograhicLogo className="w-40 h-auto" color="white" />
           </div>
           <div className="nav-width">
             <div></div>

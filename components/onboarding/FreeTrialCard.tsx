@@ -93,12 +93,12 @@ function PriceDetails(props: PriceDetailsProps) {
       <div className="space-y-2">
         <CheckItem text="Priority support" />
         <CheckItem text="Full access to Kreative DocuVet" />
-        <CheckItem text="Unlimited appointments" />
+        <CheckItem text="Unlimited notes" />
       </div>
       <div className="mt-8">
         <Button
           size="lg"
-          className="w-full"
+          className="transition ease-in-out w-full shadow-xl hover:shadow-2xl text-lg py-7"
           onClick={handleButtonClick}
           animated
           fullWidth
@@ -149,8 +149,8 @@ function PriceDetails(props: PriceDetailsProps) {
 
 export default function FreeTrialCard(props: FreeTrialCardProps) {
   return (
-    <div className="p-6 border-2 border-neutrals-4 rounded-xl bg-white">
-      <Tabs defaultValue="annual" className="">
+    <div className="p-6 border-2 border-neutrals-4 rounded-xl bg-white/70 backdrop-blur-md">
+      <Tabs defaultValue="annual">
         <div className="flex justify-between items-center mb-4">
           <div>
             <p className="text-sm font-medium text-neutrals-7">

@@ -1,29 +1,70 @@
-// Both the new clinic onboarding pathway and the new member pathway
-// should be done in this one page.
+// ! Both the new clinic onboarding pathway and the new member pathway
+// ! should be done in this one page.
 
-import { useState } from "react";
+// ! do we really need to have a seperate "page" for the free trial?
+// ! it seems that the free trial should just automatically start
+
+import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence, easeInOut } from "framer-motion";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectValue,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+import {
+  Dog,
+  Cat,
+  Horse,
+  Cow,
+  Stethoscope,
+  ArrowLeft,
+} from "@phosphor-icons/react/dist/ssr";
+import { motion, AnimatePresence } from "framer-motion";
 import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/onboarding/Navbar";
 import DotSteps from "@/components/onboarding/DotSteps";
 import Container from "@/components/Container";
+import FreeTrialCard from "@/components/onboarding/FreeTrialCard";
+import TrialCardSkeleton from "@/components/onboarding/TrialCardSkeleton";
+
+interface IOnboardingData {
+  clinicName: string;
+  userTitle: string;
+  speciesServed: string;
+}
+
+const NUM_OF_STEPS = 5;
 
 export default function Onboarding() {
   const [step, setStep] = useState(0);
+  const [textIsValid, setTextIsValid] = useState(true);
+  const [selectIsValid, setSelectIsValid] = useState(true);
+  const [data, setData] = useState<IOnboardingData>({
+    clinicName: "",
+    userTitle: "",
+    speciesServed: "",
+  });
+
+  useEffect(() => {
+    if (step === 0) setTimeout(() => setStep(1), 2500);
+  }, [step]);
 
   return (
     <Authenticate permissions={["DOCUVET_BASE"]}>
       <Navbar gradientStyle="3" />
       <Container className="w-full flex-items-center justify-center">
-        <DotSteps steps={3} currentStep={step} />
+        <DotSteps steps={NUM_OF_STEPS} currentStep={step} />
       </Container>
-      <Container className="flex items-center justify-center min-h-[70vh]">
+      <Container className="flex items-center justify-center min-h-[80vh]">
         <AnimatePresence mode="wait">
           {step === 0 && (
             <motion.div
               key={0}
-              className="w-[75%]"
+              className="w-full"
               initial={{ x: 0, opacity: 0 }}
               animate={{
                 x: 0,
@@ -37,7 +78,7 @@ export default function Onboarding() {
               }}
             >
               <motion.h1
-                className="text-white text-6xl font-bold tracking-tight text-center mb-12"
+                className="text-white text-8xl font-bold tracking-tight text-center mb-12"
                 initial={{ y: 25, opacity: 0 }}
                 animate={{
                   y: 0,
@@ -50,25 +91,26 @@ export default function Onboarding() {
                   transition: { duration: 0.25 },
                 }}
               >
-                What&apos;s the name of your clinic?
+                Welcome to Kreative DocuVet
+                <motion.span
+                  className="text-7xl ml-2"
+                  initial={{ scale: 0.85, opacity: 0, y: 10 }}
+                  animate={{
+                    scale: 1,
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.35, delay: 0.5 },
+                  }}
+                  exit={{
+                    scale: 0.85,
+                    opacity: 0,
+                    y: 10,
+                    transition: { duration: 0.25, delay: 0.1 },
+                  }}
+                >
+                  👋
+                </motion.span>
               </motion.h1>
-              <motion.div
-                initial={{ y: 25, opacity: 0 }}
-                animate={{
-                  y: 0,
-                  opacity: 1,
-                  transition: { duration: 0.35, delay: 0.35 },
-                }}
-                exit={{
-                  y: 25,
-                  opacity: 0,
-                  transition: { duration: 0.25, delay: 0.1 },
-                }}
-              >
-                <Button className="w-full" onClick={() => setStep(1)}>
-                  Next
-                </Button>
-              </motion.div>
             </motion.div>
           )}
           {step === 1 && (
@@ -88,12 +130,12 @@ export default function Onboarding() {
               }}
             >
               <motion.h1
-                className="text-white text-6xl font-bold tracking-tight text-center mb-12"
+                className="text-white text-7xl font-bold tracking-tight text-center mb-12"
                 initial={{ y: 25, opacity: 0 }}
                 animate={{
                   y: 0,
                   opacity: 1,
-                  transition: { duration: 0.35, delay: 0.25 },
+                  transition: { duration: 0.25, delay: 0.25 },
                 }}
                 exit={{
                   y: 25,
@@ -101,23 +143,464 @@ export default function Onboarding() {
                   transition: { duration: 0.25 },
                 }}
               >
-                Step One
+                What&apos;s the name of your clinic?
               </motion.h1>
               <motion.div
-                initial={{ y: 25, opacity: 0 }}
+                initial={{ y: 20, opacity: 0, scale: 0.85 }}
                 animate={{
                   y: 0,
                   opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.35, delay: 0.47 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.2, delay: 0.125 },
+                }}
+              >
+                <Input
+                  value={data.clinicName}
+                  onChange={(e) =>
+                    setData({ ...data, clinicName: e.target.value })
+                  }
+                  onKeyDown={(e) => {
+                    setTextIsValid(true);
+
+                    if (e.key === "Enter") {
+                      if (data.clinicName.length === 0) {
+                        setTextIsValid(false);
+                        return;
+                      }
+
+                      setStep(2);
+                    }
+                  }}
+                  className={cn(
+                    "my-4 bg-white/20 border focus-visible:ring-0 text-white font-medium text-3xl tracking-tight h-16",
+                    !textIsValid
+                      ? "border-red-500 focus-visible:border-red-500 animate-shake"
+                      : "border-white/20 focus-visible:border-white/20"
+                  )}
+                />
+              </motion.div>
+              <motion.div
+                initial={{ y: 25, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
                   transition: { duration: 0.35, delay: 0.35 },
                 }}
                 exit={{
                   y: 25,
                   opacity: 0,
+                  scale: 0.85,
                   transition: { duration: 0.25, delay: 0.1 },
                 }}
               >
-                <Button className="w-full" onClick={() => setStep(0)}>
-                  Back
+                <Button
+                  animated
+                  className="w-full text-lg py-6"
+                  onClick={(e) => {
+                    if (data.clinicName.length === 0) {
+                      setTextIsValid(false);
+                      return;
+                    }
+                    setStep(2);
+                  }}
+                >
+                  Continue
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+          {step === 2 && (
+            <motion.div
+              key={2}
+              className="w-[75%]"
+              initial={{ x: 0, opacity: 0 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                transition: { duration: 0.35, delay: 0 },
+              }}
+              exit={{
+                x: 0,
+                opacity: 0,
+                transition: { duration: 0.35, delay: 0.35 },
+              }}
+            >
+              <motion.h1
+                className="text-white text-7xl font-bold tracking-tight text-center mb-12"
+                initial={{ y: 25, opacity: 0 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  transition: { duration: 0.25, delay: 0.25 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  transition: { duration: 0.25 },
+                }}
+              >
+                What best describes your role?
+              </motion.h1>
+              <motion.div
+                initial={{ y: 20, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.35, delay: 0.47 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.2, delay: 0.125 },
+                }}
+              >
+                <Select
+                  onValueChange={(value) => {
+                    setSelectIsValid(true);
+                    setData({ ...data, userTitle: value });
+                  }}
+                  defaultValue={data.userTitle}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "my-4 bg-white/20 border focus-visible:border-transparent focus-visible:ring-0 focus:ring-0 focus:outline-none text-white font-medium text-3xl tracking-tight h-16 placeholder:text-white/50",
+                      !selectIsValid
+                        ? "border-red-500 animate-shake"
+                        : "border-white/20"
+                    )}
+                  >
+                    <SelectValue placeholder="I'm a.." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Veterinarian">Veterinarian</SelectItem>
+                    <SelectItem value="Veterinary Assistant">
+                      Veterinary Assistant
+                    </SelectItem>
+                    <SelectItem value="Practice Manager">
+                      Practice Manager
+                    </SelectItem>
+                    <SelectItem value="Veterinary Technician Specialist (VTS)">
+                      Veterinary Technician Specialist (VTS)
+                    </SelectItem>
+                    <SelectItem value="Receptionist">Receptionist</SelectItem>
+                    <SelectItem value="Veterinary Surgeon">
+                      Veterinary Surgeon
+                    </SelectItem>
+                    <SelectItem value="Veterinary Nurse">
+                      Veterinary Nurse
+                    </SelectItem>
+                    <SelectItem value="Animal Care Attendant">
+                      Animal Care Attendant
+                    </SelectItem>
+                    <SelectItem value="Veterinary Practice Owner">
+                      Veterinary Practice Owner
+                    </SelectItem>
+                    <SelectItem value="Veterinary Pharmacist">
+                      Veterinary Pharmacist
+                    </SelectItem>
+                    <SelectItem value="Equine Veterinary Technician">
+                      Equine Veterinary Technician
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </motion.div>
+              <motion.div
+                initial={{ y: 25, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.35, delay: 0.35 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.25, delay: 0.1 },
+                }}
+              >
+                <Button
+                  animated
+                  className="w-full text-lg py-6"
+                  onClick={() => {
+                    console.log(data);
+                    if (data.userTitle === "" || data.userTitle === null) {
+                      setSelectIsValid(false);
+                      return;
+                    }
+                    setStep(3);
+                  }}
+                >
+                  Continue
+                </Button>
+              </motion.div>
+              <motion.div
+                initial={{ y: 25, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.45, delay: 0.5 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.25, delay: 0.12 },
+                }}
+              >
+                <Button
+                  variant="ghost"
+                  className="w-full transition-colors ease-in-out duration-500 text-lg py-6 text-white hover:bg-white/20 hover:text-white mt-4 flex items-center justify-center"
+                  onClick={() => setStep(1)}
+                >
+                  <ArrowLeft className="h-7 w-7 mr-2" />
+                  Go back
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+          {step === 3 && (
+            <motion.div
+              key={3}
+              className="w-[75%]"
+              initial={{ x: 0, opacity: 0 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                transition: { duration: 0.35, delay: 0 },
+              }}
+              exit={{
+                x: 0,
+                opacity: 0,
+                transition: { duration: 0.35, delay: 0.35 },
+              }}
+            >
+              <motion.h1
+                className="text-white text-7xl font-bold tracking-tight text-center mb-12"
+                initial={{ y: 25, opacity: 0 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  transition: { duration: 0.25, delay: 0.25 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  transition: { duration: 0.25 },
+                }}
+              >
+                Which species do you serve?
+              </motion.h1>
+              <motion.div
+                className="grid grid-cols-3 gap-4"
+                initial={{ y: 20, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.35, delay: 0.47 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.2, delay: 0.125 },
+                }}
+              >
+                <motion.div
+                  whileHover={{
+                    scale: 0.95,
+                    transition: { duration: 0.25 },
+                  }}
+                  whileTap={{ scale: 0.9 }}
+                  className={cn(
+                    "flex flex-col items-center justify-center h-36 p-6 rounded-md border-2 border-white text-white font-medium tracking-tight text-2xl bg-white/15 transition-colors ease-in-out duration-200 hover:bg-white/20 hover:cursor-pointer",
+                    data.speciesServed === "Small Animal"
+                      ? "bg-white/20 border-4"
+                      : ""
+                  )}
+                  onClick={() => {
+                    setData({ ...data, speciesServed: "Small Animal" });
+                    setTimeout(() => setStep(4), 750);
+                  }}
+                >
+                  <div className="flex items-center justify-center mb-3">
+                    <Dog className="h-10 w-10 mr-2" />
+                    <Cat className="h-10 w-10 mr-2" />
+                  </div>
+                  Small Animal
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.9,
+                    transition: { duration: 0.25 },
+                  }}
+                  whileTap={{ scale: 0.85 }}
+                  className={cn(
+                    "flex flex-col items-center justify-center h-36 p-6 rounded-md border-2 border-white text-white font-medium tracking-tight text-2xl bg-white/15 transition-colors ease-in-out duration-200 hover:bg-white/20 hover:cursor-pointer",
+                    data.speciesServed === "Large Animal"
+                      ? "bg-white/20 border-4"
+                      : ""
+                  )}
+                  onClick={() => {
+                    setData({ ...data, speciesServed: "Large Animal" });
+                    setTimeout(() => setStep(4), 500);
+                  }}
+                >
+                  <div className="flex items-center justify-center mb-3">
+                    <Horse className="h-10 w-10 mr-2" />
+                    <Cow className="h-10 w-10 mr-2" />
+                  </div>
+                  Large Animal
+                </motion.div>
+                <motion.div
+                  whileHover={{
+                    scale: 0.9,
+                    transition: { duration: 0.25 },
+                  }}
+                  whileTap={{ scale: 0.85 }}
+                  className={cn(
+                    "flex flex-col items-center justify-center h-36 p-6 rounded-md border-2 border-white text-white font-medium tracking-tight text-2xl bg-white/15 transition-colors ease-in-out duration-200 hover:bg-white/20 hover:cursor-pointer",
+                    data.speciesServed === "Small and Large"
+                      ? "bg-white/20 border-4"
+                      : ""
+                  )}
+                  onClick={() => {
+                    setData({ ...data, speciesServed: "Small and Large" });
+                    setTimeout(() => setStep(4), 500);
+                  }}
+                >
+                  <div className="flex items-center justify-center mb-3">
+                    <Stethoscope className="h-10 w-10 mr-2" />
+                  </div>
+                  Both!
+                </motion.div>
+              </motion.div>
+              <motion.div
+                initial={{ y: 25, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.45, delay: 0.55 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.25, delay: 0.12 },
+                }}
+              >
+                <Button
+                  variant="ghost"
+                  className="w-full transition-colors ease-in-out duration-500 text-lg py-6 text-white hover:bg-white/20 hover:text-white mt-4 flex items-center justify-center"
+                  onClick={() => setStep(2)}
+                >
+                  <ArrowLeft className="h-7 w-7 mr-2" />
+                  Go back
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+          {step === 4 && (
+            <motion.div
+              key={4}
+              className="w-[75%]"
+              initial={{ x: 0, opacity: 0 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                transition: { duration: 0.35, delay: 0 },
+              }}
+              exit={{
+                x: 0,
+                opacity: 0,
+                transition: { duration: 0.35, delay: 0.35 },
+              }}
+            >
+              <motion.h1
+                className="text-white text-7xl font-bold tracking-tight leading-[5rem] text-center mb-4"
+                initial={{ y: 25, opacity: 0 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  transition: { duration: 0.25, delay: 0.25 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  transition: { duration: 0.25 },
+                }}
+              >
+                Activate your free 14-day trial 🎉
+              </motion.h1>
+              <motion.p
+                className="text-white text-xl text-center mb-7"
+                initial={{ y: 25, opacity: 0 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  transition: { duration: 0.25, delay: 0.25 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  transition: { duration: 0.25 },
+                }}
+              >
+                No credit card required, but can be added at anytime to continue
+                your service. If no payment method is added, the service will
+                pause.
+              </motion.p>
+              <motion.div
+                initial={{ y: 35, opacity: 0, scale: 0.7 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.45, delay: 0.45 },
+                }}
+                exit={{
+                  y: 35,
+                  opacity: 0,
+                  scale: 0.7,
+                  transition: { duration: 0.45, delay: 0.125 },
+                }}
+              >
+                <FreeTrialCard providers={1} />
+              </motion.div>
+              <motion.div
+                initial={{ y: 25, opacity: 0, scale: 0.85 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.45, delay: 0.55 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  scale: 0.85,
+                  transition: { duration: 0.25, delay: 0.3 },
+                }}
+              >
+                <Button
+                  variant="ghost"
+                  className="w-full transition-colors ease-in-out duration-500 text-lg py-6 text-white hover:bg-white/20 hover:text-white mt-4 flex items-center justify-center"
+                  onClick={() => setStep(3)}
+                >
+                  <ArrowLeft className="h-7 w-7 mr-2" />
+                  Go back
                 </Button>
               </motion.div>
             </motion.div>
