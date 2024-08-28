@@ -36,6 +36,7 @@ interface IOnboardingData {
   clinicName: string;
   userTitle: string;
   speciesServed: string;
+  trialFrequency: string;
 }
 
 const NUM_OF_STEPS = 6;
@@ -50,6 +51,7 @@ export default function Onboarding() {
     clinicName: "",
     userTitle: "",
     speciesServed: "",
+    trialFrequency: "",
   });
 
   useEffect(() => {
@@ -582,7 +584,10 @@ export default function Onboarding() {
               >
                 <FreeTrialCard
                   providers={1}
-                  onClick={(frequency: string) => setStep(5)}
+                  onClick={(frequency: string) => {
+                    setData({ ...data, trialFrequency: frequency });
+                    setStep(5);
+                  }}
                   isPending={isPending}
                 />
               </motion.div>
