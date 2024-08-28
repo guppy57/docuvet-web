@@ -1,21 +1,21 @@
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Check } from "@phosphor-icons/react/dist/ssr";
-import { useCookies } from "react-cookie";
-import { createSubscription } from "@/lib/stripe";
 import { motion } from "framer-motion";
 
 interface FreeTrialCardProps {
   providers: number;
+  isPending: boolean;
+  onClick: (frequency: string) => void;
 }
 
 interface PriceDetailsProps {
   price: number;
   providers: number;
   frequency: "monthly" | "annual";
+  isPending: boolean;
+  onClick: (frequency: string) => void;
 }
 
 interface CheckItemProps {
@@ -32,27 +32,11 @@ function CheckItem(props: CheckItemProps) {
 }
 
 function PriceDetails(props: PriceDetailsProps) {
-  const router = useRouter();
-  const [spinner, setSpinner] = useState(false);
   const totalPrice = props.price * props.providers;
-  const [cookies] = useCookies(["kreative_id_key"]);
-
-  // create endDate using todays date + 14 days and make it human readable
   const today = new Date();
   const endDate = new Date(today);
   endDate.setDate(endDate.getDate() + 14);
   const endDateString = endDate.toDateString();
-
-  const handleButtonClick = async () => {
-    setSpinner(true);
-    console.log("activating free trial");
-    await createSubscription({
-      key: cookies.kreative_id_key,
-      frequency: props.frequency,
-    });
-    setSpinner(false);
-    router.push("/onboarding/welcome");
-  };
 
   return (
     <div>
@@ -99,11 +83,11 @@ function PriceDetails(props: PriceDetailsProps) {
         <Button
           size="lg"
           className="transition ease-in-out w-full shadow-xl hover:shadow-2xl text-lg py-7"
-          onClick={handleButtonClick}
+          onClick={() => props.onClick(props.frequency)}
           animated
           fullWidth
         >
-          {spinner ? (
+          {props.isPending ? (
             <div className="flex justify-center items-center space-x-3">
               <motion.span
                 className="flex items-center w-5 h-5 border-2 border-white border-t-brand-forrest rounded-full"
@@ -172,6 +156,8 @@ export default function FreeTrialCard(props: FreeTrialCardProps) {
             price={199}
             providers={props.providers}
             frequency="monthly"
+            onClick={props.onClick}
+            isPending={props.isPending}
           />
         </TabsContent>
         <TabsContent value="annual">
@@ -179,6 +165,8 @@ export default function FreeTrialCard(props: FreeTrialCardProps) {
             price={149}
             providers={props.providers}
             frequency="annual"
+            onClick={props.onClick}
+            isPending={props.isPending}
           />
         </TabsContent>
       </Tabs>

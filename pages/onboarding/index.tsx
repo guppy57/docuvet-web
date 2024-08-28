@@ -5,6 +5,7 @@
 // ! it seems that the free trial should just automatically start
 
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,7 @@ import {
   Cow,
   Stethoscope,
   ArrowLeft,
+  ArrowRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { motion, AnimatePresence } from "framer-motion";
 import Authenticate from "@/components/Authenticate";
@@ -29,7 +31,6 @@ import Navbar from "@/components/onboarding/Navbar";
 import DotSteps from "@/components/onboarding/DotSteps";
 import Container from "@/components/Container";
 import FreeTrialCard from "@/components/onboarding/FreeTrialCard";
-import TrialCardSkeleton from "@/components/onboarding/TrialCardSkeleton";
 
 interface IOnboardingData {
   clinicName: string;
@@ -37,12 +38,14 @@ interface IOnboardingData {
   speciesServed: string;
 }
 
-const NUM_OF_STEPS = 5;
+const NUM_OF_STEPS = 6;
 
 export default function Onboarding() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [textIsValid, setTextIsValid] = useState(true);
   const [selectIsValid, setSelectIsValid] = useState(true);
+  const [isPending, setIsPending] = useState(false);
   const [data, setData] = useState<IOnboardingData>({
     clinicName: "",
     userTitle: "",
@@ -577,7 +580,11 @@ export default function Onboarding() {
                   transition: { duration: 0.45, delay: 0.125 },
                 }}
               >
-                <FreeTrialCard providers={1} />
+                <FreeTrialCard
+                  providers={1}
+                  onClick={(frequency: string) => setStep(5)}
+                  isPending={isPending}
+                />
               </motion.div>
               <motion.div
                 initial={{ y: 25, opacity: 0, scale: 0.85 }}
@@ -602,6 +609,97 @@ export default function Onboarding() {
                   <ArrowLeft className="h-7 w-7 mr-2" />
                   Go back
                 </Button>
+              </motion.div>
+            </motion.div>
+          )}
+          {step === 5 && (
+            <motion.div
+              key={5}
+              className="w-[75%]"
+              initial={{ x: 0, opacity: 0 }}
+              animate={{
+                x: 0,
+                opacity: 1,
+                transition: { duration: 0.35, delay: 0 },
+              }}
+              exit={{
+                x: 0,
+                opacity: 0,
+                transition: { duration: 0.35, delay: 0.35 },
+              }}
+            >
+              <motion.h1
+                className="text-white text-7xl font-bold tracking-tight mb-8 text-center"
+                initial={{ y: 25, opacity: 0 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  transition: { duration: 0.25, delay: 0.25 },
+                }}
+                exit={{
+                  y: 25,
+                  opacity: 0,
+                  transition: { duration: 0.25 },
+                }}
+              >
+                You&apos;re all set!
+              </motion.h1>
+              <motion.div
+                initial={{ y: 35, opacity: 0, scale: 0.7 }}
+                animate={{
+                  y: 0,
+                  opacity: 1,
+                  scale: 1,
+                  transition: { duration: 0.45, delay: 0.45 },
+                }}
+                exit={{
+                  y: 35,
+                  opacity: 0,
+                  scale: 0.7,
+                  transition: { duration: 0.45, delay: 0.125 },
+                }}
+              >
+                <div className="bg-white/70 rounded-xl w-full p-12 backdrop-blur-md border-2 border-neutrals-4">
+                  <h1 className="text-3xl font-bold tracking-tighter pb-6">
+                    Welcome to the joyful future of{" "}
+                    <span className="line-through decoration-wavy decoration-red-500">
+                      writing
+                    </span>{" "}
+                    medical records. We&apos;re excited you&apos;re here! 😊🫶
+                  </h1>
+                  <p className="text-md text-black/80 pb-3">
+                    We&apos;re excited to have you on board and can&apos;t wait
+                    to see how you use our platform to dramatically cut time
+                    spent on medical records and get home on time.
+                  </p>
+                  <p className="text-md text-black font-medium mb-6">
+                    We built Kreative DocuVet for YOU, and we would love to hear
+                    from you. If you have any questions, product feedback, or
+                    just want to talk, you can reach our team through Intercome
+                    in the bottom right corner of the screen or on our{" "}
+                    <a
+                      href="https://kreativedocuvet.com"
+                      className="underline text-brand-forrest hover:text-seafoam-700"
+                    >
+                      website here.
+                    </a>
+                  </p>
+                  {/* VIDEO WILL GO HERE */}
+                  <Button
+                    size="lg"
+                    className="w-full flex items-center text-md text-lg py-7 shadow-xl hover:shadow-2xl"
+                    onClick={() => router.push("/dash/settings?tab=clinic")}
+                    animated
+                    fullWidth
+                  >
+                    Start your journey
+                    <ArrowRight
+                      size={20}
+                      weight="bold"
+                      className="ml-2 -mb-1"
+                    />
+                  </Button>
+                </div>
               </motion.div>
             </motion.div>
           )}
