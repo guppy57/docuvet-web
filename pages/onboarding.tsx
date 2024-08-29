@@ -1,9 +1,6 @@
 // ! Both the new clinic onboarding pathway and the new member pathway
 // ! should be done in this one page.
 
-// ! do we really need to have a seperate "page" for the free trial?
-// ! it seems that the free trial should just automatically start
-
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/router";
@@ -36,6 +33,7 @@ import Container from "@/components/Container";
 import { onboardClinicAndUser } from "@/lib/clinics";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
 
 interface IOnboardingData {
@@ -60,7 +58,8 @@ const NUM_OF_STEPS = 6;
 export default function Onboarding() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const [clinic, setClinic] = useAtom(clinicStore);
+  const [cookies, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
   const [step, setStep] = useState(0);
   const [textIsValid, setTextIsValid] = useState(true);
   const [selectIsValid, setSelectIsValid] = useState(true);
@@ -78,8 +77,8 @@ export default function Onboarding() {
 
   const onboard = async (frequency: string) => {
     setIsPending(true);
-    
-    await onboardClinicAndUser({
+
+    const response = await onboardClinicAndUser({
       key: cookies.kreative_id_key,
       clinicName: data.clinicName,
       userEmail: account.email,
@@ -87,6 +86,17 @@ export default function Onboarding() {
       userSpeciesServed: data.speciesServed,
       frequency,
     });
+
+    if (response.keychain) {
+      removeCookie("kreative_id_key");
+      setCookie("kreative_id_key", response.keychain, {
+        secure: process.env.NEXT_PUBLIC_ENV === "development" ? false : true,
+        sameSite: "strict",
+        path: "/",
+      });
+    }
+
+    setClinic({ id: response.clinic.id, name: response.clinic.name });
 
     setIsPending(false);
     setStep(5);
@@ -862,7 +872,7 @@ export default function Onboarding() {
                   <Button
                     size="lg"
                     className="w-full flex items-center text-md text-lg py-7 shadow-xl hover:shadow-2xl"
-                    onClick={() => router.push("/dash/settings?tab=clinic")}
+                    onClick={() => router.push("/dash/docustreams")}
                     animated
                     fullWidth
                   >
