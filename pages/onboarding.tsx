@@ -634,7 +634,7 @@ export default function Onboarding() {
                       : ""
                   )}
                   onClick={() => {
-                    setData({ ...data, speciesServed: "Small and Large" });
+                    setData({ ...data, speciesServed: "Small and Large animal" });
                     setTimeout(() => setStep(4), 500);
                   }}
                 >
