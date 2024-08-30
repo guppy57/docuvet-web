@@ -118,17 +118,52 @@ export default function YourProfileContent() {
                           Job Title / Position
                         </FormLabel>
                         <FormControl>
-                          <Input
-                            className="mt-2"
-                            placeholder="Associate Veterinarian"
-                            {...field}
-                          />
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="mt-2">
+                                <SelectValue placeholder="What kind of animals do you help?" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="Veterinarian">
+                                Veterinarian
+                              </SelectItem>
+                              <SelectItem value="Veterinary Assistant">
+                                Veterinary Assistant
+                              </SelectItem>
+                              <SelectItem value="Practice Manager">
+                                Practice Manager
+                              </SelectItem>
+                              <SelectItem value="Veterinary Technician Specialist (VTS)">
+                                Veterinary Technician Specialist (VTS)
+                              </SelectItem>
+                              <SelectItem value="Receptionist">
+                                Receptionist
+                              </SelectItem>
+                              <SelectItem value="Veterinary Surgeon">
+                                Veterinary Surgeon
+                              </SelectItem>
+                              <SelectItem value="Veterinary Nurse">
+                                Veterinary Nurse
+                              </SelectItem>
+                              <SelectItem value="Animal Care Attendant">
+                                Animal Care Attendant
+                              </SelectItem>
+                              <SelectItem value="Veterinary Practice Owner">
+                                Veterinary Practice Owner
+                              </SelectItem>
+                              <SelectItem value="Veterinary Pharmacist">
+                                Veterinary Pharmacist
+                              </SelectItem>
+                              <SelectItem value="Equine Veterinary Technician">
+                                Equine Veterinary Technician
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
                         </FormControl>
-                        <FormDescription className="mt-3">
-                          This can be anything you want and will only be
-                          displayed to other veterinarians and staff in your
-                          clinic
-                        </FormDescription>
                       </div>
                     ) : null}
                     <FormMessage />
@@ -164,7 +199,9 @@ export default function YourProfileContent() {
                             <SelectItem value="Large animal">
                               Large animal
                             </SelectItem>
-                            <SelectItem value="Both">Both!</SelectItem>
+                            <SelectItem value="Small and Large animal">
+                              Small and Large animal
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                       </div>

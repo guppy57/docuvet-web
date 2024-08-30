@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import useLogout from "@/hooks/useLogout";
-import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
+import { DocuVetTypograhicLogo } from "@/components/svgs/logos/kdv-typographic";
 import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
 import { useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
@@ -43,8 +43,6 @@ import { motion } from "framer-motion";
 import AudioUploadButton from "@/components/AudioUploadButton";
 import ProviderOnlyDialog from "@/components/ProviderOnlyDialog";
 import RecordButton from "@/components/RecordButton";
-import DownloadAppDialog from "@/components/DownloadAppDialog";
-import { isMobile } from "react-device-detect";
 import { userStore } from "@/stores/user";
 
 interface NavbarProps {
@@ -137,7 +135,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
       {props.gradientType === "regular" && (
         <div className="background-gradient animated" />
       )}
-      <div className="fixed w-full top-0 right-0 z-[100]">
+      <div className="fixed w-full top-0 right-0 z-[43]">
         <nav
           className={cn(
             "flex w-[100%] items-center justify-between p-4",
@@ -154,7 +152,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               whileTap={{ scale: 0.92 }}
             >
               <Link href="/dash/docustreams">
-                <DocuVetBlackTypograhicLogo className="hidden h-auto w-32 xl:block" />
+                <DocuVetTypograhicLogo className="hidden h-auto w-32 xl:block" color="black" />
                 <DocuVetBlackIconologo className="mr-8 block h-auto w-4 xl:hidden" />
               </Link>
             </motion.div>

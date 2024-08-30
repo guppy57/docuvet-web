@@ -41,6 +41,38 @@ interface UpdateClinicTtlProps {
   is_overriding: boolean | string;
 }
 
+interface OnboardingProps {
+  key: string;
+  clinicName: string;
+  userEmail: string;
+  userTitle: string;
+  userSpeciesServed: string;
+  frequency: string;
+}
+
+export async function onboardClinicAndUser(props: OnboardingProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/clinics/onboarding`;
+
+  const response = await fetch(requestUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+    body: JSON.stringify({
+      clinic_name: props.clinicName,
+      user_email: props.userEmail,
+      user_title: props.userTitle,
+      user_species_served: props.userSpeciesServed,
+      frequency: props.frequency,
+    }),
+  });
+
+  const data = await response.json();
+  return data;
+}
+
 export async function getClinic(props: GetClinicProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/clinics`;
 

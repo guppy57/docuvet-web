@@ -42,8 +42,9 @@ export default function AuthPage() {
         // if the user has not been added to a clinic in the users table
         // we then know they need to onboard
         if (data.veterinarian === null) {
-          router.push("/onboarding/clinic");
+          router.push("/onboarding");
         } else if (data.veterinarian.title === "New Member") {
+          // TODO FIX THIS AND CHANGE THIS
           router.push("/onboarding_member/your-profile");
         } else if (!data.is_subscriber) {
           router.push("/dash/settings");

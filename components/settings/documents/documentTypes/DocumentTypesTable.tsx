@@ -38,7 +38,6 @@ import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import IDocumentType from "@/types/IDocumentType";
 import { Input } from "@/components/ui/input";
-import { isMobile } from "react-device-detect";
 import { updateDocumentType, deleteDocumentType } from "@/lib/document_types";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
