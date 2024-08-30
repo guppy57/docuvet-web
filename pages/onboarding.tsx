@@ -34,6 +34,7 @@ import Container from "@/components/Container";
 import { onboardClinicAndUser } from "@/lib/clinics";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
+import { userRolesStore } from "@/stores/userRoles";
 import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
 import { Scroll } from "lucide-react";
@@ -60,9 +61,11 @@ const NUM_OF_STEPS = 6;
 export default function Onboarding() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
+  const [userRoles] = useAtom(userRolesStore);
   const [clinic, setClinic] = useAtom(clinicStore);
   const [cookies, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
-  const [step, setStep] = useState(5);
+  const [step, setStep] = useState(0);
+  const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [textIsValid, setTextIsValid] = useState(true);
   const [selectIsValid, setSelectIsValid] = useState(true);
   const [isPending, setIsPending] = useState(false);
@@ -74,8 +77,12 @@ export default function Onboarding() {
   });
 
   useEffect(() => {
-    if (step === 0) setTimeout(() => setStep(1), 2500);
-  }, [step]);
+    if (step === 0 && !userRoles) {
+      setTimeout(() => setStep(1), 2500);
+    } else if (userRoles.isSubscribed) {
+      setAlreadySubscribed(true);
+    }
+  }, [step, userRoles]);
 
   const onboard = async (frequency: string) => {
     setIsPending(true);
@@ -272,6 +279,60 @@ export default function Onboarding() {
                     👋
                   </motion.span>
                 </motion.h1>
+                {alreadySubscribed && (
+                  <div>
+                    <motion.p
+                      className="text-white text-xl text-center mb-12"
+                      initial={{ y: 25, opacity: 0 }}
+                      animate={{
+                        y: 0,
+                        opacity: 1,
+                        transition: { duration: 0.35, delay: 0.35 },
+                      }}
+                      exit={{
+                        y: 25,
+                        opacity: 0,
+                        transition: { duration: 0.25, delay: 0.1 },
+                      }}
+                    >
+                      It seems you&apos;re already subscribed to Kreative
+                      DocuVet. If you&apos;re looking to add a new clinic or
+                      user, please reach out to our support team at{" "}
+                      <a
+                        href="mailto:armaan@kreativedocuvet.com"
+                        className="underline text-white/90"
+                      >
+                        armaan@kreativedocuvet.com
+                      </a>
+                      .
+                    </motion.p>
+                    <motion.div
+                      initial={{ y: 25, opacity: 0, scale: 0.85 }}
+                      animate={{
+                        y: 0,
+                        opacity: 1,
+                        scale: 1,
+                        transition: { duration: 0.35, delay: 0.35 },
+                      }}
+                      exit={{
+                        y: 25,
+                        opacity: 0,
+                        scale: 0.85,
+                        transition: { duration: 0.25, delay: 0.1 },
+                      }}
+                    >
+                      <Button
+                        animated
+                        className="w-full text-lg py-6"
+                        onClick={(e) => {
+                          router.push("/dash/docustreams");
+                        }}
+                      >
+                        Go to your dashboard
+                      </Button>
+                    </motion.div>
+                  </div>
+                )}
               </motion.div>
             )}
             {step === 1 && (
@@ -750,7 +811,9 @@ export default function Onboarding() {
                             Your free trial for
                           </p>
                           <h2 className="text-xl font-bold tracking-tighter flex items-center justify-start">
-                            <span className="hidden sm:block mr-1">Kreative</span>
+                            <span className="hidden sm:block mr-1">
+                              Kreative
+                            </span>
                             DocuVet Pro
                           </h2>
                         </div>
