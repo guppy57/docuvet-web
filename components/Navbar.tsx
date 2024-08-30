@@ -43,8 +43,6 @@ import { motion } from "framer-motion";
 import AudioUploadButton from "@/components/AudioUploadButton";
 import ProviderOnlyDialog from "@/components/ProviderOnlyDialog";
 import RecordButton from "@/components/RecordButton";
-import DownloadAppDialog from "@/components/DownloadAppDialog";
-import { isMobile } from "react-device-detect";
 import { userStore } from "@/stores/user";
 
 interface NavbarProps {
@@ -137,7 +135,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
       {props.gradientType === "regular" && (
         <div className="background-gradient animated" />
       )}
-      <div className="fixed w-full top-0 right-0 z-[100]">
+      <div className="fixed w-full top-0 right-0 z-[43]">
         <nav
           className={cn(
             "flex w-[100%] items-center justify-between p-4",
