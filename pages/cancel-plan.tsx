@@ -29,25 +29,27 @@ export default function OffboardingIndex(): JSX.Element {
   };
 
   return (
-    <Authenticate permissions={["DOCUVET_BASE"]}>
-      <Navbar gradientStyle="2" />
-      <div className="hidden sm:grid mx-auto my-24 max-w-6xl grid-cols-4">
-        <div className="col-span-1 pt-6">
-          {step === 1 && <VerticalSteps steps={steps[1]} />}
-          {step === 2 && <VerticalSteps steps={steps[2]} />}
-          {step === 3 && <VerticalSteps steps={steps[3]} />}
+    <div className="background-gradient-2">
+      <Authenticate permissions={["DOCUVET_BASE"]}>
+        <Navbar logoColor="black" />
+        <div className="hidden sm:grid mx-auto my-24 max-w-6xl grid-cols-4">
+          <div className="col-span-1 pt-6">
+            {step === 1 && <VerticalSteps steps={steps[1]} />}
+            {step === 2 && <VerticalSteps steps={steps[2]} />}
+            {step === 3 && <VerticalSteps steps={steps[3]} />}
+          </div>
+          <div className="col-span-3 md:pr-24">
+            {step === 1 && <OffboardingSurvey setStep={setStep} />}
+            {step === 2 && <ConfirmCancellation setStep={setStep} />}
+            {step === 3 && <Complete />}
+          </div>
         </div>
-        <div className="col-span-3 md:pr-24">
+        <Container className="sm:hidden block pt-12 py-20">
           {step === 1 && <OffboardingSurvey setStep={setStep} />}
           {step === 2 && <ConfirmCancellation setStep={setStep} />}
           {step === 3 && <Complete />}
-        </div>
-      </div>
-      <Container className="sm:hidden block pt-12 py-20">
-        {step === 1 && <OffboardingSurvey setStep={setStep} />}
-        {step === 2 && <ConfirmCancellation setStep={setStep} />}
-        {step === 3 && <Complete />}
-      </Container>
-    </Authenticate>
+        </Container>
+      </Authenticate>
+    </div>
   );
 }

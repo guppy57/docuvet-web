@@ -9,9 +9,9 @@ export default function SubscriptionCreated() {
   const router = useRouter();
 
   return (
-    <div>
+    <div className="background-gradient-3">
       <Authenticate permissions={["DOCUVET_BASE"]}>
-        <Navbar gradientStyle="3" />
+        <Navbar />
         <Container>
           <main className={`flex min-h-[80vh] items-center justify-center`}>
             <div className="bg-white/80 rounded-2xl w-full p-12 shadow-lg">
