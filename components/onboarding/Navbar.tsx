@@ -13,7 +13,7 @@ import useLogout from "@/hooks/useLogout";
 import { DocuVetTypograhicLogo } from "@/components/svgs/logos/kdv-typographic";
 
 
-export default function Navbar(): JSX.Element {
+export default function Navbar({ logoColor }: { logoColor?: string }): JSX.Element {
   const [account] = useAtom(accountStore);
   const { performLogout } = useLogout();
 
@@ -30,7 +30,7 @@ export default function Navbar(): JSX.Element {
       <div className="sticky backdrop-blur-lg z-10 animated">
         <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <div className="flex items-center">
-            <DocuVetTypograhicLogo className="w-40 h-auto" color="white" />
+            <DocuVetTypograhicLogo className="w-40 h-auto" color={logoColor ? logoColor : "white"} />
           </div>
           <div className="nav-width">
             <div></div>

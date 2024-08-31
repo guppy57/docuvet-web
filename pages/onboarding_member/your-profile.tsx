@@ -75,7 +75,7 @@ export default function OnboardingMemberIndex() {
   return (
     <div>
       <Authenticate permissions={["DOCUVET_BASE"]}>
-        <Navbar gradientStyle="2" />
+        <Navbar logoColor="black" />
         <Container>
           <Steps steps={steps} />
           <div className="mb-4">
