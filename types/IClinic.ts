@@ -8,7 +8,6 @@ interface IClinic {
   zip?: string;
   phone?: string;
   email?: string;
-  specialty?: string;
   stripe_customer_id?: string;
   stripe_subscription_id?: string;
   clinic_size?: number;

@@ -10,14 +10,10 @@ import {
 } from "@/components/ui/popover";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import useLogout from "@/hooks/useLogout";
-import { DocuVetBlackTypograhicLogo } from "@/components/svgs/logos/kdv-black-typographic";
-import { DocuVetBlackIconologo } from "@/components/svgs/logos/kdv-black-icon";
+import { DocuVetTypograhicLogo } from "@/components/svgs/logos/kdv-typographic";
 
-interface NavbarProps {
-  gradientStyle: "2" | "3";
-}
 
-export default function Navbar(props: NavbarProps): JSX.Element {
+export default function Navbar(): JSX.Element {
   const [account] = useAtom(accountStore);
   const { performLogout } = useLogout();
 
@@ -32,15 +28,9 @@ export default function Navbar(props: NavbarProps): JSX.Element {
   return (
     <div>
       <div className="sticky backdrop-blur-lg z-10 animated">
-        {props.gradientStyle === "2" && (
-          <div className="background-gradient-2 animated" />
-        )}
-        {props.gradientStyle === "3" && (
-          <div className="background-gradient-3 animated" />
-        )}
         <nav className="flex justify-between items-center p-4 z-[200] relative w-[100%]">
           <div className="flex items-center">
-            <DocuVetBlackTypograhicLogo className="w-32 h-auto" />
+            <DocuVetTypograhicLogo className="w-40 h-auto" color="white" />
           </div>
           <div className="nav-width">
             <div></div>
