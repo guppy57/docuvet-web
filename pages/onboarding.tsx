@@ -34,10 +34,8 @@ import Container from "@/components/Container";
 import { onboardClinicAndUser } from "@/lib/clinics";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import { userRolesStore } from "@/stores/userRoles";
 import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
-import { Scroll } from "lucide-react";
 
 interface IOnboardingData {
   clinicName: string;
@@ -61,7 +59,6 @@ const NUM_OF_STEPS = 6;
 export default function Onboarding() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
-  const [userRoles] = useAtom(userRolesStore);
   const [clinic, setClinic] = useAtom(clinicStore);
   const [cookies, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
   const [step, setStep] = useState(0);
@@ -77,12 +74,9 @@ export default function Onboarding() {
   });
 
   useEffect(() => {
-    if (step === 0 && !userRoles) {
-      setTimeout(() => setStep(1), 2500);
-    } else if (userRoles.isSubscribed) {
-      setAlreadySubscribed(true);
-    }
-  }, [step, userRoles]);
+    if (step === 0 && !clinic.id) setTimeout(() => setStep(1), 2500);
+    else setAlreadySubscribed(true);
+  }, [step, clinic]);
 
   const onboard = async (frequency: string) => {
     setIsPending(true);
