@@ -393,6 +393,8 @@ export default function ClinicContent(props: ClinicContentProps) {
         </div>
       </div>
       <SectionDivider />
+      <TeamSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
+      <SectionDivider />
       <div>
         <div className="mb-4">
           <span className="py-1 px-3 rounded-full border border-brand-forrest text-brand-forrest font-medium">
@@ -425,8 +427,6 @@ export default function ClinicContent(props: ClinicContentProps) {
           )}
         </div>
       </div>
-      <SectionDivider />
-      <TeamSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
     </Container>
   );
 }
