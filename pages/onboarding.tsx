@@ -132,7 +132,7 @@ export default function Onboarding() {
             <div className="flex space-x-2 items-center">
               <p className="text-neutrals-7 font-medium">per month</p>
               <span className="bg-brand-forrest px-2.5 py-0.5 text-white rounded-full text-[10px] sm:text-[12px] font-medium italic">
-                Save 25%
+                Save 10%
               </span>
             </div>
           )}
@@ -820,14 +820,14 @@ export default function Onboarding() {
                       </div>
                       <TabsContent value="monthly">
                         <PriceDetails
-                          price={199}
+                          price={139}
                           providers={1}
                           frequency="monthly"
                         />
                       </TabsContent>
                       <TabsContent value="annual">
                         <PriceDetails
-                          price={149}
+                          price={125}
                           providers={1}
                           frequency="annual"
                         />
