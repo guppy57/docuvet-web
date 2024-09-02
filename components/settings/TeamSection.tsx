@@ -196,14 +196,14 @@ export default function TeamSection(props: TeamSectionProps) {
       <div className="grid grid-cols-2 gap-4 mb-6">
         <h2 className="pb-2 text-2xl font-bold tracking-tight">Your team</h2>
         <div className="flex justify-end">
-          <div className={props.isAdmin ? "block" : "hidden"}>
+          {/* <div className={props.isAdmin ? "block" : "hidden"}>
             <NewMemberButton
               isSubscribed={props.isSubscribed}
               invalidate={() => {
                 queryClient.invalidateQueries({ queryKey: ["team"] });
               }}
             />
-          </div>
+          </div> */}
         </div>
       </div>
       {isPending && <TableSkeleton count={5} />}

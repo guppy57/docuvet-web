@@ -34,7 +34,7 @@ import { useCookies } from "react-cookie";
 import AutoDeleteForm from "@/components/settings/profile/AutoDeleteForm";
 
 const formSchema = z.object({
-  title: z.string().min(2, {
+  userTitle: z.string().min(2, {
     message: "Title must be at least 2 characters long.",
   }),
   speciesServed: z.string().min(2, {
@@ -64,12 +64,12 @@ export default function YourProfileContent() {
         ksn: account.ksn,
         key: cookies.kreative_id_key,
         data: {
-          title: formData.title,
+          title: formData.userTitle,
           species_served: formData.speciesServed,
         },
       });
     },
-    onSuccess: (data, variables, context) => {
+    onSuccess: () => {
       toast({
         title: "Woohoo 🎉",
         description: "Your profile title has been updated.",
@@ -80,7 +80,7 @@ export default function YourProfileContent() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: data?.veterinarian.title || "",
+      userTitle: data?.veterinarian.title || "",
       speciesServed: data?.veterinarian.species_served || "Small animal",
     },
   });
@@ -90,10 +90,14 @@ export default function YourProfileContent() {
   }
 
   useEffect(() => {
-    form.reset({
-      title: data?.veterinarian.title || "",
-      speciesServed: data?.veterinarian.species_served || "Small animal",
-    });
+    console.log(data);
+    if (data?.veterinarian.title) {
+      form.setValue("userTitle", data?.veterinarian.title);
+    }
+
+    if (data?.veterinarian.species_served) {
+      form.setValue("speciesServed", data?.veterinarian.species_served);
+    }
   }, [isPending, form, data]);
 
   return (
@@ -108,7 +112,7 @@ export default function YourProfileContent() {
             <div className="col-span-2 sm:col-span-1">
               <FormField
                 control={form.control}
-                name="title"
+                name="userTitle"
                 render={({ field }) => (
                   <FormItem>
                     {isPending ? <ChangeTitleSkeleton /> : null}
@@ -117,53 +121,51 @@ export default function YourProfileContent() {
                         <FormLabel className="text-brand-forrest">
                           Job Title / Position
                         </FormLabel>
-                        <FormControl>
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger className="mt-2">
-                                <SelectValue placeholder="What kind of animals do you help?" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="Veterinarian">
-                                Veterinarian
-                              </SelectItem>
-                              <SelectItem value="Veterinary Assistant">
-                                Veterinary Assistant
-                              </SelectItem>
-                              <SelectItem value="Practice Manager">
-                                Practice Manager
-                              </SelectItem>
-                              <SelectItem value="Veterinary Technician Specialist (VTS)">
-                                Veterinary Technician Specialist (VTS)
-                              </SelectItem>
-                              <SelectItem value="Receptionist">
-                                Receptionist
-                              </SelectItem>
-                              <SelectItem value="Veterinary Surgeon">
-                                Veterinary Surgeon
-                              </SelectItem>
-                              <SelectItem value="Veterinary Nurse">
-                                Veterinary Nurse
-                              </SelectItem>
-                              <SelectItem value="Animal Care Attendant">
-                                Animal Care Attendant
-                              </SelectItem>
-                              <SelectItem value="Veterinary Practice Owner">
-                                Veterinary Practice Owner
-                              </SelectItem>
-                              <SelectItem value="Veterinary Pharmacist">
-                                Veterinary Pharmacist
-                              </SelectItem>
-                              <SelectItem value="Equine Veterinary Technician">
-                                Equine Veterinary Technician
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="mt-2">
+                              <SelectValue placeholder="What best describes you?" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Veterinarian">
+                              Veterinarian
+                            </SelectItem>
+                            <SelectItem value="Veterinary Assistant">
+                              Veterinary Assistant
+                            </SelectItem>
+                            <SelectItem value="Practice Manager">
+                              Practice Manager
+                            </SelectItem>
+                            <SelectItem value="Veterinary Technician Specialist (VTS)">
+                              Veterinary Technician Specialist (VTS)
+                            </SelectItem>
+                            <SelectItem value="Receptionist">
+                              Receptionist
+                            </SelectItem>
+                            <SelectItem value="Veterinary Surgeon">
+                              Veterinary Surgeon
+                            </SelectItem>
+                            <SelectItem value="Veterinary Nurse">
+                              Veterinary Nurse
+                            </SelectItem>
+                            <SelectItem value="Animal Care Attendant">
+                              Animal Care Attendant
+                            </SelectItem>
+                            <SelectItem value="Veterinary Practice Owner">
+                              Veterinary Practice Owner
+                            </SelectItem>
+                            <SelectItem value="Veterinary Pharmacist">
+                              Veterinary Pharmacist
+                            </SelectItem>
+                            <SelectItem value="Equine Veterinary Technician">
+                              Equine Veterinary Technician
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     ) : null}
                     <FormMessage />
