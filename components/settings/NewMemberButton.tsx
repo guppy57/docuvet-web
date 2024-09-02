@@ -31,7 +31,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createNewUser } from "@/lib/users";
+import { createNewInvite } from "@/lib/invites";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
@@ -43,8 +43,6 @@ interface NewMemberButtonProps {
 }
 
 const formSchema = z.object({
-  firstName: z.string().min(1, { message: "First name is required" }),
-  lastName: z.string().min(1, { message: "Last name is required" }),
   email: z.string().email("Invalid email address"),
   role: z.enum(["nonprovider", "provider"], {
     required_error: "You need to select a role for this user.",
@@ -60,9 +58,8 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
 
   const { mutateAsync } = useMutation({
     mutationFn: async (values: z.infer<typeof formSchema>) => {
-      return await createNewUser({
+      return await createNewInvite({
         key: cookies.kreative_id_key,
-        isSubscribed: props.isSubscribed,
         ...values,
       });
     },
@@ -83,8 +80,6 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      firstName: "",
-      lastName: "",
       email: "",
       role: "nonprovider",
       isAdmin: false,
@@ -109,55 +104,15 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
             animated
           >
             <Plus weight="bold" className="mr-2 h-4 w-4" />
-            New member
+            New invite
           </Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-left">Add new member</DialogTitle>
+            <DialogTitle className="text-left">Invite a new team member</DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-2 gap-2">
-                <FormField
-                  control={form.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div>
-                        <div className="mb-2">
-                          <FormLabel htmlFor="firstName">
-                            First name <span className="text-red-500">*</span>
-                          </FormLabel>
-                        </div>
-                        <FormControl>
-                          <Input placeholder="Jane" {...field} />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div>
-                        <div className="mb-2">
-                          <FormLabel htmlFor="firstName">
-                            Last name <span className="text-red-500">*</span>
-                          </FormLabel>
-                        </div>
-                        <FormControl>
-                          <Input placeholder="Doe" {...field} />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
               <FormField
                 control={form.control}
                 name="email"
@@ -247,10 +202,10 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
                         }}
                         role="status"
                       />
-                      <span>Creating</span>
+                      <span>Sending invite...</span>
                     </div>
                   ) : (
-                    "Create user"
+                    "Send invite"
                   )}
                 </Button>
                 <DialogClose className="hidden" id="new_user_close_btn" asChild>
