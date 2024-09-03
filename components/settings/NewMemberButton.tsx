@@ -40,6 +40,7 @@ import { DialogFooter } from "../ui/dialog";
 interface NewMemberButtonProps {
   invalidate: () => void;
   isSubscribed: boolean;
+  isAdmin: boolean;
 }
 
 const formSchema = z.object({
@@ -64,11 +65,11 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["team"] }).then(() => {
+      queryClient.invalidateQueries({ queryKey: ["invites"] }).then(() => {
         toast({
-          title: "New user created! 🎉",
+          title: "New invite send! 🎉",
           description:
-            "They have recieved an email notifying them of their new account for your Clinic.",
+            "They have recieved an email notifying them that they have been invited to join your Clinic.",
         });
         setTimeout(() => {
           setOpen(false);
@@ -97,7 +98,7 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   return (
     <div>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
+        <DialogTrigger asChild disabled={!props.isAdmin}>
           <Button
             variant="ghost"
             className="flex items-center justify-center"

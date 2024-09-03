@@ -26,11 +26,11 @@ function Label(props: LabelProps): JSX.Element {
   return (
     <span
       className={cn(
-        "rounded-full px-2.5 py-0.5 text-sm font-medium flex items-center space-x-1.5",
+        "rounded-full px-2.5 py-0.5 text-sm font-medium flex items-center",
         props.color
       )}
     >
-      <div>{props.icon}</div>
+      {props.icon && <div className="mr-1.5">{props.icon}</div>}
       <span>{props.label}</span>
     </span>
   );

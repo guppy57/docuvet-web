@@ -23,11 +23,44 @@ interface CancelInviteProps {
   inviteId: string;
 }
 
+
 export async function cancelInvite(props: CancelInviteProps) {
   let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/invites/${props.inviteId}/cancel`;
 
   const response = await fetch(requestUrl, {
     method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
+
+  const data = await response.json();
+  return data;
+}
+
+export async function deleteInvite(props: CancelInviteProps) {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/invites/${props.inviteId}`;
+
+  const response = await fetch(requestUrl, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "Kreative-Id-Key": props.key,
+    },
+  });
+
+  // we're betting that response.ok is true
+  return;
+}
+
+export async function getInvite(props: CancelInviteProps): Promise<any> {
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/invites/${props.inviteId}`;
+
+  const response = await fetch(requestUrl, {
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
