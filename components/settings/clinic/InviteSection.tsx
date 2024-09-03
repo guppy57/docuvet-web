@@ -41,8 +41,6 @@ export default function InviteSection(props: InviteSectionProps) {
   }
 
   function DropDownMenu(props: DropdownMenuProps) {
-    const [deleting, setDeleting] = useState(false);
-
     const handleCancel = async () => {
       await cancelInvite({
         key: cookies.kreative_id_key,
@@ -96,13 +94,17 @@ export default function InviteSection(props: InviteSectionProps) {
         />
       </div>
       {isPending && <TableSkeleton count={5} />}
-      {isSuccess && data?.invites! > 0 && (
+      {isSuccess && data.invites.length > 0 && (
         <Table
           pagination={false}
           items={data?.invites.map((invite: any) => ({
-            mainText: invite.email,
+            mainText: invite.invitee_email,
             supportingText: "",
-            labels: [invite.status],
+            labels: [{
+              icon: "",
+              label: invite.status,
+              color: invite.is_provider ? "bg-green-100 text-green-800" : "bg-blue-100 text-blue-800",
+            }],
             rightComponent: DropDownMenu({
               inviteId: invite.id,
               inviteEmail: invite.email,
@@ -110,7 +112,7 @@ export default function InviteSection(props: InviteSectionProps) {
           }))}
         />
       )}
-      {isSuccess && data?.invites.length === 0 && (
+      {isSuccess && data.invites.length === 0 && (
         <div className="flex items-center justify-center py-8 text-neutrals-8">
           No invites have been sent. Invite a new member to join your clinic!
         </div>

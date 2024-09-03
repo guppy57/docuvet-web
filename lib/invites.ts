@@ -59,7 +59,7 @@ export async function createNewInvite(props: NewInviteProps) {
       "Kreative-Id-Key": props.key,
     },
     body: JSON.stringify({
-      email: props.email,
+      invitee_email: props.email,
       is_provider: isProvider,
       is_admin: props.isAdmin,
     }),
