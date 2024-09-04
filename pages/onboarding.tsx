@@ -493,7 +493,7 @@ export default function Onboarding() {
                     >
                       <SelectValue placeholder="I'm a.." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="select-none">
                       <SelectItem value="Veterinarian">Veterinarian</SelectItem>
                       <SelectItem value="Veterinary Assistant">
                         Veterinary Assistant

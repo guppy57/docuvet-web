@@ -68,6 +68,8 @@ export async function getInvite(props: CancelInviteProps): Promise<any> {
     },
   });
 
+  if (response.status === 404) return 404;
+
   const data = await response.json();
   return data;
 }

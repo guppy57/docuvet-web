@@ -122,16 +122,16 @@ export async function removeUser({
 
 interface NewUserProps {
   key: string;
+  inviteCode: string;
   firstName: string;
   lastName: string;
   email: string;
-  role: string;
-  isAdmin: boolean;
-  isSubscribed: boolean;
+  title: string;
+  speciesServed: string;
 }
 
 export async function createNewUser(props: NewUserProps): Promise<any> {
-  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians`;
+  let requestUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/veterinarians/onboarding`;
   let response;
 
   try {
@@ -143,12 +143,12 @@ export async function createNewUser(props: NewUserProps): Promise<any> {
         "Kreative-Id-Key": props.key,
       },
       body: JSON.stringify({
-        first_name: props.firstName,
-        last_name: props.lastName,
+        fname: props.firstName,
+        lname: props.lastName,
         email: props.email,
-        role: props.role,
-        is_admin: props.isAdmin,
-        is_subscribed: props.isSubscribed,
+        title: props.title,
+        species_served: props.speciesServed,
+        invite_code: props.inviteCode,
       }),
     });
   } catch (e: any) {
