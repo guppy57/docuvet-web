@@ -1,6 +1,3 @@
-// ! Both the new clinic onboarding pathway and the new member pathway
-// ! should be done in this one page.
-
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/router";
@@ -496,7 +493,7 @@ export default function Onboarding() {
                     >
                       <SelectValue placeholder="I'm a.." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="select-none">
                       <SelectItem value="Veterinarian">Veterinarian</SelectItem>
                       <SelectItem value="Veterinary Assistant">
                         Veterinary Assistant
@@ -647,7 +644,7 @@ export default function Onboarding() {
                     )}
                     onClick={() => {
                       setData({ ...data, speciesServed: "Small Animal" });
-                      setTimeout(() => setStep(4), 750);
+                      setTimeout(() => setStep(4), 500);
                     }}
                   >
                     <div className="flex items-center justify-center mb-3">

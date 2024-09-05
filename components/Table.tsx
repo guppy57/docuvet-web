@@ -8,7 +8,7 @@ interface TableProps {
 }
 
 interface TableItemProps {
-  avatar_url: string;
+  avatar_url?: string;
   mainText: string;
   supportingText: string;
   labels?: LabelProps[];
@@ -26,11 +26,11 @@ function Label(props: LabelProps): JSX.Element {
   return (
     <span
       className={cn(
-        "rounded-full px-2.5 py-0.5 text-sm font-medium flex items-center space-x-1.5",
+        "rounded-full px-2.5 py-0.5 text-sm font-medium flex items-center",
         props.color
       )}
     >
-      <div>{props.icon}</div>
+      {props.icon && <div className="mr-1.5">{props.icon}</div>}
       <span>{props.label}</span>
     </span>
   );
@@ -44,18 +44,22 @@ function TableItem(props: TableItemProps): JSX.Element {
       }`}
       onClick={props.onClick}
     >
-      <Image
-        src={props.avatar_url}
-        alt={`${props.mainText} avatar`}
-        className="h-8 w-8 rounded-full mr-1"
-        width={24}
-        height={24}
-      />
+      {props.avatar_url && (
+        <Image
+          src={props.avatar_url}
+          alt={`${props.mainText} avatar`}
+          className="h-8 w-8 rounded-full mr-1"
+          width={24}
+          height={24}
+        />
+      )}
       <div className="flex items-center space-x-2 flex-wrap">
         <h3 className="text-neutrals-13 font-medium text-[16px] tracking-tight">
           {props.mainText}
         </h3>
-        <p className="hidden sm:block text-neutrals-8 text-md">{props.supportingText}</p>
+        <p className="hidden sm:block text-neutrals-8 text-md">
+          {props.supportingText}
+        </p>
         <div className="hidden sm:flex space-x-1.5 items-center">
           {props.labels?.map((label: LabelProps, index: number) => (
             <Label

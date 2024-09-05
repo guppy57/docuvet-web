@@ -9,7 +9,7 @@ import { useCookies } from "react-cookie";
 // there, the admin page will have it's middleware go through the auth verification flow
 export default function AuthPage() {
   const router = useRouter();
-  const { key } = router.query;
+  const { key, inviteCode } = router.query;
   const [cookies, setCookie] = useCookies(["kreative_id_key"]); // skipcq
 
   useEffect(() => {
@@ -42,10 +42,8 @@ export default function AuthPage() {
         // if the user has not been added to a clinic in the users table
         // we then know they need to onboard
         if (data.veterinarian === null) {
-          router.push("/onboarding");
-        } else if (data.veterinarian.title === "New Member") {
-          // TODO FIX THIS AND CHANGE THIS
-          router.push("/onboarding_member/your-profile");
+          if (inviteCode) router.push(`/onboarding?inviteCode=${inviteCode}`);
+          else router.push("/onboarding");
         } else if (!data.is_subscriber) {
           router.push("/dash/settings");
         } else {
@@ -54,7 +52,7 @@ export default function AuthPage() {
       });
     }
     // redirects to the admin page for authentication flow to continue
-  }, [key, setCookie, cookies, router]);
+  }, [key, setCookie, cookies, router, inviteCode]);
 
   return (
     <>
@@ -68,7 +66,7 @@ export default function AuthPage() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <main>
-        <h1 className="pt-6 text-center text-gray-400">
+        <h1 className="pt-6 text-center text-gray-400 px-6">
           We are signing you in... you should be redirected soon.
         </h1>
       </main>
