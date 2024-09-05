@@ -33,6 +33,7 @@ import { accountStore } from "@/stores/account";
 import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 import { getReorderedCountriesList } from "@/lib/utils";
+import InviteSection from "./clinic/InviteSection";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -394,6 +395,8 @@ export default function ClinicContent(props: ClinicContentProps) {
       </div>
       <SectionDivider />
       <TeamSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
+      <SectionDivider />
+      <InviteSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
       <SectionDivider />
       <div>
         <div className="mb-4">

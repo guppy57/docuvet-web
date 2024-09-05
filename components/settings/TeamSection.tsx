@@ -26,7 +26,6 @@ import Table from "@/components/Table";
 import IAccount from "@/types/IAccount";
 import IAccountRole from "@/types/IAccountRole";
 import EditRoleForm from "@/components/settings/EditRoleForm";
-import NewMemberButton from "@/components/settings/NewMemberButton";
 
 interface TeamSectionProps {
   isAdmin: boolean;
