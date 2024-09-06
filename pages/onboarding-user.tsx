@@ -48,7 +48,7 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [selectIsValid, setSelectIsValid] = useState(true);
   const [isPending, setIsPending] = useState(false);
-  const [invite, setInvite] = useState(null);
+  const [invite, setInvite] = useState<any>({});
   const [responseCode, setResponseCode] = useState<number>(202);
   const [data, setData] = useState<IOnboardinUserData>({
     userTitle: "",
