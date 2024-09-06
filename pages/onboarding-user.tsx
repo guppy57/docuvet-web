@@ -172,7 +172,7 @@ export default function Onboarding() {
                       You&apos;ve been invited to join Kreative DocuVet by{" "}
                       <span className="font-bold underline">
                         {/* @ts-ignore */}
-                        {invite?.clinic!.name}
+                        {invite?.clinic?.name || "your clinic"}
                       </span>
                       .<br />
                       We&apos;re excited to have you here! your clinic.
