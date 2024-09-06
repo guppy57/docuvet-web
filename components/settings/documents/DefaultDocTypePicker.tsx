@@ -65,7 +65,7 @@ export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
               setSelectedDocType(parseInt(value));
               handleUpdate({ default_doc_type: parseInt(value) });
             }}
-            defaultValue={selectedDocType.toString()}
+            value={selectedDocType.toString()}
           >
             <SelectTrigger>
               <SelectValue placeholder="Select default document type..." />

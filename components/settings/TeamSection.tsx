@@ -130,7 +130,7 @@ export default function TeamSection(props: TeamSectionProps) {
     return (
       <Dialog>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+          <DropdownMenuTrigger asChild disabled={!props.isAdmin}>
             <Button variant="ghost" className="h-8 w-8 p-0">
               <span className="sr-only">Open menu</span>
               <DotsThree className="h-5 w-5" weight="bold" />
@@ -222,7 +222,7 @@ export default function TeamSection(props: TeamSectionProps) {
               role: user.userRole,
               isAdmin: user.userIsAdmin,
               isSubscribed: props.isSubscribed,
-            }),
+            })
           }))}
         />
       )}
