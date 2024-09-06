@@ -65,10 +65,9 @@ export default function PDFCustomizationOptions() {
           </LogoUploadButton>
         </div>
         <div className="col-span-1 pl-10 flex items-center justify-end">
-          <Image
+          { /* eslint-disable-next-line @next/next/no-img-element */ }
+          <img
             src={user?.pdf_custom_image}
-            width={700}
-            height={700}
             alt="Logo"
             className="w-full h-auto"
           />

@@ -1,16 +1,7 @@
 import { useRouter } from "next/router";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormMessage,
-  FormLabel,
-} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
@@ -18,34 +9,31 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import Container from "@/components/Container";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 import SectionDivider from "@/components/SectionDivider";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
-import { z } from "zod";
 import { getUser, updateUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { useCookies } from "react-cookie";
 import AutoDeleteForm from "@/components/settings/profile/AutoDeleteForm";
 
-const formSchema = z.object({
-  userTitle: z.string().min(2, {
-    message: "Title must be at least 2 characters long.",
-  }),
-  speciesServed: z.string().min(2, {
-    message: "Species served must be at least 2 characters long.",
-  }),
-});
+interface YourProfileContentProps {
+  userTitle: string;
+  speciesServed: string;
+}
 
 export default function YourProfileContent() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [account] = useAtom(accountStore);
   const [cookies] = useCookies(["kreative_id_key"]);
+  const [profile, setProfile] = useState<YourProfileContentProps>({
+    userTitle: "",
+    speciesServed: "Small animal",
+  });
   const { toast } = useToast();
 
   const { isPending, isSuccess, data } = useQuery({
@@ -59,17 +47,21 @@ export default function YourProfileContent() {
   });
 
   const { mutate } = useMutation({
-    mutationFn: async (formData: z.infer<typeof formSchema>) => {
+    mutationFn: async () => {
       return await updateUser({
         ksn: account.ksn,
         key: cookies.kreative_id_key,
         data: {
-          title: formData.userTitle,
-          species_served: formData.speciesServed,
+          title: profile.userTitle,
+          species_served: profile.speciesServed,
         },
       });
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["user", account.ksn],
+      });
+
       toast({
         title: "Woohoo 🎉",
         description: "Your profile title has been updated.",
@@ -77,149 +69,108 @@ export default function YourProfileContent() {
     },
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      userTitle: data?.veterinarian.title || "",
-      speciesServed: data?.veterinarian.species_served || "Small animal",
-    },
-  });
-
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    mutate(values);
-  }
-
   useEffect(() => {
-    console.log(data);
-    if (data?.veterinarian.title) {
-      form.setValue("userTitle", data?.veterinarian.title);
-    }
+    if (isPending) return;
 
-    if (data?.veterinarian.species_served) {
-      form.setValue("speciesServed", data?.veterinarian.species_served);
-    }
-  }, [isPending, form, data]);
+    console.log(data)
+
+    setProfile({
+      speciesServed: data?.veterinarian.species_served,
+      userTitle: data?.veterinarian.title,
+    });
+  }, [isPending, data]);
 
   return (
     <Container>
       <div className="">
         <h2 className="text-2xl font-bold tracking-tight pb-3">Your profile</h2>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="grid grid-cols-2 gap-4"
-          >
-            <div className="col-span-2 sm:col-span-1">
-              <FormField
-                control={form.control}
-                name="userTitle"
-                render={({ field }) => (
-                  <FormItem>
-                    {isPending ? <ChangeTitleSkeleton /> : null}
-                    {isSuccess ? (
-                      <div>
-                        <FormLabel className="text-brand-forrest">
-                          Job Title / Position
-                        </FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="mt-2">
-                              <SelectValue placeholder="What best describes you?" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Veterinarian">
-                              Veterinarian
-                            </SelectItem>
-                            <SelectItem value="Veterinary Assistant">
-                              Veterinary Assistant
-                            </SelectItem>
-                            <SelectItem value="Practice Manager">
-                              Practice Manager
-                            </SelectItem>
-                            <SelectItem value="Veterinary Technician Specialist (VTS)">
-                              Veterinary Technician Specialist (VTS)
-                            </SelectItem>
-                            <SelectItem value="Receptionist">
-                              Receptionist
-                            </SelectItem>
-                            <SelectItem value="Veterinary Surgeon">
-                              Veterinary Surgeon
-                            </SelectItem>
-                            <SelectItem value="Veterinary Nurse">
-                              Veterinary Nurse
-                            </SelectItem>
-                            <SelectItem value="Animal Care Attendant">
-                              Animal Care Attendant
-                            </SelectItem>
-                            <SelectItem value="Veterinary Practice Owner">
-                              Veterinary Practice Owner
-                            </SelectItem>
-                            <SelectItem value="Veterinary Pharmacist">
-                              Veterinary Pharmacist
-                            </SelectItem>
-                            <SelectItem value="Equine Veterinary Technician">
-                              Equine Veterinary Technician
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ) : null}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <FormField
-                control={form.control}
-                name="speciesServed"
-                render={({ field }) => (
-                  <FormItem>
-                    {isPending ? <ChangeTitleSkeleton /> : null}
-                    {isSuccess ? (
-                      <div>
-                        <FormLabel className="text-brand-forrest">
-                          Species that you help
-                        </FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="mt-2">
-                              <SelectValue placeholder="What kind of animals do you help?" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Small animal">
-                              Small animal
-                            </SelectItem>
-                            <SelectItem value="Large animal">
-                              Large animal
-                            </SelectItem>
-                            <SelectItem value="Small and Large animal">
-                              Small and Large animal
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ) : null}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="flex justify-start mt-4">
-              <Button type="submit" animated>
-                Update profile
-              </Button>
-            </div>
-          </form>
-        </Form>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2 sm:col-span-1">
+            {isPending ? <ChangeTitleSkeleton /> : null}
+            {isSuccess ? (
+              <div>
+                <p className="text-brand-forrest">Job Title / Position</p>
+                <Select
+                  onValueChange={(value) => {
+                    setProfile((prev) => ({
+                      ...prev,
+                      userTitle: value,
+                    }));
+                  }}
+                  value={profile.userTitle}
+                >
+                  <SelectTrigger className="mt-2">
+                    <SelectValue placeholder="What best describes you?" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Veterinarian">Veterinarian</SelectItem>
+                    <SelectItem value="Veterinary Assistant">
+                      Veterinary Assistant
+                    </SelectItem>
+                    <SelectItem value="Practice Manager">
+                      Practice Manager
+                    </SelectItem>
+                    <SelectItem value="Veterinary Technician Specialist (VTS)">
+                      Veterinary Technician Specialist (VTS)
+                    </SelectItem>
+                    <SelectItem value="Receptionist">Receptionist</SelectItem>
+                    <SelectItem value="Veterinary Surgeon">
+                      Veterinary Surgeon
+                    </SelectItem>
+                    <SelectItem value="Veterinary Nurse">
+                      Veterinary Nurse
+                    </SelectItem>
+                    <SelectItem value="Animal Care Attendant">
+                      Animal Care Attendant
+                    </SelectItem>
+                    <SelectItem value="Veterinary Practice Owner">
+                      Veterinary Practice Owner
+                    </SelectItem>
+                    <SelectItem value="Veterinary Pharmacist">
+                      Veterinary Pharmacist
+                    </SelectItem>
+                    <SelectItem value="Equine Veterinary Technician">
+                      Equine Veterinary Technician
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+          </div>
+          <div className="col-span-2 sm:col-span-1">
+            {isPending ? <ChangeTitleSkeleton /> : null}
+            {isSuccess ? (
+              <div>
+                <p className="text-brand-forrest">Species that you help</p>
+                <Select
+                  onValueChange={(value) => {
+                    setProfile((prev) => ({
+                      ...prev,
+                      speciesServed: value,
+                    }));
+                  }}
+                  value={profile.speciesServed}
+                >
+                  <SelectTrigger className="mt-2">
+                    <SelectValue placeholder="What kind of animals do you help?" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Small animal">Small animal</SelectItem>
+                    <SelectItem value="Large animal">Large animal</SelectItem>
+                    <SelectItem value="Small and Large animal">
+                      Small and Large animal
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : null}
+          </div>
+          <div className="flex justify-start mt-4">
+            <Button type="submit" animated onClick={() => mutate()}>
+              Update profile
+            </Button>
+          </div>
+        </div>
       </div>
       <SectionDivider />
       <div className="grid grid-cols-2">

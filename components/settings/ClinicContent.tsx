@@ -361,7 +361,7 @@ export default function ClinicContent(props: ClinicContentProps) {
                                 defaultValue={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger>
+                                  <SelectTrigger disabled={!props.isAdmin}>
                                     <SelectValue placeholder="Select country..."></SelectValue>
                                   </SelectTrigger>
                                 </FormControl>
@@ -396,7 +396,10 @@ export default function ClinicContent(props: ClinicContentProps) {
       <SectionDivider />
       <TeamSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
       <SectionDivider />
-      <InviteSection isAdmin={props.isAdmin} isSubscribed={props.isSubscribed} />
+      <InviteSection
+        isAdmin={props.isAdmin}
+        isSubscribed={props.isSubscribed}
+      />
       <SectionDivider />
       <div>
         <div className="mb-4">
