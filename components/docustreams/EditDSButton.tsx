@@ -50,7 +50,6 @@ export default function EditDSButton(props: EditDSButtonProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const [docustream, setDocustream] = useState<IDocuStream | null>(null);
-  const [popOpen, setPopOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const form = useForm<z.infer<typeof FormSchema>>({

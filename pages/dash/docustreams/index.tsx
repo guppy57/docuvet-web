@@ -240,7 +240,7 @@ export default function DocuStreams() {
                 <Button
                   variant={"outline"}
                   className={cn(
-                    "w-[90px] sm:w-[180px] justify-start text-left font-normal bg-white/70",
+                    "w-[90px] sm:w-[200px] justify-start text-left font-normal bg-white/70",
                     !date && "text-muted-foreground"
                   )}
                 >

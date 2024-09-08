@@ -15,7 +15,6 @@ export default function VerticalSteps(props: ISteps) {
                   <span className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center">
                     <CheckCircle
                       className="text-brand-forrest h-full w-full"
-                      aria-hidden="true"
                       weight="fill"
                     />
                   </span>
@@ -27,7 +26,6 @@ export default function VerticalSteps(props: ISteps) {
                 <span className="flex items-center" aria-current="step">
                   <span
                     className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center"
-                    aria-hidden="true"
                   >
                     <span className="bg-brand-forrest/30 absolute h-4 w-4 rounded-full" />
                     <span className="bg-brand-forrest relative block h-2 w-2 rounded-full" />
@@ -40,7 +38,6 @@ export default function VerticalSteps(props: ISteps) {
                 <div className="flex items-start">
                   <div
                     className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center"
-                    aria-hidden="true"
                   >
                     <div className="h-2 w-2 rounded-full bg-gray-300 group-hover:bg-gray-400" />
                   </div>
