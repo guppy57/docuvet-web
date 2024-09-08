@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { getHTML, convertTiptapJSONtoText } from "@/lib/utils";
-import { useState, useRef, Suspense } from "react";
+import { useState, Suspense } from "react";
 import he from "he";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
@@ -247,6 +247,7 @@ export default function DocumentTypesTable({
                         Medical Record
                       </SelectItem>
                       <SelectItem value="EMAIL">Email</SelectItem>
+                      <SelectItem value="LETTER">Letter</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
