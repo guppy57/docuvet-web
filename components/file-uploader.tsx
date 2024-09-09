@@ -228,7 +228,6 @@ export function FileUploader(props: FileUploaderProps) {
                 <div className="rounded-full border border-dashed p-3">
                   <UploadSimple
                     className="w-7 h-7 text-muted-foreground"
-                    aria-hidden="true"
                     weight="bold"
                   />
                 </div>
@@ -241,7 +240,6 @@ export function FileUploader(props: FileUploaderProps) {
                 <div className="rounded-full border border-dashed p-3">
                   <UploadSimple
                     className="size-7 text-muted-foreground"
-                    aria-hidden="true"
                   />
                 </div>
                 <div className="space-y-px">
@@ -317,7 +315,7 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
           className="size-7"
           onClick={onRemove}
         >
-          <X className="w-4 h-4" weight="bold" aria-hidden="true" />
+          <X className="w-4 h-4" weight="bold" />
           <span className="sr-only">Remove file</span>
         </Button>
       </div>

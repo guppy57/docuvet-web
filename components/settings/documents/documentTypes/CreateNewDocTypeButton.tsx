@@ -1,6 +1,11 @@
 import _ from "lodash";
 import he from "he";
-import { getHTML, convertTiptapJSONtoText, getCategoryStyles, cn } from "@/lib/utils";
+import {
+  getHTML,
+  convertTiptapJSONtoText,
+  getCategoryStyles,
+  cn,
+} from "@/lib/utils";
 import { Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
@@ -53,6 +58,7 @@ interface NewDocTypeButtonProps {
 export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
@@ -100,8 +106,8 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
 
   return (
     <div>
-      <DropdownMenu>
-        <DropdownMenuTrigger>{props.children}</DropdownMenuTrigger>
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+        <DropdownMenuTrigger asChild>{props.children}</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuLabel className="tracking-tight">
             Start with our prebuilt types
@@ -119,6 +125,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                     category: docType.category,
                     instructions: docType.instructions,
                   });
+                  setDropdownOpen(false);
                   setOpen(true);
                 }}
               >
@@ -152,6 +159,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                 category: undefined,
                 emoji_icon: "&#128209",
               });
+              setDropdownOpen(false);
               setOpen(true);
             }}
           >
@@ -276,6 +284,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                           Medical Record
                         </SelectItem>
                         <SelectItem value="EMAIL">Email</SelectItem>
+                        {/* <SelectItem value="LETTER">Letter</SelectItem> */}
                       </SelectContent>
                     </Select>
                   </div>

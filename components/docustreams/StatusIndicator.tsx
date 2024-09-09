@@ -11,7 +11,6 @@ export default function StatusIndicator({
     <div role="status">
       {status === "loading" && (
         <svg
-          aria-hidden="true"
           className="w-5 h-5 text-gray-200 animate-spin dark:text-gray-600 fill-brand-deepocean"
           viewBox="0 0 100 101"
           fill="none"

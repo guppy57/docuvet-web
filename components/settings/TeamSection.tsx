@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -126,10 +127,13 @@ export default function TeamSection(props: TeamSectionProps) {
     },
   });
 
-  function getDropdownMenu(props: DropdownMenuProps) {
+  function TheDropdownMenu(props: DropdownMenuProps) {
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+
     return (
-      <Dialog>
-        <DropdownMenu>
+      <div>
+        <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
           <DropdownMenuTrigger asChild disabled={!props.isAdmin}>
             <Button variant="ghost" className="h-8 w-8 p-0">
               <span className="sr-only">Open menu</span>
@@ -138,10 +142,14 @@ export default function TeamSection(props: TeamSectionProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Manage user</DropdownMenuLabel>
-            <DropdownMenuItem>
-              <DialogTrigger className="w-full flex justify-start">
-                <div>Edit roles</div>
-              </DialogTrigger>
+            <DropdownMenuItem
+              className="hover:cursor-pointer"
+              onClick={() => {
+                setDropdownOpen(false);
+                setDialogOpen(true);
+              }}
+            >
+              Edit roles
             </DropdownMenuItem>
             {props.isSelf ? null : (
               <DropdownMenuItem
@@ -149,8 +157,11 @@ export default function TeamSection(props: TeamSectionProps) {
                   toast({
                     title: "Removing user...",
                     description: "We'll ping you in a sec when we're done!",
-                  })
-                  await removeMember.mutateAsync({ ksn: props.ksn, email: props.email });
+                  });
+                  await removeMember.mutateAsync({
+                    ksn: props.ksn,
+                    email: props.email,
+                  });
                 }}
                 className="hover:cursor-pointer"
               >
@@ -159,52 +170,44 @@ export default function TeamSection(props: TeamSectionProps) {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-left">Edit roles for {props.name}</DialogTitle>
-            <DialogDescription className="text-left">
-              Providers count towards licenses you&apos;re billed for. Admins
-              have full access to manage your clinic details, billing, and note
-              types.
-            </DialogDescription>
-            {props.isSelf && (
-              <DialogDescription className="italic text-left">
-                Since you&apos;re an admin, you cannot remove yourself as an
-                administrator. Please submit a request with our team with the
-                chat in the bottom right.
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="text-left">
+                Edit roles for {props.name}
+              </DialogTitle>
+              <DialogDescription className="text-left">
+                Providers count towards licenses you&apos;re billed for. Admins
+                have full access to manage your clinic details, billing, and
+                note types.
               </DialogDescription>
-            )}
-          </DialogHeader>
-          <EditRoleForm
-            ksn={props.ksn}
-            email={props.email}
-            isSelf={props.isSelf}
-            isAdmin={props.isAdmin ? "yes" : "no"}
-            role={props.role as "nonprovider" | "provider"}
-            invalidate={() => {
-              queryClient.invalidateQueries({ queryKey: ["team"] });
-            }}
-          />
-        </DialogContent>
-      </Dialog>
+              {props.isSelf && (
+                <DialogDescription className="italic text-left">
+                  Since you&apos;re an admin, you cannot remove yourself as an
+                  administrator. Please submit a request with our team with the
+                  chat in the bottom right.
+                </DialogDescription>
+              )}
+            </DialogHeader>
+            <EditRoleForm
+              ksn={props.ksn}
+              email={props.email}
+              isSelf={props.isSelf}
+              isAdmin={props.isAdmin ? "yes" : "no"}
+              role={props.role as "nonprovider" | "provider"}
+              invalidate={() => {
+                queryClient.invalidateQueries({ queryKey: ["team"] });
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
     );
   }
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <h2 className="pb-2 text-2xl font-bold tracking-tight">Your team</h2>
-        <div className="flex justify-end">
-          {/* <div className={props.isAdmin ? "block" : "hidden"}>
-            <NewMemberButton
-              isSubscribed={props.isSubscribed}
-              invalidate={() => {
-                queryClient.invalidateQueries({ queryKey: ["team"] });
-              }}
-            />
-          </div> */}
-        </div>
-      </div>
+      <h2 className="pb-2 text-2xl font-bold tracking-tight mb-6">Your team</h2>
       {isPending && <TableSkeleton count={5} />}
       {isSuccess && (
         <Table
@@ -214,15 +217,17 @@ export default function TeamSection(props: TeamSectionProps) {
             mainText: user.mainText,
             supportingText: user.supportingText,
             labels: user.labels,
-            rightComponent: getDropdownMenu({
-              ksn: user.ksn,
-              email: user.supportingText,
-              isSelf: user.ksn === account.ksn,
-              name: user.mainText,
-              role: user.userRole,
-              isAdmin: user.userIsAdmin,
-              isSubscribed: props.isSubscribed,
-            })
+            rightComponent: (
+              <TheDropdownMenu
+                ksn={user.ksn}
+                email={user.supportingText}
+                isSelf={user.ksn === account.ksn}
+                name={user.mainText}
+                role={user.userRole}
+                isAdmin={user.userIsAdmin}
+                isSubscribed={props.isSubscribed}
+              />
+            ),
           }))}
         />
       )}

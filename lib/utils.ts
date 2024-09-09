@@ -145,6 +145,8 @@ export const getCategoryStyles = (category: string): string => {
       return "bg-medicalblue-50 text-medicalblue-700";
     case "EMAIL":
       return "bg-seafoam-50 text-seafoam-700";
+    case "LETTER":
+      return "bg-purple-100 text-purple-800";
     default:
       return "bg-yellow-100 text-yellow-800";
   }
