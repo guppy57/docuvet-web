@@ -284,7 +284,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                           Medical Record
                         </SelectItem>
                         <SelectItem value="EMAIL">Email</SelectItem>
-                        <SelectItem value="LETTER">Letter</SelectItem>
+                        {/* <SelectItem value="LETTER">Letter</SelectItem> */}
                       </SelectContent>
                     </Select>
                   </div>
