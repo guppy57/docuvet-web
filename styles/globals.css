@@ -65,6 +65,7 @@
 
   html {
     font-family: Satoshi, system-ui, sans-serif;
+    overflow-y: scroll;
     /* @apply text-neutrals-13; */
   }
 }
@@ -218,6 +219,7 @@
   }
   body {
     @apply bg-neutrals-2 text-neutrals-13;
+    padding-right: calc(100vw - 100%);
   }
   .mention {
     color: #06a475;

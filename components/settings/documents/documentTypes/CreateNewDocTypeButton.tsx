@@ -3,8 +3,6 @@ import he from "he";
 import {
   getHTML,
   convertTiptapJSONtoText,
-  getCategoryStyles,
-  cn,
 } from "@/lib/utils";
 import { Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,7 +42,6 @@ import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import IDocumentType from "@/types/IDocumentType";
 import { Input } from "@/components/ui/input";
-import { isMobile } from "react-device-detect";
 import { createDocumentType } from "@/lib/document_types";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
@@ -114,41 +111,52 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {props.prebuiltDocumentTypes &&
-            props.prebuiltDocumentTypes.map((docType: any) => (
-              <DropdownMenuItem
-                key={docType.id}
-                className="hover:cursor-pointer"
-                onClick={() => {
-                  setDocumentType({
-                    name: docType.name,
-                    emoji_icon: docType.emoji_icon,
-                    category: docType.category,
-                    instructions: docType.instructions,
-                  });
-                  setDropdownOpen(false);
-                  setOpen(true);
-                }}
-              >
-                <span
-                  role="img"
-                  aria-label={`${docType.name} emoji`}
-                  className="mr-2"
+            props.prebuiltDocumentTypes.map((docType: any) => {
+              const label = docType?.category?.toLowerCase().replace("_", " ");
+
+              return (
+                <DropdownMenuItem
+                  key={docType.id}
+                  className="hover:cursor-pointer"
+                  onClick={() => {
+                    setDocumentType({
+                      name: docType.name,
+                      emoji_icon: docType.emoji_icon,
+                      category: docType.category,
+                      instructions: docType.instructions,
+                    });
+                    setDropdownOpen(false);
+                    setOpen(true);
+                  }}
                 >
-                  {he.decode(docType.emoji_icon || "")}
-                </span>
-                <span className="mr-2 font-medium tracking-tight">
-                  {docType.name}
-                </span>
-                <span
-                  className={cn(
-                    "text-xs rounded-lg px-2",
-                    getCategoryStyles(docType?.category || "")
+                  <span
+                    role="img"
+                    aria-label={`${docType.name} emoji`}
+                    className="mr-2"
+                  >
+                    {he.decode(docType.emoji_icon || "")}
+                  </span>
+                  <span className="mr-2 font-medium tracking-tight">
+                    {docType.name}
+                  </span>
+                  {docType.category === "MEDICAL_RECORD" && (
+                    <span className="text-xs rounded-lg px-2 bg-medicalblue-50 text-medicalblue-700">
+                      {label}
+                    </span>
                   )}
-                >
-                  {docType?.category?.toLowerCase().replace("_", " ")}
-                </span>
-              </DropdownMenuItem>
-            ))}
+                  {docType.category === "EMAIL" && (
+                    <span className="text-xs rounded-lg px-2 bg-seafoam-50 text-seafoam-700">
+                      {label}
+                    </span>
+                  )}
+                  {docType.category === "LETTER" && (
+                    <span className="text-xs rounded-lg px-2 bg-pruple-100 text-purple-700">
+                      {label}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              );
+            })}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             className="tracking-tight hover:cursor-pointer"
@@ -284,7 +292,6 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                           Medical Record
                         </SelectItem>
                         <SelectItem value="EMAIL">Email</SelectItem>
-                        {/* <SelectItem value="LETTER">Letter</SelectItem> */}
                       </SelectContent>
                     </Select>
                   </div>
@@ -298,9 +305,9 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                 borderRadius: "0.25rem",
                 backgroundColor: "rgba(255,255,255,0.5)",
                 marginTop: 12,
-                maxHeight: isMobile ? "35rem" : "50rem",
                 overflowY: "scroll",
               }}
+              className="px-4 max-h-[15rem] md:max-h-[25rem] xl:max-h-[30rem]"
               hideSkeleton={true}
               content={getHTML(documentType?.instructions || "")}
               onChange={(tiptapJSON: string) => {

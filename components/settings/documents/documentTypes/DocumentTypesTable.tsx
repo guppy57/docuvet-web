@@ -12,7 +12,6 @@ import {
   Dialog,
   DialogContent,
   DialogClose,
-  DialogOverlay,
 } from "@/components/ui/dialog2";
 import {
   Select,
@@ -106,7 +105,7 @@ export default function DocumentTypesTable({
       <DataTable
         hideSearch={true}
         hidePagination={true}
-        pageSizeForPagination={7}
+        pageSizeForPagination={10}
         onRowClick={handleRowClick}
         columns={columns}
         isLoading={isPending}
@@ -247,7 +246,6 @@ export default function DocumentTypesTable({
                         Medical Record
                       </SelectItem>
                       <SelectItem value="EMAIL">Email</SelectItem>
-                      {/* <SelectItem value="LETTER">Letter</SelectItem> */}
                     </SelectContent>
                   </Select>
                 </div>

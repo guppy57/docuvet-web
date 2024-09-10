@@ -4,14 +4,15 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ArrowsDownUp } from "@phosphor-icons/react/dist/ssr";
 import IDocumentType from "@/types/IDocumentType";
-import { getCategoryStyles } from "@/lib/utils";
 import TruncatedText from "@/components/TruncatedText";
 
 export const columns: ColumnDef<IDocumentType>[] = [
   {
     accessorKey: "name",
     sortingFn: (a, b) => {
-      return b.original.name!.toLowerCase().localeCompare(a.original.name!.toLowerCase());
+      return b.original
+        .name!.toLowerCase()
+        .localeCompare(a.original.name!.toLowerCase());
     },
     header: ({ column }) => {
       return (
@@ -69,18 +70,32 @@ export const columns: ColumnDef<IDocumentType>[] = [
       );
     },
     cell: ({ row }) => {
-      return (
-        <div className="flex flex-col items-end space-y-1">
-          <p
-            className={cn(
-              "text-neutrals-13 text-md capitalize font-medium py-0.5 px-2 rounded-md",
-              getCategoryStyles(row.original.category!)
-            )}
-          >
-            {row.original.category!.replace("_", " ").toLowerCase()}
-          </p>
-        </div>
-      );
+      switch (row.original.category) {
+        case "MEDICAL_RECORD":
+          return (
+            <div className="flex flex-col items-end space-y-1">
+              <p className="bg-medicalblue-50 text-medicalblue-700 text-md capitalize font-medium py-0.5 px-2 rounded-md">
+                Medical Record
+              </p>
+            </div>
+          );
+        case "EMAIL":
+          return (
+            <div className="flex flex-col items-end space-y-1">
+              <p className="bg-seafoam-50 text-seafoam-700 text-md capitalize font-medium py-0.5 px-2 rounded-md">
+                Email
+              </p>
+            </div>
+          );
+        case "LETTER":
+          return (
+            <div className="flex flex-col items-end space-y-1">
+              <p className="bg-purple-100 text-purple-700 text-md capitalize font-medium py-0.5 px-2 rounded-md">
+                Letter
+              </p>
+            </div>
+          );
+      }
     },
   },
 ];
