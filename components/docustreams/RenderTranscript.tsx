@@ -12,7 +12,9 @@ export default function RenderTranscript(props: RenderTranscriptProps) {
 
   const displayTranscript = props.transcript
     .split("\n")
-    .map((str: string, index: number) => <p key={index}>{str}</p>);
+    .map((str: string, index: number) => (
+      <p key={index}>{str.replace(/([.?!])\s*(?=[A-Z])/g, "$1|").split("|")}</p>
+    ));
 
   return displayTranscript;
 }
