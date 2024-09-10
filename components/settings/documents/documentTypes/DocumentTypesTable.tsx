@@ -12,7 +12,6 @@ import {
   Dialog,
   DialogContent,
   DialogClose,
-  DialogOverlay,
 } from "@/components/ui/dialog2";
 import {
   Select,
@@ -247,7 +246,6 @@ export default function DocumentTypesTable({
                         Medical Record
                       </SelectItem>
                       <SelectItem value="EMAIL">Email</SelectItem>
-                      <SelectItem value="LETTER">Letter</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
