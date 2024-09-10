@@ -3,8 +3,6 @@ import he from "he";
 import {
   getHTML,
   convertTiptapJSONtoText,
-  getCategoryStyles,
-  cn,
 } from "@/lib/utils";
 import { Suspense, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
