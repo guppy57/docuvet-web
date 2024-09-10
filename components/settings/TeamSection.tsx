@@ -141,33 +141,33 @@ export default function TeamSection(props: TeamSectionProps) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Manage user</DropdownMenuLabel>
-            <DropdownMenuItem
-              className="hover:cursor-pointer"
-              onClick={() => {
-                setDropdownOpen(false);
-                setDialogOpen(true);
-              }}
-            >
-              Edit roles
-            </DropdownMenuItem>
-            {props.isSelf ? null : (
+              <DropdownMenuLabel>Manage user</DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={async () => {
-                  toast({
-                    title: "Removing user...",
-                    description: "We'll ping you in a sec when we're done!",
-                  });
-                  await removeMember.mutateAsync({
-                    ksn: props.ksn,
-                    email: props.email,
-                  });
-                }}
                 className="hover:cursor-pointer"
+                onClick={() => {
+                  setDropdownOpen(false);
+                  setDialogOpen(true);
+                }}
               >
-                <span className="text-red-600 font-medium">Remove user</span>
+                Edit roles
               </DropdownMenuItem>
-            )}
+              {props.isSelf ? null : (
+                <DropdownMenuItem
+                  onClick={async () => {
+                    toast({
+                      title: "Removing user...",
+                      description: "We'll ping you in a sec when we're done!",
+                    });
+                    await removeMember.mutateAsync({
+                      ksn: props.ksn,
+                      email: props.email,
+                    });
+                  }}
+                  className="hover:cursor-pointer"
+                >
+                  <span className="text-red-600 font-medium">Remove user</span>
+                </DropdownMenuItem>
+              )}
           </DropdownMenuContent>
         </DropdownMenu>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -224,7 +224,7 @@ export default function TeamSection(props: TeamSectionProps) {
                 isSelf={user.ksn === account.ksn}
                 name={user.mainText}
                 role={user.userRole}
-                isAdmin={user.userIsAdmin}
+                isAdmin={props.isAdmin}
                 isSubscribed={props.isSubscribed}
               />
             ),
