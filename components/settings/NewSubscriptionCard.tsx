@@ -200,7 +200,7 @@ export default function NewSubscriptionCard() {
           </div>
           <TabsContent value="monthly">
             <PriceDetails
-              price={199}
+              price={139}
               providers={data?.providers_count}
               frequency="monthly"
               cookie={cookies.kreative_id_key}
@@ -208,7 +208,7 @@ export default function NewSubscriptionCard() {
           </TabsContent>
           <TabsContent value="annual">
             <PriceDetails
-              price={149}
+              price={1500}
               providers={data?.providers_count}
               frequency="annual"
               cookie={cookies.kreative_id_key}

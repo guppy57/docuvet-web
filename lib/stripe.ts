@@ -22,10 +22,29 @@ export async function getSubscription(props: KeyProps) {
   const data = await response.json();
   const interval = data.subscription.items.data[0].plan.interval;
   const quantity = data.subscription.items.data[0].quantity;
+  const priceInCents = data.subscription.items.data[0].plan.amount;
+  const price = priceInCents / 100;
   const status = data.subscription.status;
   const trialEnd = data.subscription.trial_end;
   const trialStart = data.subscription.trial_start;
   const periodEnd = data.subscription.current_period_end;
+  const subscriptionAmount = price * quantity;
+  let discountedAmount = 0;
+
+  const hasDiscounts = data.subscription.discounts && data.subscription.discounts.length > 0;
+
+  if (hasDiscounts) {
+    const discount = data.subscription.discount;
+    const discountAmount = discount.coupon.amount_off;
+    const discountPercent = discount.coupon.percent_off;
+    const discountType = discount.coupon.amount_off ? "amount" : "percent";
+
+    if (discountType === "amount") {
+      discountedAmount = discountAmount / 100;
+    } else {
+      discountedAmount = subscriptionAmount * (discountPercent / 100);
+    }
+  }
 
   // calculate days left on the trial
   const today = new Date();
@@ -41,8 +60,9 @@ export async function getSubscription(props: KeyProps) {
 
   return {
     plan_type: interval === "year" ? "annually" : "monthly",
-    price: interval === "year" ? 1788 : 199,
+    price: interval === "year" ? 1500 : 139,
     quantity,
+    discountedAmount,
     status,
     daysLeft,
     trialEndHuman,

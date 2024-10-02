@@ -7,6 +7,7 @@ interface SubscriptionCardProps {
   plan_type: string;
   price: number;
   quantity: number;
+  discountedAmount: number;
   status: string;
   daysLeft?: number;
   trialEndHuman?: string;
@@ -79,7 +80,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
       {props.status === "active" && !props.duringCancellation && (
         <p className="text-sm text-neutrals-10">
           {`Your subscription is billed ${props.plan_type} at `}
-          <span className="font-bold">{`$${props.price * props.quantity}/${
+          <span className="font-bold">{`$${props.price * props.quantity - props.discountedAmount}/${
             props.plan_type === "monthly" ? "month" : "year"
           } `}</span>
           for{" "}
@@ -93,7 +94,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
       {props.status === "active" && props.duringCancellation && (
         <p className="text-lg text-neutrals-10">
           {`Your current subscription you are about to cancel is billed ${props.plan_type} at `}
-          <span className="font-bold">{`$${props.price * props.quantity}/${
+          <span className="font-bold">{`$${props.price * props.quantity - props.discountedAmount}/${
             props.plan_type === "monthly" ? "month" : "year"
           } `}</span>
           for{" "}
@@ -131,7 +132,7 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
           <span>on your free trial which will end on</span>
           <span className="font-bold">{` ${props.trialEndHuman}`}</span>
           {` After that, you will be billed ${props.plan_type} at `}
-          <span className="font-bold">{`$${props.price * props.quantity}/${
+          <span className="font-bold">{`$${props.price * props.quantity - props.discountedAmount}/${
             props.plan_type === "monthly" ? "month" : "year"
           } `}</span>
           for{" "}

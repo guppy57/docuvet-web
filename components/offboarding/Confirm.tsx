@@ -20,11 +20,9 @@ export default function ConfirmCancellation(props: ConfirmCancellationProps) {
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["subscription"],
     queryFn: async () => {
-      const data = await getSubscription({
+      return await getSubscription({
         key: cookies.kreative_id_key,
       });
-      console.log(data);
-      return data;
     },
   });
 
@@ -59,6 +57,7 @@ export default function ConfirmCancellation(props: ConfirmCancellationProps) {
           plan_type={data.plan_type}
           price={data.price}
           quantity={data.quantity}
+          discountedAmount={data.discountedAmount}
           status={data.status}
           daysLeft={data.daysLeft}
           trialEndHuman={data.trialEndHuman}
