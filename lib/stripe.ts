@@ -41,7 +41,7 @@ export async function getSubscription(props: KeyProps) {
 
   return {
     plan_type: interval === "year" ? "annually" : "monthly",
-    price: interval === "year" ? 1788 : 199,
+    price: interval === "year" ? 1500 : 139,
     quantity,
     status,
     daysLeft,
