@@ -1,4 +1,4 @@
-import useRouter from "next/router";
+import { useRouter } from "next/router";
 import { useCookies } from "react-cookie";
 import { SIGNIN_URL } from "@/lib/constants";
 
