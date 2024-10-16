@@ -29,8 +29,8 @@ import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
-import { getInvite } from "@/lib/invites";
 import { Player } from "@lottiefiles/react-lottie-player";
+import useInvites from "@/hooks/useInvites";
 
 interface IOnboardinUserData {
   userTitle: string;
@@ -54,14 +54,11 @@ export default function Onboarding() {
     userTitle: "",
     speciesServed: "",
   });
+  const { getInvite } = useInvites();
 
   useEffect(() => {
     async function getAndSetInvite() {
-      const response = await getInvite({
-        key: cookies.kreative_id_key,
-        inviteId: inviteCode as string,
-      });
-
+      const response = await getInvite(inviteCode as string);
       if (response === 404) setResponseCode(404);
       else setInvite(response.invite);
     }

@@ -31,11 +31,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createNewInvite } from "@/lib/invites";
 import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
 import { DialogFooter } from "../ui/dialog";
+import useInvites from "@/hooks/useInvites"
 
 interface NewMemberButtonProps {
   invalidate: () => void;
@@ -56,13 +56,11 @@ export default function NewMemberButton(props: NewMemberButtonProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { createNewInvite } = useInvites();
 
   const { mutateAsync } = useMutation({
-    mutationFn: async (values: z.infer<typeof formSchema>) => {
-      return await createNewInvite({
-        key: cookies.kreative_id_key,
-        ...values,
-      });
+    mutationFn: async (v: z.infer<typeof formSchema>) => {
+      return await createNewInvite(v.email, v.role, v.isAdmin);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invites"] }).then(() => {

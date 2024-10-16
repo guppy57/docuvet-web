@@ -1,7 +1,5 @@
-import { useState } from "react";
 import NewMemberButton from "../NewMemberButton";
 import { Button } from "@/components/ui/button";
-import { getClinicInvites, cancelInvite, deleteInvite } from "@/lib/invites";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
 import TableSkeleton from "@/components/TableSkeleton";
@@ -17,6 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import useInvites from "@/hooks/useInvites";
 
 interface InviteSectionProps {
   isAdmin: boolean;
@@ -27,13 +26,12 @@ export default function InviteSection(props: InviteSectionProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { getClinicInvites, cancelInvite, deleteInvite } = useInvites();
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["invites"],
     queryFn: async () => {
-      return await getClinicInvites({
-        key: cookies.kreative_id_key,
-      });
+      return await getClinicInvites();
     },
   });
 
@@ -46,10 +44,7 @@ export default function InviteSection(props: InviteSectionProps) {
 
   function DropDownMenu(props: DropdownMenuProps) {
     const handleCancel = async () => {
-      await cancelInvite({
-        key: cookies.kreative_id_key,
-        inviteId: props.inviteId,
-      });
+      await cancelInvite(props.inviteId);
 
       await queryClient.invalidateQueries({ queryKey: ["invites"] });
 
@@ -60,10 +55,7 @@ export default function InviteSection(props: InviteSectionProps) {
     };
 
     const handleDelete = async () => {
-      await deleteInvite({
-        key: cookies.kreative_id_key,
-        inviteId: props.inviteId,
-      });
+      await deleteInvite(props.inviteId);
 
       await queryClient.invalidateQueries({ queryKey: ["invites"] });
 
