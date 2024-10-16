@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import useRouter from "next/router";
 import { useCookies } from "react-cookie";
 import { SIGNIN_URL } from "@/lib/constants";
 
@@ -80,7 +80,8 @@ function useRequest() {
             break;
           case 403:
             // this means that the user does not have the right roles
-            errorMessage = "Forbidden";
+            // while the page is called unauthorized, it is actually a forbidden page
+            router.push("/unauthorized");
             break;
           case 400:
             errorMessage = "Bad Request";
