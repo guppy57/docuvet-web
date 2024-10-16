@@ -7,10 +7,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { createDocument } from "@/lib/documents";
 import IDocumentType from "@/types/IDocumentType";
-import { useCookies } from "react-cookie";
 import { useQueryClient } from "@tanstack/react-query";
+import useDocuments from "@/hooks/useDocuments";
 
 interface NewDocumentButtonProps {
   docustreamId: number;
@@ -20,7 +19,7 @@ interface NewDocumentButtonProps {
 }
 
 export default function NewDocumentButton(props: NewDocumentButtonProps) {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { createDocument } = useDocuments();
   const queryClient = useQueryClient();
 
   return (
@@ -42,7 +41,6 @@ export default function NewDocumentButton(props: NewDocumentButtonProps) {
               className="hover:cursor-pointer"
               onClick={async () => {
                 await createDocument(
-                  cookies.kreative_id_key,
                   props.docustreamId,
                   [documentType.id!]
                 );

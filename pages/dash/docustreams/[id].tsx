@@ -34,12 +34,12 @@ import Transcript from "@/components/docustreams/Transcript";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
-import { getDocustreamDocumentsWithContent } from "@/lib/documents";
 import { getDocumentTypes } from "@/lib/document_types";
 import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
 import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
 import { Spinner } from "@/components/ui/spinner";
+import useDocuments from "@/hooks/useDocuments";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -55,6 +55,7 @@ function Page(): JSX.Element | undefined {
   const [docsReady, setDocsReady] = React.useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useMemo(() => new QueryClient(), []);
+  const { getDocumentsWithContent } = useDocuments();
   const [_tab, setTab] = useQueryParam(
     "tab",
     withDefault(StringParam, tab.toString())
@@ -76,10 +77,7 @@ function Page(): JSX.Element | undefined {
     queryKey: ["docustreams", id, "documents"],
     refetchInterval: docsReady ? 60000 : 3000,
     queryFn: async () => {
-      return await getDocustreamDocumentsWithContent(
-        cookies.kreative_id_key,
-        parseInt(id!.toString())
-      );
+      return await getDocumentsWithContent(parseInt(id!.toString()));
     },
   });
 

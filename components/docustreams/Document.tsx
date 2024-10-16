@@ -33,13 +33,12 @@ import { useAtom } from "jotai";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import Tiptap from "@/components/Tiptap";
-import { updateDocument } from "@/lib/documents";
-import { useCookies } from "react-cookie";
 import DeleteDocumentButton from "./DeleteDocumentButton";
 import ScoringPanel from "./ScoringPanel";
 import { Player } from "@lottiefiles/react-lottie-player";
 import IPatientSignalment from "@/types/IPatientSignalment";
 import PatientSignalment from "@/components/docustreams/PatientSignalment";
+import useDocuments from "@/hooks/useDocuments";
 
 interface DocumentProps {
   patient: IPatientSignalment;
@@ -54,7 +53,7 @@ export default function Document(props: DocumentProps) {
   const [docContent, setDocContent] = useState(props.document.content);
   const [user] = useAtom(userStore);
   const { toast } = useToast();
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { updateDocument } = useDocuments();
 
   const queryClient = useQueryClient();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
@@ -82,7 +81,7 @@ export default function Document(props: DocumentProps) {
     }
 
     timeoutIdRef.current = setTimeout(async () => {
-      await updateDocument(cookies.kreative_id_key, props.document.id, {
+      await updateDocument(props.document.id, {
         content: newContent,
       });
 
