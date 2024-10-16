@@ -29,7 +29,6 @@ import {
   DownloadSimple,
   HandWaving,
 } from "@phosphor-icons/react/dist/ssr";
-import { createDocuStream } from "@/lib/docustreams";
 import { useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { Progress } from "@/components/ui/progress";
@@ -40,6 +39,7 @@ import { Player } from "@lottiefiles/react-lottie-player";
 import { getTotalAudioDuration } from "@/lib/utils";
 import IDocuStream from "@/types/IDocuStream";
 import useAudio from "@/hooks/useAudio";
+import useDocustreams from "@/hooks/useDocustreams";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
@@ -74,6 +74,7 @@ export default function RecordButton(props: RecordButtonProps) {
   const interval = useRef<any>(null);
   const playerRef = useRef<Player>(null);
   const { uploadAudioForDocustream } = useAudio();
+  const { createDocustream } = useDocustreams();
 
   const [stage, setStage] = useState<"recording" | "creating" | "done">(
     "recording"
@@ -450,10 +451,7 @@ export default function RecordButton(props: RecordButtonProps) {
                         let docustream;
 
                         if (!props.givenDocustream) {
-                          const response = await createDocuStream({
-                            key: cookies.kreative_id_key,
-                            startTime: trueStartTime.toUTCString(),
-                          });
+                          const response = await createDocustream(trueStartTime.toUTCString());
 
                           docustream = response.docustream;
                         } else {
@@ -697,11 +695,7 @@ export default function RecordButton(props: RecordButtonProps) {
                         let docustream;
 
                         if (!props.givenDocustream) {
-                          const response = await createDocuStream({
-                            key: cookies.kreative_id_key,
-                            startTime: trueStartTime.toUTCString(),
-                          });
-
+                          const response = await createDocustream(trueStartTime.toUTCString());
                           docustream = response.docustream;
                         } else {
                           docustream = props.givenDocustream;

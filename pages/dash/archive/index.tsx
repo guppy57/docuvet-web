@@ -3,20 +3,17 @@ import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
-import { useCookies } from "react-cookie";
 import  { useQuery } from "@tanstack/react-query";
-import { getArchivedDocuStreams } from "@/lib/docustreams";
 import { default as MobileDSTable } from "@/components/docustreams/docustreams_table_mobile/DocuStreamsTable";
+import useDocustreams from "@/hooks/useDocustreams";
 
 export default function ArchivePage() {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { getArchivedDocustreams } = useDocustreams();
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreams", "archived"],
     queryFn: async () => {
-      return await getArchivedDocuStreams({
-        key: cookies.kreative_id_key,
-      });
+      return await getArchivedDocustreams();
     },
   });
 

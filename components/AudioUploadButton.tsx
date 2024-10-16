@@ -22,11 +22,11 @@ import {
 } from "@/components/ui/drawer";
 import { useCookies } from "react-cookie";
 import { FileUploader } from "@/components/file-uploader";
-import { createDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { getTotalAudioDuration } from "@/lib/utils";
 import useAudio from "@/hooks/useAudio";
+import useDocustreams from "@/hooks/useDocustreams";
 
 export default function AudioUploadButton({
   children,
@@ -39,14 +39,11 @@ export default function AudioUploadButton({
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"uploading" | "done">("uploading");
   const { uploadAudioForDocustream } = useAudio();
+  const { createDocustream } = useDocustreams();
 
   const createDocustreamMutation = useMutation({
     mutationFn: async (key: string) => {
-      const response = await createDocuStream({
-        key,
-        startTime: new Date().toUTCString(),
-      });
-
+      const response = await createDocustream(new Date().toUTCString());
       const docustream = response.docustream;
 
       let totalDuration = await getTotalAudioDuration(files);
@@ -62,7 +59,7 @@ export default function AudioUploadButton({
     },
   });
 
-  const createDocustream = async () => {
+  const createDocustreamFunc = async () => {
     // check if all files have the same format
     const formats = new Set();
 
@@ -130,7 +127,7 @@ export default function AudioUploadButton({
                     className="w-full mt-5"
                     disabled={createDocustreamMutation.isPending}
                     onClick={async () => {
-                      await createDocustream();
+                      await createDocustreamFunc();
                     }}
                   >
                     {createDocustreamMutation.isPending ? (
@@ -215,7 +212,7 @@ export default function AudioUploadButton({
                       className="w-full mt-5"
                       disabled={createDocustreamMutation.isPending}
                       onClick={async () => {
-                        await createDocustream();
+                        await createDocustreamFunc();
                       }}
                     >
                       {createDocustreamMutation.isPending ? (

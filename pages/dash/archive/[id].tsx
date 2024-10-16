@@ -3,7 +3,6 @@ import he from "he";
 import { useRouter } from "next/router";
 import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useCookies } from "react-cookie";
 import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
@@ -17,7 +16,6 @@ import {
   ArrowCounterClockwise,
   Plus,
 } from "@phosphor-icons/react/dist/ssr";
-import { getDocuStreamById, updateDocuStream } from "@/lib/docustreams";
 import {
   Tabs,
   TabsContent,
@@ -38,6 +36,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useState } from "react";
 import useDocuments from "@/hooks/useDocuments";
 import useDocumentTypes from "@/hooks/useDocumentTypes";
+import useDocustreams from "@/hooks/useDocustreams";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -51,10 +50,10 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
   const id = router.query.id;
   const tab = router.query.tab || "transcript";
   const [docsReady, setDocsReady] = useState(true);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = new QueryClient();
   const { getDocumentsWithContent } = useDocuments();
   const { getDocumentTypes } = useDocumentTypes();
+  const { getDocustreamById, updateDocustream } = useDocustreams();
   const [_tab, setTab] = useQueryParam(
     "tab",
     withDefault(StringParam, tab.toString())
@@ -63,12 +62,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
   const { isPending, isError, isSuccess, data } = useQuery({
     queryKey: ["docustreams", id],
     queryFn: async () => {
-      const response = await getDocuStreamById({
-        id: id!.toString(),
-        key: cookies.kreative_id_key,
-      });
-
-      return response;
+      return await getDocustreamById(id!.toString());
     },
   });
 
@@ -204,13 +198,11 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                       <div
                         className="flex justify-start items-center space-x-2.5"
                         onClick={async () => {
-                          await updateDocuStream({
-                            key: cookies.kreative_id_key,
-                            id: parseInt(id!.toString()),
-                            data: {
-                              is_active: true,
-                            },
-                          });
+                          await updateDocustream(
+                              parseInt(id!.toString()), {
+                                is_active: true,
+                              },
+                          );
                           await queryClient.invalidateQueries({
                             queryKey: ["docustreams"],
                           });
@@ -266,13 +258,11 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                   <div
                     className="flex justify-start items-center space-x-2.5"
                     onClick={async () => {
-                      await updateDocuStream({
-                        key: cookies.kreative_id_key,
-                        id: parseInt(id!.toString()),
-                        data: {
+                      await updateDocustream(
+                        parseInt(id!.toString()), {
                           is_active: true,
                         },
-                      });
+                      );
                       await queryClient.invalidateQueries({
                         queryKey: ["docustreams"],
                       });

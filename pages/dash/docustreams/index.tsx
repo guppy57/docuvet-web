@@ -11,10 +11,6 @@ import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
 import { default as MobileDSTable } from "@/components/docustreams/docustreams_table_mobile/DocuStreamsTable";
-import {
-  getDocuStreamsForClinic,
-  getDocuStreamsForProvider,
-} from "@/lib/docustreams";
 import { getProviders } from "@/lib/users";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,6 +36,7 @@ import {
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import { ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
 import TruncatedText from "@/components/TruncatedText";
+import useDocustreams from "@/hooks/useDocustreams";
 
 function WelcomeMessage({
   firstName,
@@ -79,6 +76,7 @@ export default function DocuStreams() {
   const [refreshing, setRefreshing] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const [date, setDate] = useState<Date>(new Date());
+  const { getDocustreamsForClinic, getDocustreamsForProvider } = useDocustreams();
   const [queryDate, setQueryDate] = useQueryParam(
     "date",
     withDefault(StringParam, "")
@@ -104,18 +102,16 @@ export default function DocuStreams() {
       end.setHours(23, 59, 59, 999);
 
       if (providerFilter === "all") {
-        return await getDocuStreamsForClinic({
-          key: cookies.kreative_id_key,
-          start: start.toISOString(),
-          end: end.toISOString(),
-        });
+        return await getDocustreamsForClinic(
+            start.toISOString(),
+            end.toISOString()
+        );
       } else {
-        return await getDocuStreamsForProvider({
-          key: cookies.kreative_id_key,
-          ksn: parseInt(providerFilter),
-          start: start.toISOString(),
-          end: end.toISOString(),
-        });
+        return await getDocustreamsForProvider(
+          parseInt(providerFilter),
+          start.toISOString(),
+          end.toISOString(),
+        );
       }
     },
   });

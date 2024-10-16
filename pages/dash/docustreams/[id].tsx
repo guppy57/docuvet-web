@@ -3,7 +3,6 @@ import he from "he";
 import { useRouter } from "next/router";
 import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useCookies } from "react-cookie";
 import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
@@ -18,7 +17,6 @@ import {
   PencilSimpleLine,
   Plus,
 } from "@phosphor-icons/react/dist/ssr";
-import { getDocuStreamById } from "@/lib/docustreams";
 import {
   Tabs,
   TabsContent,
@@ -40,6 +38,7 @@ import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
 import { Spinner } from "@/components/ui/spinner";
 import useDocuments from "@/hooks/useDocuments";
 import useDocumentTypes from "@/hooks/useDocumentTypes";
+import useDocustreams from "@/hooks/useDocustreams";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -53,10 +52,10 @@ function Page(): JSX.Element | undefined {
   const id = router.query.id;
   const tab = router.query.tab || "transcript";
   const [docsReady, setDocsReady] = React.useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useMemo(() => new QueryClient(), []);
   const { getDocumentsWithContent } = useDocuments();
   const { getDocumentTypes } = useDocumentTypes();
+  const { getDocustreamById } = useDocustreams();
   const [_tab, setTab] = useQueryParam(
     "tab",
     withDefault(StringParam, tab.toString())
@@ -65,12 +64,7 @@ function Page(): JSX.Element | undefined {
   const { isPending, isError, isSuccess, data } = useQuery({
     queryKey: ["docustreams", id],
     queryFn: async () => {
-      const response = await getDocuStreamById({
-        id: id!.toString(),
-        key: cookies.kreative_id_key,
-      });
-
-      return response;
+      return await getDocustreamById(id!.toString());
     },
   });
 
