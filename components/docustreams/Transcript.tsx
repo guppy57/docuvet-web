@@ -29,7 +29,6 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getDocuStreamTranscript } from "@/lib/transcripts";
 import { useToast } from "@/components/ui/use-toast";
 import TranscriptSkeleton from "@/components/docustreams/TranscriptSkeleton";
 import PatientAvatar from "../patients/PatientAvatar";
@@ -41,6 +40,7 @@ import RenderTranscriptPDF from "./RenderTranscriptPDF";
 import RecordButton from "@/components/RecordButton";
 import IDocuStream from "@/types/IDocuStream";
 import useAudio from "@/hooks/useAudio";
+import useTranscripts from "@/hooks/useTranscripts";
 
 interface TranscriptProps {
   docustream: IDocuStream;
@@ -60,6 +60,7 @@ export default function Transcript(props: TranscriptProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const { deleteAudioForDocustream } = useAudio();
+  const { getTranscript } = useTranscripts();
 
   const audioFileName = useMemo(() => {
     const patientName = props.patientName.replace(" ", "_").toLowerCase();
@@ -71,12 +72,7 @@ export default function Transcript(props: TranscriptProps) {
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
     queryFn: async () => {
-      const transcript = await getDocuStreamTranscript({
-        docustram_id: props.docustream_id,
-        key: cookies.kreative_id_key,
-      });
-
-      return transcript;
+      return await getTranscript(props.docustream_id);
     },
   });
 
