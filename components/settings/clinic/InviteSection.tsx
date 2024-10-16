@@ -1,7 +1,6 @@
 import NewMemberButton from "../NewMemberButton";
 import { Button } from "@/components/ui/button";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
-import { useCookies } from "react-cookie";
 import TableSkeleton from "@/components/TableSkeleton";
 import Table from "@/components/Table";
 import {
@@ -23,7 +22,6 @@ interface InviteSectionProps {
 }
 
 export default function InviteSection(props: InviteSectionProps) {
-  const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { getClinicInvites, cancelInvite, deleteInvite } = useInvites();

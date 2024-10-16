@@ -27,7 +27,6 @@ import {
   FilePdf,
   Microphone,
 } from "@phosphor-icons/react/dist/ssr";
-import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
 import TranscriptSkeleton from "@/components/docustreams/TranscriptSkeleton";
@@ -57,7 +56,6 @@ export default function Transcript(props: TranscriptProps) {
   const queryClient = useQueryClient();
   const [hasAudio, setHasAudio] = useState(props.hasAudio);
   const [open, setIsOpen] = useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const { deleteAudioForDocustream } = useAudio();
   const { getTranscript } = useTranscripts();
