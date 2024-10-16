@@ -1,5 +1,4 @@
 import { useState, useRef } from "react";
-import { getDocumentTypes } from "@/lib/document_types";
 import { updateUser } from "@/lib/users";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCookies } from "react-cookie";
@@ -13,12 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import useDocumentTypes from "@/hooks/useDocumentTypes";
 
-interface DefaultDocTypePickerProps {}
-
-export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
+export default function DefaultDocTypePicker() {
   const [cookies] = useCookies(["kreative_id_key"]);
   const [user] = useAtom(userStore);
+  const { getDocumentTypes } = useDocumentTypes();
   const [selectedDocType, setSelectedDocType] = useState(
     user?.default_doc_type || 0
   );
@@ -28,7 +27,7 @@ export default function DefaultDocTypePicker(props: DefaultDocTypePickerProps) {
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["documentTypes", "withoutInstructions"],
     queryFn: async () => {
-      return await getDocumentTypes(cookies.kreative_id_key);
+      return await getDocumentTypes(false);
     },
   });
 

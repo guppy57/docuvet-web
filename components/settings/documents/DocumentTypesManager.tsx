@@ -1,25 +1,24 @@
 import DocumentTypesTable from "./documentTypes/DocumentTypesTable";
 import { Plus } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
-import { getDocumentTypes, getPrebuiltDocumentTypes } from "@/lib/document_types";
-import { useCookies } from "react-cookie";
 import { useQuery } from "@tanstack/react-query";
 import CreateNewDocTypeButton from "./documentTypes/CreateNewDocTypeButton";
+import useDocumentTypes from "@/hooks/useDocumentTypes";
 
 export default function DocumentTypesManager() {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { getDocumentTypes, getPrebuiltDocumentTypes } = useDocumentTypes();
 
   const { data, isPending } = useQuery({
     queryKey: ["documentTypes"],
     queryFn: async () => {
-      return getDocumentTypes(cookies.kreative_id_key, true);
+      return getDocumentTypes(true);
     },
   });
 
   const PrebuiltDocumentTypesQuery = useQuery({
     queryKey: ["prebuiltDocumentTypes"],
     queryFn: async () => {
-      return await getPrebuiltDocumentTypes(cookies.kreative_id_key);
+      return await getPrebuiltDocumentTypes();
     }
   });
 

@@ -37,9 +37,9 @@ import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import IDocumentType from "@/types/IDocumentType";
 import { Input } from "@/components/ui/input";
-import { updateDocumentType, deleteDocumentType } from "@/lib/document_types";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
+import useDocumentTypes from "@/hooks/useDocumentTypes";
 
 export default function DocumentTypesTable({
   data: tableData,
@@ -56,6 +56,7 @@ export default function DocumentTypesTable({
   const [original, setOriginal] = useState<IDocumentType | null>(null);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { deleteDocumentType, updateDocumentType } = useDocumentTypes();
 
   function handleRowClick(documentType: IDocumentType) {
     setDocumentType(documentType);
@@ -67,7 +68,6 @@ export default function DocumentTypesTable({
     setIsLoading(true);
 
     await updateDocumentType(
-      cookies.kreative_id_key,
       documentType!.id!,
       documentType
     );
@@ -88,7 +88,7 @@ export default function DocumentTypesTable({
 
   async function handleDelete() {
     setIsDeleting(true);
-    await deleteDocumentType(cookies.kreative_id_key, documentType!.id!);
+    await deleteDocumentType(documentType!.id!);
     await queryClient.invalidateQueries({ queryKey: ["documentTypes"] });
     setIsDeleting(false);
     setOpen(false);

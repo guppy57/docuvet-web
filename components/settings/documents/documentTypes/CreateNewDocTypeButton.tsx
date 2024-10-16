@@ -42,9 +42,9 @@ import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import IDocumentType from "@/types/IDocumentType";
 import { Input } from "@/components/ui/input";
-import { createDocumentType } from "@/lib/document_types";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
+import useDocumentTypes from "@/hooks/useDocumentTypes";
 
 interface NewDocTypeButtonProps {
   prebuiltDocumentTypes: any;
@@ -59,6 +59,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { createDocumentType } = useDocumentTypes();
   const [documentType, setDocumentType] = useState<IDocumentType>({
     name: undefined,
     instructions: "Tell the AI what you want to create...",
@@ -72,13 +73,12 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
   async function handleCreate() {
     setIsLoading(true);
     try {
-      await createDocumentType({
-        key: cookies.kreative_id_key,
-        name: documentType.name!,
-        emoji_icon: documentType.emoji_icon!,
-        category: documentType.category!,
-        instructions: documentType.instructions!,
-      });
+      await createDocumentType(
+        documentType.name!,
+        documentType.emoji_icon!,
+        documentType.category!,
+        documentType.instructions!,
+      );
       queryClient.invalidateQueries({ queryKey: ["documentTypes"] });
       toast({
         title: `${documentType.name!} created 🎉`,

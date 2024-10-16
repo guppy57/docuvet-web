@@ -30,7 +30,6 @@ import Transcript from "@/components/docustreams/Transcript";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
-import { getDocumentTypes } from "@/lib/document_types";
 import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
 import { Button } from "@/components/ui/button";
@@ -38,6 +37,7 @@ import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
 import { Spinner } from "@/components/ui/spinner";
 import { useEffect, useState } from "react";
 import useDocuments from "@/hooks/useDocuments";
+import useDocumentTypes from "@/hooks/useDocumentTypes";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -54,6 +54,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
   const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = new QueryClient();
   const { getDocumentsWithContent } = useDocuments();
+  const { getDocumentTypes } = useDocumentTypes();
   const [_tab, setTab] = useQueryParam(
     "tab",
     withDefault(StringParam, tab.toString())
@@ -82,7 +83,7 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
   const documentTypesQuery = useQuery({
     queryKey: ["documentTypes"],
     queryFn: async () => {
-      return await getDocumentTypes(cookies.kreative_id_key);
+      return await getDocumentTypes();
     },
   });
 
