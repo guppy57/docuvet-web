@@ -26,7 +26,7 @@ import { createDocuStream } from "@/lib/docustreams";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 import { getTotalAudioDuration } from "@/lib/utils";
-import { uploadAudioForDocustream } from "@/lib/audio";
+import useAudio from "@/hooks/useAudio";
 
 export default function AudioUploadButton({
   children,
@@ -38,6 +38,7 @@ export default function AudioUploadButton({
   const [cookies] = useCookies(["kreative_id_key"]);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"uploading" | "done">("uploading");
+  const { uploadAudioForDocustream } = useAudio();
 
   const createDocustreamMutation = useMutation({
     mutationFn: async (key: string) => {
@@ -51,12 +52,7 @@ export default function AudioUploadButton({
       let totalDuration = await getTotalAudioDuration(files);
       if (!totalDuration || totalDuration === Infinity) totalDuration = 0;
 
-      await uploadAudioForDocustream({
-        key: cookies.kreative_id_key,
-        docustreamId: docustream.id,
-        files,
-        length: totalDuration,
-      });
+      await uploadAudioForDocustream(docustream.id, files, totalDuration);
 
       return response.docustream;
     },

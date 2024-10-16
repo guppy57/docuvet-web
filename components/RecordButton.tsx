@@ -38,8 +38,8 @@ import { useCookies } from "react-cookie";
 import { isChrome, isFirefox } from "react-device-detect";
 import { Player } from "@lottiefiles/react-lottie-player";
 import { getTotalAudioDuration } from "@/lib/utils";
-import { uploadAudioForDocustream } from "@/lib/audio";
 import IDocuStream from "@/types/IDocuStream";
+import useAudio from "@/hooks/useAudio";
 
 const mimeType = isChrome || isFirefox ? "audio/ogg" : "audio/mp4";
 const fileName = isChrome || isFirefox ? "audio.ogg" : "audio.mp4";
@@ -73,6 +73,7 @@ export default function RecordButton(props: RecordButtonProps) {
   const [duration, setDuration] = useState<number>(0);
   const interval = useRef<any>(null);
   const playerRef = useRef<Player>(null);
+  const { uploadAudioForDocustream } = useAudio();
 
   const [stage, setStage] = useState<"recording" | "creating" | "done">(
     "recording"
@@ -465,12 +466,7 @@ export default function RecordButton(props: RecordButtonProps) {
                         if (!totalDuration || totalDuration === Infinity)
                           totalDuration = duration;
 
-                        await uploadAudioForDocustream({
-                          key: cookies.kreative_id_key,
-                          docustreamId: docustream!.id,
-                          files: [audioFile!],
-                          length: totalDuration,
-                        });
+                        await uploadAudioForDocustream(docustream!.id, [audioFile!], totalDuration);
 
                         queryClient.invalidateQueries({
                           queryKey: ["docustreams"],
@@ -717,12 +713,7 @@ export default function RecordButton(props: RecordButtonProps) {
                         if (!totalDuration || totalDuration === Infinity)
                           totalDuration = duration;
 
-                        await uploadAudioForDocustream({
-                          key: cookies.kreative_id_key,
-                          docustreamId: docustream!.id,
-                          files: [audioFile!],
-                          length: totalDuration,
-                        });
+                        await uploadAudioForDocustream(docustream!.id, [audioFile!], totalDuration);
 
                         queryClient.invalidateQueries({
                           queryKey: ["docustreams"],
