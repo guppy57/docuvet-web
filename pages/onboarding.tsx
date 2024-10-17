@@ -28,11 +28,11 @@ import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/onboarding/Navbar";
 import DotSteps from "@/components/onboarding/DotSteps";
 import Container from "@/components/Container";
-import { onboardClinicAndUser } from "@/lib/clinics";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
+import useClinics from "@/hooks/useClinics";
 
 interface IOnboardingData {
   clinicName: string;
@@ -57,12 +57,13 @@ export default function Onboarding() {
   const router = useRouter();
   const [account] = useAtom(accountStore);
   const [clinic, setClinic] = useAtom(clinicStore);
-  const [cookies, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
+  const [, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
   const [step, setStep] = useState(0);
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [textIsValid, setTextIsValid] = useState(true);
   const [selectIsValid, setSelectIsValid] = useState(true);
   const [isPending, setIsPending] = useState(false);
+  const { onboardClinicAndUser } = useClinics();
   const [data, setData] = useState<IOnboardingData>({
     clinicName: "",
     userTitle: "",
@@ -79,11 +80,10 @@ export default function Onboarding() {
     setIsPending(true);
 
     const response = await onboardClinicAndUser({
-      key: cookies.kreative_id_key,
-      clinicName: data.clinicName,
-      userEmail: account.email,
-      userTitle: data.userTitle,
-      userSpeciesServed: data.speciesServed,
+      clinic_name: data.clinicName,
+      user_email: account.email,
+      user_title: data.userTitle,
+      user_species_served: data.speciesServed,
       frequency,
     });
 

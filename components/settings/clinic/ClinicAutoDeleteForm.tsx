@@ -10,9 +10,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { updateAudioFileTtl } from "@/lib/clinics";
 import { CheckedState } from "@radix-ui/react-checkbox";
-import { useCookies } from "react-cookie";
+import useClinics from "@/hooks/useClinics";
 
 interface AutoDeleteFormProps {
   ksn: number;
@@ -27,16 +26,15 @@ export default function ClinicAutoDeleteForm(props: AutoDeleteFormProps) {
   const [ttl, setTtl] = useState(props.currentTtl);
   const [isOverriding, setIsOverriding] = useState<CheckedState>(props.currentIsOverriding);
   const { toast } = useToast();
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { updateAudioFileTtl } = useClinics();
 
   const mutation = useMutation({
     mutationFn: async (ttl: number | null) => {
       const audio_file_ttl = ttl === null ? 18250 : ttl;
 
       return await updateAudioFileTtl({
-        key: cookies.kreative_id_key,
         audio_file_ttl: audio_file_ttl,
-        is_overriding: isOverriding,
+        is_overriding_audio_file_ttl: isOverriding,
       });
     },
     onSuccess: () => {

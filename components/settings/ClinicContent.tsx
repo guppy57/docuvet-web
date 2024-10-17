@@ -26,14 +26,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Lightbulb } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
-import { getClinic, updateClinic } from "@/lib/clinics";
-import { useCookies } from "react-cookie";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 import { getReorderedCountriesList } from "@/lib/utils";
 import InviteSection from "./clinic/InviteSection";
+import useClinics from "@/hooks/useClinics";
 
 const clinicNameFormSchema = z.object({
   name: z.string().min(2, {
@@ -67,16 +66,13 @@ interface ClinicContentProps {
 
 export default function ClinicContent(props: ClinicContentProps) {
   const [account] = useAtom(accountStore);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { getClinic, updateClinic } = useClinics();
 
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["clinic", account.ksn],
     queryFn: async () => {
-      const data = await getClinic({
-        key: cookies.kreative_id_key,
-      });
-      return data;
+      return await getClinic();
     },
   });
 
@@ -98,21 +94,17 @@ export default function ClinicContent(props: ClinicContentProps) {
       zip?: string;
       country?: string;
     }) => {
-      const data = await updateClinic({
-        key: cookies.kreative_id_key,
+      return await updateClinic({
         name,
-        address: {
-          address1,
-          address2,
-          city,
-          state,
-          zip,
-          country,
-        },
+        address_1: address1,
+        address_2: address2,
+        city,
+        state,
+        zip,
+        country,
       });
-      return data;
     },
-    onSuccess: (data, variables, context) => {
+    onSuccess: () => {
       toast({
         title: "Woohoo 🎉",
         description: "Your clinic details have been been updated.",
