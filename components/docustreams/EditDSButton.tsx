@@ -78,7 +78,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
       return data;
     }
 
-  }, [props, queryClient]);
+  }, [getArchivedDocustreams, getDocustreamsForClinic, props.docustreamId, props.queryKey, queryClient]);
 
   useEffect(() => {
     getDocuStreamFromCache().then((_docustream: IDocuStream) => {

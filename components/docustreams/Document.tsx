@@ -148,6 +148,7 @@ export default function Document(props: DocumentProps) {
           {user?.pdf_custom_image && user?.pdf_custom_image && (
             <Image
               src={user?.pdf_custom_image}
+              alt="User custom PDF image"
               style={{
                 width: 200,
               }}
