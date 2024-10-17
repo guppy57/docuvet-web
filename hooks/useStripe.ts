@@ -19,6 +19,7 @@ function useStripe() {
     let discountedAmount = 0;
 
     const hasDiscounts = data.subscription.discounts && data.subscription.discounts.length > 0;
+    console.log(data.subscription.discounts);
 
     if (hasDiscounts) {
       const discount = data.subscription.discount;
