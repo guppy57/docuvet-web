@@ -6,32 +6,27 @@ function useDocumentTypes() {
 
     const getDocumentTypes = async (withInstructions?: boolean) => {
         const url = `${API}/api/document_types${withInstructions ? "?with_instructions=true" : ""}`;
-        const response = await makeRequest("GET", url);
-        return await response.json();
+        return await makeRequest("GET", url);
     }
 
     const getPrebuiltDocumentTypes = async () => {
         const url = `${API}/api/document_types/prebuilt`;
-        const response = await makeRequest("GET", url);
-        return await response.json();
+        return await makeRequest("GET", url);
     }
 
     const updateDocumentType = async (id: number, data: any) => {
         const url = `${API}/api/document_types/${id}`;
-        const response = await makeRequest("PUT", url, data);
-        return await response.json();
+        return await makeRequest("PUT", url, data);
     }
 
     const deleteDocumentType = async (id: number) => {
         const url = `${API}/api/document_types/${id}`;
-        const response = await makeRequest("DELETE", url);
-        return await response.json();
+        return await makeRequest("DELETE", url);
     }
 
     const createDocumentType = async (name: string, emoji: string, category: string, instructions: string) => {
         const url = `${API}/api/document_types`;
-        const response = await makeRequest("POST", url, { name, emoji_icon: emoji, category, instructions });
-        return await response.json();
+        return await makeRequest("POST", url, { name, emoji_icon: emoji, category, instructions });
     }
 
     return { getDocumentTypes, getPrebuiltDocumentTypes, updateDocumentType, deleteDocumentType, createDocumentType };

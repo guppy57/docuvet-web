@@ -6,10 +6,9 @@ function useRoles() {
 
   const replaceRolesForUser = async (ksn: number, email: string, newRoles: string[], oldRoles: string[]) => {
     const url = `${API}/api/veterinarians/${ksn}/roles`;
-    let response;
 
     try {
-      response = await makeRequest("POST", url, {
+      return await makeRequest("POST", url, {
         email,
         new_roles: newRoles,
         old_roles: oldRoles
@@ -17,8 +16,6 @@ function useRoles() {
     } catch (e: any) {
       throw new Error(e);
     }
-
-    return await response.json();
   }
 
   return { replaceRolesForUser };

@@ -6,14 +6,12 @@ function useInvites() {
     
     const getClinicInvites = async () => {
         const url = `${API}/api/invites`;
-        const response = await makeRequest("GET", url);
-        return await response.json();
+        return await makeRequest("GET", url);
     };
     
     const cancelInvite = async (inviteId: string) => {
         const url = `${API}/api/invites/${inviteId}/cancel`;
-        const response = await makeRequest("DELETE", url);
-        return await response.json();
+        return await makeRequest("DELETE", url);
     };
     
     const deleteInvite = async (inviteId: string) => {
@@ -25,19 +23,16 @@ function useInvites() {
         const url = `${API}/api/invites/${inviteId}`;
         const response = await makeRequest("GET", url);
         
-        if (response.status === 404) return 404;
-        
-        return await response.json();
+        return response.status === 404 ? 404 : response;
     };
     
     const createNewInvite = async (email: string, role: string, isAdmin: boolean) => {
         const url = `${API}/api/invites`;
-        const response = await makeRequest("POST", url, {
+        return await makeRequest("POST", url, {
             invitee_email: email,
             is_provider: role === "provider",
             is_admin: isAdmin,
         });
-        return await response.json();
     };
     
     return { getClinicInvites, cancelInvite, deleteInvite, getInvite, createNewInvite };

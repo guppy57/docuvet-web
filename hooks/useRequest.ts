@@ -88,7 +88,7 @@ function useRequest() {
             break;
           case 404:
             errorMessage = "Not Found";
-            break;
+            return response;
           case 500:
             errorMessage = "Internal Server Error";
             break;
@@ -106,6 +106,7 @@ function useRequest() {
 
       // Parse and return the response data
       const contentType = response.headers.get("content-type");
+
       if (contentType && contentType.includes("application/json")) {
         const data = await response.json();
         return data;

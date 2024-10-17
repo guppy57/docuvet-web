@@ -6,8 +6,7 @@ function useTranscripts() {
     
     const getTranscript = async (docustreamId: number) => {
         const url = `${API}/api/transcripts/docustreams/${docustreamId}`;
-        const response = await makeRequest("GET", url);
-        return await response.json();
+        return await makeRequest("GET", url);
     }
 
     return { getTranscript }
