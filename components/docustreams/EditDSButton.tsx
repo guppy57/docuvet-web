@@ -45,11 +45,8 @@ export default function EditDSButton(props: EditDSButtonProps) {
   const { toast } = useToast();
   const [docustream, setDocustream] = useState<IDocuStream | null>(null);
   const [loading, setLoading] = useState(false);
-  const {
-    updateDocustream,
-    getDocustreamsForClinic,
-    getArchivedDocustreams,
-  } = useDocustreams();
+  const { updateDocustream, getDocustreamsForClinic, getArchivedDocustreams } =
+    useDocustreams();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -70,19 +67,29 @@ export default function EditDSButton(props: EditDSButtonProps) {
       },
     });
 
+    console.log(data);
+
     if (Array.isArray(data.docustreams)) {
       return data.docustreams.find(
-        (docustream: IDocuStream) => docustream.id === props.docustreamId
+        (docustream: IDocuStream) => docustream.id === props.docustreamId,
       );
     } else {
-      return data;
+      return data.docustream;
     }
-
-  }, [getArchivedDocustreams, getDocustreamsForClinic, props.docustreamId, props.queryKey, queryClient]);
+  }, [
+    getArchivedDocustreams,
+    getDocustreamsForClinic,
+    props.docustreamId,
+    props.queryKey,
+    queryClient,
+  ]);
 
   useEffect(() => {
     getDocuStreamFromCache().then((_docustream: IDocuStream) => {
       if (docustream !== _docustream) {
+        form.reset({
+          title: _docustream.title,
+        });
         setDocustream(_docustream);
       }
     });
@@ -90,12 +97,28 @@ export default function EditDSButton(props: EditDSButtonProps) {
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
-      return await updateDocustream(props.docustreamId,{
+      return await updateDocustream(props.docustreamId, {
         title: data.title,
       });
     },
     onSuccess: async (data) => {
       setLoading(true);
+      queryClient.setQueryData(props.queryKey, (old: any) => {
+        // go through the docustreams and update the one that was edited
+        if (Array.isArray(old.docustreams)) {
+          return {
+            docustreams: old.docustreams.map((docustream: IDocuStream) => {
+              if (docustream.id === props.docustreamId) {
+                return data.docustream;
+              } else {
+                return docustream;
+              }
+            }),
+          };
+        } else {
+          return data;
+        }
+      });
       await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
 
       if (props.parentCallback) {
@@ -103,7 +126,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
       }
 
       toast({
-        title: "DocuStream has been successfully updated! 🎉",
+        title: "Docustream has been successfully updated! 🎉",
         description: "Everyone at your clinic will see the changes.",
       });
       setOpen(false);
@@ -122,15 +145,14 @@ export default function EditDSButton(props: EditDSButtonProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{props.children}</DialogTrigger>
       <DialogContent
-        className=""
         onInteractOutside={(e) => {
           e.preventDefault();
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-left">Edit this DocuStream</DialogTitle>
+          <DialogTitle className="text-left">Edit this Docustream</DialogTitle>
           <p className="text-neutrals-8 text-sm text-left">
-            Note, this will update the DocuStream for all users across your
+            Note, this will update the Docustream for all users across your
             clinic.
           </p>
           <DialogClose />

@@ -305,7 +305,7 @@ export default function DocuStreamsTable({
                 <div className="flex items-center justify-start space-x-3 pt-6">
                   <CalendarIcon
                     month={getMonth(
-                      new Date(docustream?.start_time).getMonth()
+                      new Date(docustream?.start_time).getMonth(),
                     ).slice(0, 3)}
                     day={new Date(docustream?.start_time).getDate()}
                   />
@@ -331,8 +331,8 @@ export default function DocuStreamsTable({
                           ·{" "}
                           <span className="text-neutrals-13">{`
                     ${Math.floor(docustream?.length / 60)}m ${
-                            docustream?.length % 60
-                          }s
+                      docustream?.length % 60
+                    }s
                   `}</span>
                         </span>
                       )}
