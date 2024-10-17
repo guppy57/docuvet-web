@@ -28,10 +28,9 @@ import DeleteDSButton from "../DeleteDSButton";
 import { motion } from "framer-motion";
 import PatientAvatar from "@/components/patients/PatientAvatar";
 import StatusChangeButton from "../StatusChangeButton";
-import { updateDocuStream } from "@/lib/docustreams";
-import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import RecordButton from "@/components/RecordButton";
+import useDocustreams from "@/hooks/useDocustreams";
 
 export default function DocuStreamsTable({
   data,
@@ -47,8 +46,8 @@ export default function DocuStreamsTable({
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [docustream, setDocuStream] = useState<IDocuStream | null>(null);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { updateDocustream } = useDocustreams();
 
   function handleRowClick(docustream: IDocuStream) {
     setDocuStream(docustream);
@@ -111,7 +110,10 @@ export default function DocuStreamsTable({
           onRowClick={handleRowClick}
           isLoading={isPending}
           data={_.filter(data?.docustreams, (docustream) => {
-            return docustream.status === "Ready" || docustream.status === "Generating";
+            return (
+              docustream.status === "Ready" ||
+              docustream.status === "Generating"
+            );
           })}
         />
         <div className="flex items-center justify-between rounded-full text-[#4DAE2A] my-6">
@@ -534,12 +536,8 @@ export default function DocuStreamsTable({
                       <div
                         className="flex justify-start items-center space-x-2.5"
                         onClick={async () => {
-                          await updateDocuStream({
-                            key: cookies.kreative_id_key,
-                            id: docustream?.id,
-                            data: {
-                              is_active: true,
-                            },
+                          await updateDocustream(docustream?.id, {
+                            is_active: true,
                           });
                           await queryClient.invalidateQueries({
                             queryKey: ["docustreams"],

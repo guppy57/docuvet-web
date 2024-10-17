@@ -8,11 +8,10 @@ import {
   DialogClose,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { useCookies } from "react-cookie";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { deleteDocument } from "@/lib/documents";
 import { Spinner } from "@/components/ui/spinner";
+import useDocuments from "@/hooks/useDocuments";
 
 interface DeleteDocumentButtonProps {
   documentId: number;
@@ -25,13 +24,13 @@ interface DeleteDocumentButtonProps {
 export default function DeleteDocumentButton(props: DeleteDocumentButtonProps) {
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { deleteDocument } = useDocuments();
   const queryClient = useQueryClient();
 
   async function handleDelete() {
     setLoading(true);
-    await deleteDocument(cookies.kreative_id_key, props.documentId);
+    await deleteDocument(props.documentId);
     await queryClient.invalidateQueries({
       queryKey: ["docustreams", props.docustreamId.toString(), "documents"],
     });

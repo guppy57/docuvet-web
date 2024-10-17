@@ -14,11 +14,10 @@ import Container from "@/components/Container";
 import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 import SectionDivider from "@/components/SectionDivider";
 import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
-import { getUser, updateUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import { useCookies } from "react-cookie";
 import AutoDeleteForm from "@/components/settings/profile/AutoDeleteForm";
+import useUsers from "@/hooks/useUsers";
 
 interface YourProfileContentProps {
   userTitle: string;
@@ -29,32 +28,25 @@ export default function YourProfileContent() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [account] = useAtom(accountStore);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [profile, setProfile] = useState<YourProfileContentProps>({
     userTitle: "",
     speciesServed: "Small animal",
   });
   const { toast } = useToast();
+  const { getUser, updateUser } = useUsers();
 
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["user", account.ksn],
     queryFn: async () => {
-      return await getUser({
-        ksn: account.ksn,
-        key: cookies.kreative_id_key,
-      });
+      return await getUser(account.ksn);
     },
   });
 
   const { mutate } = useMutation({
     mutationFn: async () => {
-      return await updateUser({
-        ksn: account.ksn,
-        key: cookies.kreative_id_key,
-        data: {
-          title: profile.userTitle,
-          species_served: profile.speciesServed,
-        },
+      return await updateUser(account.ksn, {
+        title: profile.userTitle,
+        species_served: profile.speciesServed,
       });
     },
     onSuccess: () => {
@@ -71,8 +63,6 @@ export default function YourProfileContent() {
 
   useEffect(() => {
     if (isPending) return;
-
-    console.log(data)
 
     setProfile({
       speciesServed: data?.veterinarian.species_served,

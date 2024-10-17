@@ -8,9 +8,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useCookies } from "react-cookie";
-import { deleteDocuStream, archiveDocusStream } from "@/lib/docustreams";
 import { useToast } from "@/components/ui/use-toast";
+import useDocustreams from "@/hooks/useDocustreams";
 
 interface DeleteDSButtonProps {
   isArchived: boolean;
@@ -23,14 +22,11 @@ export default function DeleteDSButton(
   props: DeleteDSButtonProps
 ): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { deleteDocustream, archiveDocustream } = useDocustreams();
 
   async function handleArchive() {
-    await archiveDocusStream({
-      key: cookies.kreative_id_key,
-      id: props.docustreamId,
-    });
+    await archiveDocustream(props.docustreamId.toString());
     setIsOpen(false);
     toast({
       title: "DocuStream archived 📚",
@@ -40,10 +36,7 @@ export default function DeleteDSButton(
   }
 
   async function handleDelete() {
-    await deleteDocuStream({
-      key: cookies.kreative_id_key,
-      id: props.docustreamId,
-    });
+    await deleteDocustream(props.docustreamId.toString());
     setIsOpen(false);
     toast({
       title: "DocuStream deleted 🔥",

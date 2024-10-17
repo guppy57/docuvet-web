@@ -1,21 +1,14 @@
 import _ from "lodash";
 import { useEffect, useState } from "react";
-import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
 import { providerFilterStore } from "@/stores/providerFilter";
-import { useCookies } from "react-cookie";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import PageHeader from "@/components/PageHeader";
 import DocuStreamsTable from "@/components/docustreams/docustreams_table/DocuStreamsTable";
 import { default as MobileDSTable } from "@/components/docustreams/docustreams_table_mobile/DocuStreamsTable";
-import {
-  getDocuStreamsForClinic,
-  getDocuStreamsForProvider,
-} from "@/lib/docustreams";
-import { getProviders } from "@/lib/users";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -40,6 +33,8 @@ import {
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import { ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
 import TruncatedText from "@/components/TruncatedText";
+import useDocustreams from "@/hooks/useDocustreams";
+import useUsers from "@/hooks/useUsers";
 
 function WelcomeMessage({
   firstName,
@@ -77,8 +72,10 @@ export default function DocuStreams() {
   const [_providerFilter, _setProviderFilter] = useAtom(providerFilterStore);
   const [providerFilter, setProviderFilter] = useState("all");
   const [refreshing, setRefreshing] = useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [date, setDate] = useState<Date>(new Date());
+  const { getDocustreamsForClinic, getDocustreamsForProvider } =
+    useDocustreams();
+  const { getProviders } = useUsers();
   const [queryDate, setQueryDate] = useQueryParam(
     "date",
     withDefault(StringParam, "")
@@ -104,18 +101,16 @@ export default function DocuStreams() {
       end.setHours(23, 59, 59, 999);
 
       if (providerFilter === "all") {
-        return await getDocuStreamsForClinic({
-          key: cookies.kreative_id_key,
-          start: start.toISOString(),
-          end: end.toISOString(),
-        });
+        return await getDocustreamsForClinic(
+          start.toISOString(),
+          end.toISOString()
+        );
       } else {
-        return await getDocuStreamsForProvider({
-          key: cookies.kreative_id_key,
-          ksn: parseInt(providerFilter),
-          start: start.toISOString(),
-          end: end.toISOString(),
-        });
+        return await getDocustreamsForProvider(
+          parseInt(providerFilter),
+          start.toISOString(),
+          end.toISOString()
+        );
       }
     },
   });
@@ -134,13 +129,13 @@ export default function DocuStreams() {
   const providers = useQuery({
     queryKey: ["providersList"],
     queryFn: async () => {
-      const data = await getProviders({ key: cookies.kreative_id_key });
+      const data = await getProviders();
       return data.providers;
     },
   });
 
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
+    <div>
       <Navbar activeLink="docustreams" gradientType="regular" />
       <div className="pb-24 min-h-screen pt-12">
         <Container>
@@ -306,6 +301,6 @@ export default function DocuStreams() {
           </div>
         </Container>
       </div>
-    </Authenticate>
+    </div>
   );
 }

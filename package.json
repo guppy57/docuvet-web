@@ -83,7 +83,7 @@
     "tippy.js": "^6.3.7",
     "use-query-params": "^2.2.1",
     "useragent": "^2.3.0",
-    "vaul": "^0.9.1",
+    "vaul": "0.9.2",
     "wretch": "^2.8.0",
     "zod": "^3.22.4"
   },

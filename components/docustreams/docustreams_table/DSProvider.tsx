@@ -1,9 +1,8 @@
 import _ from "lodash";
 import { useQuery } from "@tanstack/react-query";
-import { getProviders } from "@/lib/users";
-import { useCookies } from "react-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import useUsers from "@/hooks/useUsers";
 
 export default function DSRowRight({
   provider_id,
@@ -16,12 +15,12 @@ export default function DSRowRight({
   prefix?: string;
   showText?: boolean;
 }) {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { getProviders } = useUsers();
 
   const { data, isSuccess, isPending } = useQuery({
     queryKey: ["providers"],
     queryFn: async () => {
-      const data = await getProviders({ key: cookies.kreative_id_key });
+      const data = await getProviders();
       return _.keyBy(data.providers, "ksn");
     },
   });

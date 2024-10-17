@@ -24,14 +24,9 @@ import { useForm } from "react-hook-form";
 import { useToast } from "@/components/ui/use-toast";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
-import { useCookies } from "react-cookie";
-import {
-  updateDocuStream,
-  getDocuStreamsForClinic,
-  getArchivedDocuStreams,
-} from "@/lib/docustreams";
 import IDocuStream from "@/types/IDocuStream";
 import { motion } from "framer-motion";
+import useDocustreams from "@/hooks/useDocustreams";
 
 interface EditDSButtonProps {
   children: React.ReactNode;
@@ -47,10 +42,14 @@ const FormSchema = z.object({
 export default function EditDSButton(props: EditDSButtonProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const [docustream, setDocustream] = useState<IDocuStream | null>(null);
   const [loading, setLoading] = useState(false);
+  const {
+    updateDocustream,
+    getDocustreamsForClinic,
+    getArchivedDocustreams,
+  } = useDocustreams();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -64,13 +63,9 @@ export default function EditDSButton(props: EditDSButtonProps) {
       queryKey: props.queryKey,
       queryFn: async () => {
         if (_.isEqual(props.queryKey, ["docustreams", "archived"])) {
-          return await getArchivedDocuStreams({
-            key: cookies.kreative_id_key,
-          });
+          return await getArchivedDocustreams();
         } else if (_.isEqual(props.queryKey, ["docustreams"])) {
-          return await getDocuStreamsForClinic({
-            key: cookies.kreative_id_key,
-          });
+          return await getDocustreamsForClinic();
         }
       },
     });
@@ -83,7 +78,7 @@ export default function EditDSButton(props: EditDSButtonProps) {
       return data;
     }
 
-  }, [props, queryClient, cookies]);
+  }, [getArchivedDocustreams, getDocustreamsForClinic, props.docustreamId, props.queryKey, queryClient]);
 
   useEffect(() => {
     getDocuStreamFromCache().then((_docustream: IDocuStream) => {
@@ -95,12 +90,8 @@ export default function EditDSButton(props: EditDSButtonProps) {
 
   const { mutateAsync } = useMutation({
     mutationFn: async (data: z.infer<typeof FormSchema>) => {
-      return await updateDocuStream({
-        key: cookies.kreative_id_key,
-        id: props.docustreamId,
-        data: {
-          title: data.title,
-        },
+      return await updateDocustream(props.docustreamId,{
+        title: data.title,
       });
     },
     onSuccess: async (data) => {

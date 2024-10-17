@@ -7,10 +7,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { addScoreForDocument } from "@/lib/documents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCookies } from "react-cookie";
 import { Spinner } from "../ui/spinner";
+import useDocuments from "@/hooks/useDocuments";
 
 interface ScoringPanelProps {
   docustreamId: number;
@@ -25,7 +24,7 @@ export default function ScoringPanel(props: ScoringPanelProps) {
   const [thumbsUpOpen, setThumbsUpOpen] = useState(false);
   const [negativeFeedback, setNegativeFeedback] = useState("");
   const [positiveFeedback, setPositiveFeedback] = useState("");
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { addScoreForDocument } = useDocuments();
   const queryClient = useQueryClient();
 
   const { mutateAsync, isPending } = useMutation({
@@ -33,7 +32,6 @@ export default function ScoringPanel(props: ScoringPanelProps) {
       const feedback = score === 1 ? positiveFeedback : negativeFeedback;
 
       await addScoreForDocument(
-        cookies.kreative_id_key,
         props.documentId,
         score,
         feedback,
