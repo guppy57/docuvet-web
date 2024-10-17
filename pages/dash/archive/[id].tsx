@@ -3,7 +3,6 @@ import he from "he";
 import { useRouter } from "next/router";
 import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import Error from "@/components/Error";
@@ -198,11 +197,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                       <div
                         className="flex justify-start items-center space-x-2.5"
                         onClick={async () => {
-                          await updateDocustream(
-                              parseInt(id!.toString()), {
-                                is_active: true,
-                              },
-                          );
+                          await updateDocustream(parseInt(id!.toString()), {
+                            is_active: true,
+                          });
                           await queryClient.invalidateQueries({
                             queryKey: ["docustreams"],
                           });
@@ -258,11 +255,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                   <div
                     className="flex justify-start items-center space-x-2.5"
                     onClick={async () => {
-                      await updateDocustream(
-                        parseInt(id!.toString()), {
-                          is_active: true,
-                        },
-                      );
+                      await updateDocustream(parseInt(id!.toString()), {
+                        is_active: true,
+                      });
                       await queryClient.invalidateQueries({
                         queryKey: ["docustreams"],
                       });
@@ -404,11 +399,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
 
 export default function SingleDocuStreamPage(): JSX.Element {
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
-      <div className="bg-blue-gradient bg-cover bg-no-repeat pb-24 min-h-screen">
-        <Navbar activeLink="archive" gradientType="regular" />
-        <ArchivedDocustreamPage />
-      </div>
-    </Authenticate>
+    <div className="bg-blue-gradient bg-cover bg-no-repeat pb-24 min-h-screen">
+      <Navbar activeLink="archive" gradientType="regular" />
+      <ArchivedDocustreamPage />
+    </div>
   );
 }

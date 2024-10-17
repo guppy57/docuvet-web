@@ -3,7 +3,6 @@ import he from "he";
 import { useRouter } from "next/router";
 import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import Error from "@/components/Error";
@@ -438,11 +437,9 @@ function Page(): JSX.Element | undefined {
 
 export default function SingleDocuStreamPage(): JSX.Element {
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
-      <div className="bg-green-gradient bg-cover bg-no-repeat min-h-screen pb-24">
-        <Navbar activeLink="docustreams" gradientType="regular" />
-        <Page />
-      </div>
-    </Authenticate>
+    <div className="bg-green-gradient bg-cover bg-no-repeat min-h-screen pb-24">
+      <Navbar activeLink="docustreams" gradientType="regular" />
+      <Page />
+    </div>
   );
 }

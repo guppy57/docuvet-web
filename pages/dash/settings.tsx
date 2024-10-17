@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import {
@@ -30,7 +29,7 @@ export default function Settings() {
   }, [router]);
 
   return (
-    <Authenticate permissions={["DOCUVET_BASE"]}>
+    <div>
       <Navbar activeLink="settings" gradientType="regular" />
       <Container>
         <h1 className="pt-24 text-3xl font-bold tracking-tight px-4 min-[840px]:px-0">
@@ -70,6 +69,6 @@ export default function Settings() {
           </TabsContent>
         </Container>
       </Tabs>
-    </Authenticate>
+    </div>
   );
 }

@@ -20,7 +20,6 @@ import {
   ArrowRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { motion, AnimatePresence } from "framer-motion";
-import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/onboarding/Navbar";
 import DotSteps from "@/components/onboarding/DotSteps";
 import Container from "@/components/Container";
@@ -92,7 +91,6 @@ export default function Onboarding() {
   };
 
   return (
-    <Authenticate permissions={["DOCUVET_BASE"]}>
       <ScrollArea className="background-gradient-3 h-[120vh]">
         <Navbar />
         <Container className="w-full flex-items-center justify-center">
@@ -683,6 +681,5 @@ export default function Onboarding() {
           </AnimatePresence>
         </Container>
       </ScrollArea>
-    </Authenticate>
   );
 }

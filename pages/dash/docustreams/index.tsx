@@ -1,6 +1,5 @@
 import _ from "lodash";
 import { useEffect, useState } from "react";
-import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
@@ -74,7 +73,8 @@ export default function DocuStreams() {
   const [providerFilter, setProviderFilter] = useState("all");
   const [refreshing, setRefreshing] = useState(false);
   const [date, setDate] = useState<Date>(new Date());
-  const { getDocustreamsForClinic, getDocustreamsForProvider } = useDocustreams();
+  const { getDocustreamsForClinic, getDocustreamsForProvider } =
+    useDocustreams();
   const { getProviders } = useUsers();
   const [queryDate, setQueryDate] = useQueryParam(
     "date",
@@ -102,14 +102,14 @@ export default function DocuStreams() {
 
       if (providerFilter === "all") {
         return await getDocustreamsForClinic(
-            start.toISOString(),
-            end.toISOString()
+          start.toISOString(),
+          end.toISOString()
         );
       } else {
         return await getDocustreamsForProvider(
           parseInt(providerFilter),
           start.toISOString(),
-          end.toISOString(),
+          end.toISOString()
         );
       }
     },
@@ -135,7 +135,7 @@ export default function DocuStreams() {
   });
 
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
+    <div>
       <Navbar activeLink="docustreams" gradientType="regular" />
       <div className="pb-24 min-h-screen pt-12">
         <Container>
@@ -301,6 +301,6 @@ export default function DocuStreams() {
           </div>
         </Container>
       </div>
-    </Authenticate>
+    </div>
   );
 }
