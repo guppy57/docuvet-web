@@ -438,7 +438,7 @@ function Page(): JSX.Element | undefined {
 export default function SingleDocuStreamPage(): JSX.Element {
   return (
     <div className="bg-green-gradient bg-cover bg-no-repeat min-h-screen pb-24">
-      <Navbar activeLink="docustreams" gradientType="regular" />
+      <Navbar activeLink="docustreams" />
       <Page />
     </div>
   );

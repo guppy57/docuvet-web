@@ -46,7 +46,7 @@ import useUsers from "@/hooks/useUsers";
 
 interface NavbarProps {
   activeLink: string;
-  gradientType: string;
+  gradientType?: string;
 }
 
 export default function Navbar(props: NavbarProps): JSX.Element {
