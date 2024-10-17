@@ -1,11 +1,8 @@
 import { cn } from "@/lib/utils";
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo } from "react";
 import { useAtom } from "jotai";
-import { accountStore } from "@/stores/account";
-import { clinicStore } from "@/stores/clinic";
 import {
   Popover,
   PopoverContent,
@@ -42,7 +39,12 @@ import AudioUploadButton from "@/components/AudioUploadButton";
 import ProviderOnlyDialog from "@/components/ProviderOnlyDialog";
 import RecordButton from "@/components/RecordButton";
 import { userStore } from "@/stores/user";
+import { accountStore } from "@/stores/account";
+import { clinicStore } from "@/stores/clinic";
+import { userRolesStore } from "@/stores/userRoles";
 import useUsers from "@/hooks/useUsers";
+import useKreativeId from "@/hooks/useKreativeId";
+import IAccountRole from "@/types/IAccountRole";
 
 interface NavbarProps {
   activeLink: string;
@@ -50,12 +52,15 @@ interface NavbarProps {
 }
 
 export default function Navbar(props: NavbarProps): JSX.Element {
-  const [open, setOpen] = React.useState(false);
-  const [account] = useAtom(accountStore);
+  const [open, setOpen] = useState(false);
+  const [colorChange, setColorchange] = useState(false);
+  const [account, setAccount] = useAtom(accountStore);
   const [clinic, setClinic] = useAtom(clinicStore);
+  const [userRoles, setUserRoles] = useAtom(userRolesStore);
   const [, setUser] = useAtom(userStore);
   const { performLogout } = useLogout();
   const { getCurrentUser } = useUsers();
+  const { getKreativeIdAccount } = useKreativeId();
 
   useQuery({
     queryKey: ["currentUser"],
@@ -68,20 +73,54 @@ export default function Navbar(props: NavbarProps): JSX.Element {
       });
 
       setUser(data.veterinarian);
-
       return data;
     },
   });
 
-  const isProvider = useMemo(() => {
-    for (const role of account.roles) {
-      if (role.rid === "DOCUVET_PROVIDER") {
-        return true;
-      }
-    }
+  const queryOptions = {
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    cacheTime: 1000 * 60 * 10, // 10 minutes
+  };
 
-    return false;
-  }, [account]);
+  const { data, isPending, isSuccess } = useQuery({
+    queryKey: ["currentAccount"],
+    queryFn: async () => {
+      const data = await getKreativeIdAccount();
+      setAccount(data.data);
+
+      let rolesToSet = {
+        isSubscribed: false,
+        isAdmin: false,
+        hasBase: false,
+        isProvider: false,
+      };
+
+      data.data.roles.forEach((role: IAccountRole) => {
+        switch (role.rid) {
+          case "DOCUVET_SUBSCRIBER":
+            rolesToSet.isSubscribed = true;
+            break;
+          case "DOCUVET_ORG_ADMIN":
+            rolesToSet.isAdmin = true;
+            break;
+          case "DOCUVET_BASE":
+            rolesToSet.hasBase = true;
+            break;
+          case "DOCUVET_PROVIDER":
+            rolesToSet.isProvider = true;
+            break;
+          case "DOCUVET_NONPROVIDER":
+            rolesToSet.isProvider = false;
+            break;
+        }
+      });
+
+      setUserRoles(rolesToSet);
+
+      return data;
+    },
+    ...queryOptions,
+  });
 
   const handleLogout = (e: any) => {
     // prevents default button click behavior
@@ -91,14 +130,17 @@ export default function Navbar(props: NavbarProps): JSX.Element {
     performLogout();
   };
 
-  const [colorChange, setColorchange] = useState(false);
+  useEffect(() => {
+    const changeNavbarColor = () => {
+      if (window.scrollY >= 10) setColorchange(true);
+      else setColorchange(false);
+    };
 
-  const changeNavbarColor = () => {
-    if (window.scrollY >= 10) setColorchange(true);
-    else setColorchange(false);
-  };
+    window.addEventListener("scroll", changeNavbarColor);
 
-  window.addEventListener("scroll", changeNavbarColor);
+    // Cleanup the event listener on component unmount
+    return () => window.removeEventListener("scroll", changeNavbarColor);
+  }, []);
 
   return (
     <div>
@@ -148,10 +190,11 @@ export default function Navbar(props: NavbarProps): JSX.Element {
               }}
               whileTap={{ scale: 0.92 }}
             >
-              <Link href="/dash/docustreams">
-                <DocuVetTypograhicLogo className="hidden h-auto w-32 xl:block" color="black" />
-                <DocuVetBlackIconologo className="mr-8 block h-auto w-4 xl:hidden" />
-              </Link>
+              <DocuVetTypograhicLogo
+                className="hidden h-auto w-32 xl:block"
+                color="black"
+              />
+              <DocuVetBlackIconologo className="mr-8 block h-auto w-4 xl:hidden" />
             </motion.div>
           </Link>
           <div className="nav-width">
@@ -223,7 +266,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
             </div>
             <TooltipProvider>
               <div className="flex items-center justify-end space-x-2">
-                {isProvider && (
+                {userRoles && userRoles.isProvider && (
                   <AudioUploadButton>
                     <Button
                       size={"sm"}
@@ -240,7 +283,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </AudioUploadButton>
                 )}
-                {!isProvider && (
+                {userRoles && !userRoles.isProvider && (
                   <ProviderOnlyDialog message="Uploading audio is currently a feature that only Providers can use. If there has been a mistake, please contact your administrator or reach us at Kreative Support.">
                     <Button
                       size={"sm"}
@@ -257,7 +300,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </ProviderOnlyDialog>
                 )}
-                {isProvider && (
+                {userRoles && userRoles.isProvider && (
                   <RecordButton>
                     <Button
                       size={"sm"}
@@ -274,7 +317,7 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                     </Button>
                   </RecordButton>
                 )}
-                {!isProvider && (
+                {userRoles && !userRoles.isProvider && (
                   <ProviderOnlyDialog message="Recording audio is currently a feature that only Providers can use. If there has been a mistake, please contact your administrator or reach us at Kreative Support.">
                     <Button
                       size={"sm"}
@@ -302,13 +345,23 @@ export default function Navbar(props: NavbarProps): JSX.Element {
                           }}
                           whileTap={{ scale: 0.92 }}
                         >
-                          <Image
-                            src={account?.profilePicture}
-                            alt="Profile Picture"
-                            width={48}
-                            height={48}
-                            className="h-auto w-6 rounded-full"
-                          />
+                          {!isPending ? (
+                            <Image
+                              src={account?.profilePicture}
+                              alt="Profile Picture"
+                              width={24}
+                              height={24}
+                              className="h-auto w-6 rounded-full"
+                            />
+                          ) : (
+                            <Image
+                              src="/placeholder.jpg"
+                              alt="Profile Picture"
+                              width={24}
+                              height={24}
+                              className="h-auto w-6 rounded-full"
+                            />
+                          )}
                         </motion.div>
                       </PopoverTrigger>
                     </TooltipTrigger>
