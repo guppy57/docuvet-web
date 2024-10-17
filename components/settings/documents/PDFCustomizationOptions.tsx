@@ -1,18 +1,15 @@
 import { useState, useRef } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { userStore } from "@/stores/user";
-import { updateUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { useQueryClient } from "@tanstack/react-query";
 import LogoUploadButton from "@/components/settings/LogoUploadButton";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import { Switch } from "@/components/ui/switch";
-import { useCookies } from "react-cookie";
+import useUsers from "@/hooks/useUsers";
 
 export default function PDFCustomizationOptions() {
   const [user] = useAtom(userStore);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [topText, setTopText] = useState(user?.pdf_top_page_info || "");
   const [bottomText, setBottomText] = useState(
     user?.pdf_bottom_page_info || ""
@@ -29,6 +26,7 @@ export default function PDFCustomizationOptions() {
 
   const queryClient = useQueryClient();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
+  const { updateUser } = useUsers();
 
   const handleUpdate = async (data: any) => {
     if (timeoutIdRef.current) {
@@ -36,11 +34,7 @@ export default function PDFCustomizationOptions() {
     }
 
     timeoutIdRef.current = setTimeout(async () => {
-      await updateUser({
-        ksn: user.ksn,
-        key: cookies.kreative_id_key,
-        data,
-      });
+      await updateUser(user.ksn, data);
 
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     }, 1000);

@@ -11,11 +11,10 @@ import {
   DialogClose,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { useCookies } from "react-cookie";
 import { FileUploader } from "@/components/file-uploader";
-import { updateLogo } from "@/lib/users";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
+import useUsers from "@/hooks/useUsers";
 
 export default function LogoUploadButton({
   children,
@@ -25,13 +24,13 @@ export default function LogoUploadButton({
   const queryClient = useQueryClient();
   const [files, setFiles] = React.useState<File[]>([]);
   const [newFileUrl, setNewFileUrl] = React.useState<string | null>(null);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<"uploading" | "done">("uploading");
+  const { updateLogo } = useUsers();
 
   const updateLogoMutation = useMutation({
     mutationFn: async () =>
-      await updateLogo({ key: cookies.kreative_id_key, file: files[0] }),
+      await updateLogo(files[0]),
     onSuccess: async (data) => {
       setNewFileUrl(data.file_url);
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
