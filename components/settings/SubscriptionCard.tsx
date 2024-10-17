@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { createCustomerPortalSession } from "@/lib/stripe";
-import { useCookies } from "react-cookie";
+import useStripe from "@/hooks/useStripe";
 
 interface SubscriptionCardProps {
   plan_type: string;
@@ -52,12 +51,10 @@ function SubscriptionPill(props: { status: string; plan_type: string }) {
 }
 
 export default function SubscriptionCard(props: SubscriptionCardProps) {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { createCustomerPortalSession } = useStripe();
 
   async function handlePausedSubscription() {
-    const session = await createCustomerPortalSession({
-      key: cookies.kreative_id_key,
-    });
+    const session = await createCustomerPortalSession();
     window.location.href = session.url;
   }
 

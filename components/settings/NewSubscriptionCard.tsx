@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import TrialCardSkeleton from "@/components/onboarding/TrialCardSkeleton";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import { createCheckoutSession } from "@/lib/stripe";
+import useStripe from "@/hooks/useStripe";
 
 interface PriceDetailsProps {
   price: number;
@@ -34,16 +34,15 @@ function CheckItem(props: CheckItemProps) {
 }
 
 function PriceDetails(props: PriceDetailsProps) {
-  const router = useRouter();
   const [spinner, setSpinner] = useState(false);
   const totalPrice = props.price * props.providers;
   const [account] = useAtom(accountStore);
+  const { createCheckoutSession } = useStripe();
 
   // create endDate using todays date + 14 days and make it human readable
   const today = new Date();
   const endDate = new Date(today);
   endDate.setDate(endDate.getDate() + 14);
-  const endDateString = endDate.toDateString();
 
   const handleButtonClick = async () => {
     setSpinner(true);
@@ -55,17 +54,7 @@ function PriceDetails(props: PriceDetailsProps) {
       priceId = process.env.NEXT_PUBLIC_ANNUAL_PRICE_ID!;
     }
 
-    const checkoutSession = {
-      key: props.cookie,
-      quantity: props.providers,
-      email: account.email,
-      priceId: priceId,
-    };
-
-    console.log(checkoutSession);
-
-    const session = await createCheckoutSession(checkoutSession);
-
+    const session = await createCheckoutSession(priceId, props.providers, account.email);
     window.location.href = session.redirect_url;
   };
 
