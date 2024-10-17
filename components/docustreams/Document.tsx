@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/alt-text */
 import IDocument from "../../types/IDocument";
 import _ from "lodash";
 import he from "he";
@@ -148,7 +149,6 @@ export default function Document(props: DocumentProps) {
           {user?.pdf_custom_image && user?.pdf_custom_image && (
             <Image
               src={user?.pdf_custom_image}
-              alt="User custom PDF image"
               style={{
                 width: 200,
               }}
