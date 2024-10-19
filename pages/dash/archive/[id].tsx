@@ -399,8 +399,8 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
 
 export default function SingleDocuStreamPage(): JSX.Element {
   return (
-    <div className="bg-blue-gradient bg-cover bg-no-repeat pb-24 min-h-screen">
-      <Navbar activeLink="archive" />
+    <div className="pb-24 min-h-screen">
+      <Navbar activeLink="archive" gradientType="blue" />
       <ArchivedDocustreamPage />
     </div>
   );

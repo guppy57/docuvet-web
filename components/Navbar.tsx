@@ -168,8 +168,11 @@ export default function Navbar(props: NavbarProps): JSX.Element {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-      {props.gradientType === "fullPageGreen" && (
-        <div className="background-gradient-green animated" />
+      {props.gradientType === "green" && (
+        <div className="background-gradient-green" />
+      )}
+      {props.gradientType === "blue" && (
+        <div className="background-gradient-blue" />
       )}
       {props.gradientType === "regular" && (
         <div className="background-gradient animated" />
