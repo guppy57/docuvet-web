@@ -36,7 +36,7 @@ function useDocustreams() {
 
     const archiveDocustream = async (id: string) => {
         const url = `${API}/api/docustreams/${id}/archive`;
-        return await makeRequest("POST", url);
+        return await makeRequest("DELETE", url);
     }
 
     const updateDocustream = async (id: number, data: any) => {
