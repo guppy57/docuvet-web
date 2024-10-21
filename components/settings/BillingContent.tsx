@@ -4,12 +4,11 @@ import { Button } from "@/components/ui/button";
 import SectionDivider from "../SectionDivider";
 import { ArrowLineUpRight } from "@phosphor-icons/react/dist/ssr";
 import { useQuery } from "@tanstack/react-query";
-import { getSubscription, createCustomerPortalSession } from "@/lib/stripe";
-import { useCookies } from "react-cookie";
 import SubscriptionCard from "@/components/settings/SubscriptionCard";
 import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
 import NewSubscriptionCard from "@/components/settings/NewSubscriptionCard";
 import { motion } from "framer-motion";
+import useStripe from "@/hooks/useStripe";
 
 interface BillingContentProps {
   isAdmin: boolean;
@@ -18,23 +17,19 @@ interface BillingContentProps {
 }
 
 export default function BillingContent(props: BillingContentProps) {
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [spinning, setSpinning] = useState(false);
+  const { getSubscription, createCustomerPortalSession } = useStripe();
 
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["subscription"],
     queryFn: async () => {
-      return await getSubscription({
-        key: cookies.kreative_id_key,
-      });
+      return await getSubscription();
     },
   });
 
   async function handleGoToStripe() {
     setSpinning(true);
-    const session = await createCustomerPortalSession({
-      key: cookies.kreative_id_key,
-    });
+    const session = await createCustomerPortalSession();
     window.location.href = session.url;
   }
 

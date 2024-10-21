@@ -37,7 +37,7 @@ export const useAutosizeTextArea = ({
         textAreaRef.style.height = `${scrollHeight + offsetBorder}px`;
       }
     }
-  }, [textAreaRef, triggerAutoSize]);
+  }, [init, maxHeight, minHeight, textAreaRef, triggerAutoSize]);
 };
 
 export type AutosizeTextAreaRef = {
@@ -87,7 +87,7 @@ export const AutosizeTextarea = React.forwardRef<
       if (value || props?.defaultValue) {
         setTriggerAutoSize(value as string);
       }
-    }, [value || props?.defaultValue]);
+    }, [props?.defaultValue, value]);
 
     return (
       <textarea

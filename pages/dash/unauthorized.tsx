@@ -1,7 +1,6 @@
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import Authenticate from "@/components/Authenticate";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import Navbar from "@/components/Navbar";
@@ -20,7 +19,7 @@ export default function UnauthorizedPage() {
   }
 
   return (
-    <Authenticate permissions={["DOCUVET_BASE"]}>
+    <div>
       <Navbar activeLink="docustreams" gradientType="regular" />
       <Container className="pt-24">
         <div className="border-neutrals-4 rounded-xl border bg-white p-12">
@@ -69,6 +68,6 @@ export default function UnauthorizedPage() {
           </div>
         </div>
       </Container>
-    </Authenticate>
+    </div>
   );
 }

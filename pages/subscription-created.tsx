@@ -1,6 +1,5 @@
 import { useRouter } from "next/router";
 import Navbar from "@/components/onboarding/Navbar";
-import Authenticate from "@/components/Authenticate";
 import Container from "@/components/Container";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
@@ -10,7 +9,6 @@ export default function SubscriptionCreated() {
 
   return (
     <div className="background-gradient-3 h-[100vh]">
-      <Authenticate permissions={["DOCUVET_BASE"]}>
         <Navbar />
         <Container>
           <main className={`flex min-h-[80vh] items-center justify-center`}>
@@ -57,7 +55,6 @@ export default function SubscriptionCreated() {
             </div>
           </main>
         </Container>
-      </Authenticate>
     </div>
   );
 }

@@ -18,8 +18,6 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { CrownSimple, DotsThree } from "@phosphor-icons/react/dist/ssr";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCookies } from "react-cookie";
-import { getAccountList, removeUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import TableSkeleton from "@/components/TableSkeleton";
@@ -27,6 +25,7 @@ import Table from "@/components/Table";
 import IAccount from "@/types/IAccount";
 import IAccountRole from "@/types/IAccountRole";
 import EditRoleForm from "@/components/settings/EditRoleForm";
+import useUsers from "@/hooks/useUsers";
 
 interface TeamSectionProps {
   isAdmin: boolean;
@@ -44,17 +43,15 @@ interface DropdownMenuProps {
 }
 
 export default function TeamSection(props: TeamSectionProps) {
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [account] = useAtom(accountStore);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { getAccountList, removeUser } = useUsers();
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["team"],
     queryFn: async () => {
-      const data = await getAccountList({
-        key: cookies.kreative_id_key,
-      });
+      const data = await getAccountList();
 
       let users: any[] = [];
 
@@ -111,7 +108,7 @@ export default function TeamSection(props: TeamSectionProps) {
 
   const removeMember = useMutation({
     mutationFn: async ({ ksn, email }: { ksn: number; email: string }) => {
-      return await removeUser({ ksn, email, key: cookies.kreative_id_key });
+      return await removeUser(ksn, email);
     },
     onError: (error) => {
       console.log("there is an error");

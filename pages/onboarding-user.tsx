@@ -20,17 +20,16 @@ import {
   ArrowRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { motion, AnimatePresence } from "framer-motion";
-import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/onboarding/Navbar";
 import DotSteps from "@/components/onboarding/DotSteps";
 import Container from "@/components/Container";
-import { createNewUser } from "@/lib/users";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { clinicStore } from "@/stores/clinic";
 import { useCookies } from "react-cookie";
-import { getInvite } from "@/lib/invites";
 import { Player } from "@lottiefiles/react-lottie-player";
+import useInvites from "@/hooks/useInvites";
+import useUsers from "@/hooks/useUsers";
 
 interface IOnboardinUserData {
   userTitle: string;
@@ -44,7 +43,7 @@ export default function Onboarding() {
   const { inviteCode } = router.query;
   const [account] = useAtom(accountStore);
   const [clinic, setClinic] = useAtom(clinicStore);
-  const [cookies, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
+  const [, setCookie, removeCookie] = useCookies(["kreative_id_key"]);
   const [step, setStep] = useState(0);
   const [selectIsValid, setSelectIsValid] = useState(true);
   const [isPending, setIsPending] = useState(false);
@@ -54,31 +53,28 @@ export default function Onboarding() {
     userTitle: "",
     speciesServed: "",
   });
+  const { getInvite } = useInvites();
+  const { createNewUser } = useUsers();
 
   useEffect(() => {
     async function getAndSetInvite() {
-      const response = await getInvite({
-        key: cookies.kreative_id_key,
-        inviteId: inviteCode as string,
-      });
-
+      const response = await getInvite(inviteCode as string);
       if (response === 404) setResponseCode(404);
       else setInvite(response.invite);
     }
 
     if (!inviteCode) return;
     if (step === 0) getAndSetInvite();
-  }, [step, clinic, inviteCode, cookies.kreative_id_key]);
+  }, [step, clinic, inviteCode, getInvite]);
 
   const onboardUser = async (speciesServed: string) => {
     const response = await createNewUser({
-      key: cookies.kreative_id_key,
       email: account.email,
-      firstName: account.firstName,
-      lastName: account.lastName,
+      fname: account.firstName,
+      lname: account.lastName,
       title: data.userTitle,
-      speciesServed: speciesServed,
-      inviteCode: invite!.id,
+      species_served: speciesServed,
+      invite_code: invite!.id,
     });
 
     if (response.keychain) {
@@ -95,7 +91,6 @@ export default function Onboarding() {
   };
 
   return (
-    <Authenticate permissions={["DOCUVET_BASE"]}>
       <ScrollArea className="background-gradient-3 h-[120vh]">
         <Navbar />
         <Container className="w-full flex-items-center justify-center">
@@ -686,6 +681,5 @@ export default function Onboarding() {
           </AnimatePresence>
         </Container>
       </ScrollArea>
-    </Authenticate>
   );
 }

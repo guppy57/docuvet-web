@@ -9,8 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { updateTtl } from "@/lib/users";
-import { useCookies } from "react-cookie";
+import useUsers from "@/hooks/useUsers";
 
 interface AutoDeleteFormProps {
   ksn: number;
@@ -20,19 +19,14 @@ interface AutoDeleteFormProps {
 
 export default function AutoDeleteForm(props: AutoDeleteFormProps) {
   const queryClient = useQueryClient();
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [ttl, setTtl] = useState(props.currentTtl);
   const { toast } = useToast();
+  const { updateTtl } = useUsers();
 
   const mutation = useMutation({
     mutationFn: async (ttl: number | null) => {
       const audio_file_ttl = ttl === null ? 18250 : ttl;
-
-      return await updateTtl({
-        key: cookies.kreative_id_key,
-        ttl: audio_file_ttl,
-        ksn: props.ksn,
-      });
+      return await updateTtl(props.ksn, audio_file_ttl);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user", props.ksn] });

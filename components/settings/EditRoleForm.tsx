@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { replaceRolesForUser } from "@/lib/roles";
+import useRoles from "@/hooks/useRoles";
 import { useCookies } from "react-cookie";
 import { motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
@@ -40,6 +40,7 @@ export default function EditRoleForm(props: EditRoleFormProps) {
   const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { replaceRolesForUser } = useRoles();
 
   const roleForm = useForm<z.infer<typeof RoleFormSchema>>({
     resolver: zodResolver(RoleFormSchema),
@@ -70,24 +71,25 @@ export default function EditRoleForm(props: EditRoleFormProps) {
       oldRoles.push("DOCUVET_PROVIDER");
     }
 
-    await replaceRolesForUser({
-      ksn: props.ksn,
-      email: props.email,
-      key: cookies.kreative_id_key,
-      newRoles,
-      oldRoles,
-    });
+    try {
+      await replaceRolesForUser(props.ksn, props.email, newRoles, oldRoles);
 
-    queryClient.invalidateQueries({ queryKey: ["team"] }).then(() => {
-      toast({
-        title: "Roles updated successfully",
-        description: `The roles for this user have been updated.`,
+      queryClient.invalidateQueries({ queryKey: ["team"] }).then(() => {
+        toast({
+          title: "Roles updated successfully",
+          description: `The roles for this user have been updated.`,
+        });
+
+        setTimeout(() => {
+          document.getElementById("edit_roles_close_btn")?.click();
+        }, 300);
       });
-
-      setTimeout(() => {
-        document.getElementById("edit_roles_close_btn")?.click();
-      }, 300);
-    });
+    } catch (e: any) {
+      toast({
+        title: "Error updating roles",
+        description: "Please try again in a couple minutes or contact support.",
+      });
+    }
   }
 
   return (
@@ -160,7 +162,11 @@ export default function EditRoleForm(props: EditRoleFormProps) {
           />
         </div>
         <DialogFooter>
-          <DialogClose id="edit_roles_close_btn" asChild className="w-full mt-2 sm:w-auto sm:mt-0">
+          <DialogClose
+            id="edit_roles_close_btn"
+            asChild
+            className="w-full mt-2 sm:w-auto sm:mt-0"
+          >
             <Button type="button" variant="secondary" animated>
               Close
             </Button>

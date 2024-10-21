@@ -3,8 +3,6 @@ import he from "he";
 import { useRouter } from "next/router";
 import { useQuery, QueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useCookies } from "react-cookie";
-import Authenticate from "@/components/Authenticate";
 import Navbar from "@/components/Navbar";
 import Container from "@/components/Container";
 import Error from "@/components/Error";
@@ -18,7 +16,6 @@ import {
   PencilSimpleLine,
   Plus,
 } from "@phosphor-icons/react/dist/ssr";
-import { getDocuStreamById } from "@/lib/docustreams";
 import {
   Tabs,
   TabsContent,
@@ -34,12 +31,13 @@ import Transcript from "@/components/docustreams/Transcript";
 import { useQueryParam, StringParam, withDefault } from "use-query-params";
 import EditDSButton from "@/components/docustreams/EditDSButton";
 import DeleteDSButton from "@/components/docustreams/DeleteDSButton";
-import { getDocustreamDocumentsWithContent } from "@/lib/documents";
-import { getDocumentTypes } from "@/lib/document_types";
 import IDocument from "@/types/IDocument";
 import Document from "@/components/docustreams/Document";
 import NewDocumentButton from "@/components/docustreams/NewDocumentButton";
 import { Spinner } from "@/components/ui/spinner";
+import useDocuments from "@/hooks/useDocuments";
+import useDocumentTypes from "@/hooks/useDocumentTypes";
+import useDocustreams from "@/hooks/useDocustreams";
 
 function getFormattedMinutes(minutes: number): string {
   if (minutes < 10) {
@@ -53,8 +51,10 @@ function Page(): JSX.Element | undefined {
   const id = router.query.id;
   const tab = router.query.tab || "transcript";
   const [docsReady, setDocsReady] = React.useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const queryClient = useMemo(() => new QueryClient(), []);
+  const { getDocumentsWithContent } = useDocuments();
+  const { getDocumentTypes } = useDocumentTypes();
+  const { getDocustreamById } = useDocustreams();
   const [_tab, setTab] = useQueryParam(
     "tab",
     withDefault(StringParam, tab.toString())
@@ -63,12 +63,7 @@ function Page(): JSX.Element | undefined {
   const { isPending, isError, isSuccess, data } = useQuery({
     queryKey: ["docustreams", id],
     queryFn: async () => {
-      const response = await getDocuStreamById({
-        id: id!.toString(),
-        key: cookies.kreative_id_key,
-      });
-
-      return response;
+      return await getDocustreamById(id!.toString());
     },
   });
 
@@ -76,17 +71,14 @@ function Page(): JSX.Element | undefined {
     queryKey: ["docustreams", id, "documents"],
     refetchInterval: docsReady ? 60000 : 3000,
     queryFn: async () => {
-      return await getDocustreamDocumentsWithContent(
-        cookies.kreative_id_key,
-        parseInt(id!.toString())
-      );
+      return await getDocumentsWithContent(parseInt(id!.toString()));
     },
   });
 
   const documentTypesQuery = useQuery({
     queryKey: ["documentTypes"],
     queryFn: async () => {
-      return await getDocumentTypes(cookies.kreative_id_key, false);
+      return await getDocumentTypes(false);
     },
   });
 
@@ -353,7 +345,17 @@ function Page(): JSX.Element | undefined {
                       <span role="img" aria-label="studio-mic" className="pr-2">
                         🎙️
                       </span>
-                      Transcript
+                      {documentsQuery.isSuccess ? (
+                        <span>
+                          {documentsQuery.data.documents.length + 1 < 7 && (
+                            <span>
+                              Transcript
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span>Transcript</span>
+                      )}
                     </TabsTrigger>
                     {documentsQuery.isSuccess &&
                       _.sortBy(documentsQuery.data.documents, [
@@ -379,7 +381,9 @@ function Page(): JSX.Element | undefined {
                           >
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
-                          {document.title}
+                          {documentsQuery.data.documents.length + 1 < 7 && (
+                            <span>{document.title}</span>
+                          )}
                         </TabsTrigger>
                       ))}
                   </TabsList>
@@ -443,13 +447,11 @@ function Page(): JSX.Element | undefined {
   }
 }
 
-export default function SingleDocuStreamPage(): JSX.Element {
+export default function SingleDocuStreamPage() {
   return (
-    <Authenticate permissions={["DOCUVET_SUBSCRIBER"]}>
-      <div className="bg-green-gradient bg-cover bg-no-repeat min-h-screen pb-24">
-        <Navbar activeLink="docustreams" gradientType="regular" />
-        <Page />
-      </div>
-    </Authenticate>
+    <div className="min-h-screen pb-24">
+      <Navbar activeLink="docustreams" gradientType="green" />
+      <Page />
+    </div>
   );
 }

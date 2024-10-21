@@ -20,9 +20,8 @@ import {
   Tag,
   Copy,
 } from "@phosphor-icons/react/dist/ssr";
-import { updateDocuStream } from "@/lib/docustreams";
-import { useCookies } from "react-cookie";
 import { useQueryClient } from "@tanstack/react-query";
+import useDocustreams from "@/hooks/useDocustreams";
 
 interface PatientSignalmentProps {
   docustreamId: number;
@@ -33,12 +32,12 @@ interface PatientSignalmentProps {
 
 export default function PatientSignalment(props: PatientSignalmentProps) {
   const { toast } = useToast();
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [isLoading, setIsLoading] = useState(false);
   const [patient, setPatient] = useState<IPatientSignalment | undefined>(
     props.patient
   );
 
+  const { updateDocustream } = useDocustreams();
   const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
   const queryClient = useQueryClient();
   const labelStyle = "font-regular text-sm sm:text-xs tracking-tight";
@@ -97,11 +96,7 @@ export default function PatientSignalment(props: PatientSignalmentProps) {
     }
 
     timeoutIdRef.current = setTimeout(async () => {
-      await updateDocuStream({
-        id: props.docustreamId,
-        key: cookies.kreative_id_key,
-        data,
-      });
+      await updateDocustream(props.docustreamId, data);
     }, 1000);
 
     queryClient.invalidateQueries({

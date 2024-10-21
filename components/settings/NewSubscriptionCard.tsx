@@ -1,23 +1,20 @@
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Check } from "@phosphor-icons/react/dist/ssr";
-import { useCookies } from "react-cookie";
 import { motion } from "framer-motion";
-import { getProviderCount } from "@/lib/users";
 import { useQuery } from "@tanstack/react-query";
 import TrialCardSkeleton from "@/components/onboarding/TrialCardSkeleton";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import { createCheckoutSession } from "@/lib/stripe";
+import useStripe from "@/hooks/useStripe";
+import useUsers from "@/hooks/useUsers";
 
 interface PriceDetailsProps {
   price: number;
   providers: number;
   frequency: "monthly" | "annual";
-  cookie: string;
 }
 
 interface CheckItemProps {
@@ -34,16 +31,15 @@ function CheckItem(props: CheckItemProps) {
 }
 
 function PriceDetails(props: PriceDetailsProps) {
-  const router = useRouter();
   const [spinner, setSpinner] = useState(false);
   const totalPrice = props.price * props.providers;
   const [account] = useAtom(accountStore);
+  const { createCheckoutSession } = useStripe();
 
   // create endDate using todays date + 14 days and make it human readable
   const today = new Date();
   const endDate = new Date(today);
   endDate.setDate(endDate.getDate() + 14);
-  const endDateString = endDate.toDateString();
 
   const handleButtonClick = async () => {
     setSpinner(true);
@@ -55,17 +51,7 @@ function PriceDetails(props: PriceDetailsProps) {
       priceId = process.env.NEXT_PUBLIC_ANNUAL_PRICE_ID!;
     }
 
-    const checkoutSession = {
-      key: props.cookie,
-      quantity: props.providers,
-      email: account.email,
-      priceId: priceId,
-    };
-
-    console.log(checkoutSession);
-
-    const session = await createCheckoutSession(checkoutSession);
-
+    const session = await createCheckoutSession(priceId, props.providers, account.email);
     window.location.href = session.redirect_url;
   };
 
@@ -163,14 +149,12 @@ function PriceDetails(props: PriceDetailsProps) {
 }
 
 export default function NewSubscriptionCard() {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { getProviderCount } = useUsers();
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["providers_count"],
     queryFn: async () => {
-      return await getProviderCount({
-        key: cookies.kreative_id_key,
-      });
+      return await getProviderCount();
     },
   });
 
@@ -203,7 +187,6 @@ export default function NewSubscriptionCard() {
               price={139}
               providers={data?.providers_count}
               frequency="monthly"
-              cookie={cookies.kreative_id_key}
             />
           </TabsContent>
           <TabsContent value="annual">
@@ -211,7 +194,6 @@ export default function NewSubscriptionCard() {
               price={1500}
               providers={data?.providers_count}
               frequency="annual"
-              cookie={cookies.kreative_id_key}
             />
           </TabsContent>
         </Tabs>

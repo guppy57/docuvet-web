@@ -27,20 +27,19 @@ import {
   FilePdf,
   Microphone,
 } from "@phosphor-icons/react/dist/ssr";
-import { useCookies } from "react-cookie";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getDocuStreamTranscript } from "@/lib/transcripts";
 import { useToast } from "@/components/ui/use-toast";
 import TranscriptSkeleton from "@/components/docustreams/TranscriptSkeleton";
 import PatientAvatar from "../patients/PatientAvatar";
 import { DSAudioFile } from "@/components/svgs/ds-audiofile";
 import DSProvider from "@/components/docustreams/docustreams_table/DSProvider";
-import { deleteAudioForDocustream } from "@/lib/audio";
 import Summary from "@/components/docustreams/Summary";
 import RenderTranscript from "./RenderTranscript";
 import RenderTranscriptPDF from "./RenderTranscriptPDF";
 import RecordButton from "@/components/RecordButton";
 import IDocuStream from "@/types/IDocuStream";
+import useAudio from "@/hooks/useAudio";
+import useTranscripts from "@/hooks/useTranscripts";
 
 interface TranscriptProps {
   docustream: IDocuStream;
@@ -57,8 +56,9 @@ export default function Transcript(props: TranscriptProps) {
   const queryClient = useQueryClient();
   const [hasAudio, setHasAudio] = useState(props.hasAudio);
   const [open, setIsOpen] = useState(false);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
+  const { deleteAudioForDocustream } = useAudio();
+  const { getTranscript } = useTranscripts();
 
   const audioFileName = useMemo(() => {
     const patientName = props.patientName.replace(" ", "_").toLowerCase();
@@ -70,12 +70,7 @@ export default function Transcript(props: TranscriptProps) {
   const { isPending, isSuccess, data } = useQuery({
     queryKey: ["docustream_transcript", props.docustream_id],
     queryFn: async () => {
-      const transcript = await getDocuStreamTranscript({
-        docustram_id: props.docustream_id,
-        key: cookies.kreative_id_key,
-      });
-
-      return transcript;
+      return await getTranscript(props.docustream_id);
     },
   });
 
@@ -96,10 +91,7 @@ export default function Transcript(props: TranscriptProps) {
 
   const deleteAudioMutation = useMutation({
     mutationFn: async () => {
-      return await deleteAudioForDocustream({
-        key: cookies.kreative_id_key,
-        docustreamId: props.docustream_id,
-      });
+      return await deleteAudioForDocustream(props.docustream_id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({

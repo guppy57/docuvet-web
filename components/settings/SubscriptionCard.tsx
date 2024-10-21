@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { createCustomerPortalSession } from "@/lib/stripe";
-import { useCookies } from "react-cookie";
+import useStripe from "@/hooks/useStripe";
+import { formatCurrency } from "@/lib/utils";
 
 interface SubscriptionCardProps {
   plan_type: string;
@@ -52,12 +52,10 @@ function SubscriptionPill(props: { status: string; plan_type: string }) {
 }
 
 export default function SubscriptionCard(props: SubscriptionCardProps) {
-  const [cookies] = useCookies(["kreative_id_key"]);
+  const { createCustomerPortalSession } = useStripe();
 
   async function handlePausedSubscription() {
-    const session = await createCustomerPortalSession({
-      key: cookies.kreative_id_key,
-    });
+    const session = await createCustomerPortalSession();
     window.location.href = session.url;
   }
 
@@ -71,32 +69,37 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             height={28}
             alt="Kreative DocuVet app icon in hybrid colorway "
           />
-          <h3 className="text-xl font-bold tracking-tight">
-            DocuVet Pro
-          </h3>
+          <h3 className="text-xl font-bold tracking-tight">DocuVet Pro</h3>
         </div>
         <SubscriptionPill status={props.status} plan_type={props.plan_type} />
       </div>
       {props.status === "active" && !props.duringCancellation && (
         <p className="text-sm text-neutrals-10">
           {`Your subscription is billed ${props.plan_type} at `}
-          <span className="font-bold">{`$${props.price * props.quantity - props.discountedAmount}/${
-            props.plan_type === "monthly" ? "month" : "year"
-          } `}</span>
+          <span className="font-bold">{`${formatCurrency(
+            props.price * props.quantity - props.discountedAmount
+          )}/${props.plan_type === "monthly" ? "month" : "year"} `}</span>
           for{" "}
           <span className="font-bold">{`${props.quantity} provider(s). `}</span>
           <span className="text-sm text-neutrals-10">
             Your next billing date is{" "}
             <span className="font-bold">{props.periodEndHuman}.</span>
           </span>
+          <p className="pt-2">
+            You have a discount applied to your subscription which takes off{" "}
+            <span className="font-bold">
+              {formatCurrency(props.discountedAmount)}
+            </span>{" "}
+            each billing cycle!
+          </p>
         </p>
       )}
       {props.status === "active" && props.duringCancellation && (
         <p className="text-lg text-neutrals-10">
           {`Your current subscription you are about to cancel is billed ${props.plan_type} at `}
-          <span className="font-bold">{`$${props.price * props.quantity - props.discountedAmount}/${
-            props.plan_type === "monthly" ? "month" : "year"
-          } `}</span>
+          <span className="font-bold">{`${formatCurrency(
+            props.price * props.quantity - props.discountedAmount
+          )}/${props.plan_type === "monthly" ? "month" : "year"} `}</span>
           for{" "}
           <span className="font-bold">{`${props.quantity} provider(s). `}</span>
           <span className="text-lg text-neutrals-10">
@@ -104,6 +107,13 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
             current billing period end date at{" "}
             <span className="font-bold">{props.periodEndHuman}.</span>
           </span>
+          <p className="pt-2">
+            You have a discount applied to your subscription which takes off{" "}
+            <span className="font-bold">
+              {formatCurrency(props.discountedAmount)}
+            </span>{" "}
+            each billing cycle!
+          </p>
         </p>
       )}
       {props.status === "paused" && (
@@ -132,11 +142,18 @@ export default function SubscriptionCard(props: SubscriptionCardProps) {
           <span>on your free trial which will end on</span>
           <span className="font-bold">{` ${props.trialEndHuman}`}</span>
           {` After that, you will be billed ${props.plan_type} at `}
-          <span className="font-bold">{`$${props.price * props.quantity - props.discountedAmount}/${
-            props.plan_type === "monthly" ? "month" : "year"
-          } `}</span>
+          <span className="font-bold">{`${formatCurrency(
+            props.price * props.quantity - props.discountedAmount
+          )}/${props.plan_type === "monthly" ? "month" : "year"} `}</span>
           for{" "}
           <span className="font-bold">{`${props.quantity} provider(s).`}</span>
+          <p className="pt-2">
+            You have a discount applied to your subscription which takes off{" "}
+            <span className="font-bold">
+              {formatCurrency(props.discountedAmount)}
+            </span>{" "}
+            each billing cycle!
+          </p>
         </p>
       )}
     </div>

@@ -138,3 +138,11 @@ export function convertTiptapJSONtoText(TiptapJSON: any): string {
 
   return newContent;
 }
+
+// write a function that takes a number and returns a string to represent the number in a USD currency format
+export function formatCurrency(amount: number): string {
+  return amount.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+  });
+}

@@ -2,11 +2,10 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { getSubscription, cancelSubscription } from "@/lib/stripe";
-import { useCookies } from "react-cookie";
 import SubscriptionCard from "@/components/settings/SubscriptionCard";
 import { SubscriptionCardSkeleton } from "@/components/settings/SettingsSkeleton";
 import { motion } from "framer-motion";
+import useStripe from "@/hooks/useStripe";
 
 interface ConfirmCancellationProps {
   setStep: (step: number) => void;
@@ -14,15 +13,13 @@ interface ConfirmCancellationProps {
 
 export default function ConfirmCancellation(props: ConfirmCancellationProps) {
   const router = useRouter();
-  const [cookies] = useCookies(["kreative_id_key"]);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
+  const { getSubscription, cancelSubscription } = useStripe();
 
   const { isLoading, isSuccess, data } = useQuery({
     queryKey: ["subscription"],
     queryFn: async () => {
-      return await getSubscription({
-        key: cookies.kreative_id_key,
-      });
+      return await getSubscription();
     },
   });
 
@@ -32,9 +29,7 @@ export default function ConfirmCancellation(props: ConfirmCancellationProps) {
 
   async function handleCancel() {
     console.log("cancelling...");
-    cancelSubscription({
-      key: cookies.kreative_id_key,
-    }).then(() => {
+    cancelSubscription().then(() => {
       props.setStep(3);
     });
   }
