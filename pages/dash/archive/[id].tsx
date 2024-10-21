@@ -313,7 +313,15 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                       onClick={() => handleTabChange("transcript")}
                       value="transcript"
                     >
-                      Transcript
+                      {documentsQuery.isSuccess ? (
+                        <span>
+                          {documentsQuery.data.documents.length + 1 < 7 && (
+                            <span>Transcript</span>
+                          )}
+                        </span>
+                      ) : (
+                        <span>Transcript</span>
+                      )}
                     </TabsTrigger>
                     {documentsQuery.isSuccess &&
                       _.sortBy(documentsQuery.data.documents, [
@@ -335,7 +343,9 @@ function ArchivedDocustreamPage(): JSX.Element | undefined {
                           <span role="img" aria-label="emoji" className="pr-2">
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
-                          {document.title}
+                          {documentsQuery.data.documents.length + 1 < 7 && (
+                            <span>{document.title}</span>
+                          )}
                         </TabsTrigger>
                       ))}
                   </TabsList>

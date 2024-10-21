@@ -345,7 +345,17 @@ function Page(): JSX.Element | undefined {
                       <span role="img" aria-label="studio-mic" className="pr-2">
                         🎙️
                       </span>
-                      Transcript
+                      {documentsQuery.isSuccess ? (
+                        <span>
+                          {documentsQuery.data.documents.length + 1 < 7 && (
+                            <span>
+                              Transcript
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span>Transcript</span>
+                      )}
                     </TabsTrigger>
                     {documentsQuery.isSuccess &&
                       _.sortBy(documentsQuery.data.documents, [
@@ -371,7 +381,9 @@ function Page(): JSX.Element | undefined {
                           >
                             {he.decode(document.document_type_emoji_icon)}
                           </span>
-                          {document.title}
+                          {documentsQuery.data.documents.length + 1 < 7 && (
+                            <span>{document.title}</span>
+                          )}
                         </TabsTrigger>
                       ))}
                   </TabsList>
