@@ -198,7 +198,7 @@ function Page(): JSX.Element | undefined {
                       />
                       <DSProvider
                         provider_id={data.docustream.provider_id}
-                        showText={false}
+                        showText={true}
                         className="hidden sm:block"
                       />
                     </div>
