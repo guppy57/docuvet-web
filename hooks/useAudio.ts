@@ -45,11 +45,6 @@ function useAudio() {
   const { makeRequest } = useRequest();
   const API = process.env.NEXT_PUBLIC_API_URL!;
 
-  const deleteAudioForDocustream = async (docustreamId: number) => {
-    const url = `${API}/api/docustreams/${docustreamId}/audio`;
-    return await makeRequest("DELETE", url);
-  };
-
   const getPresignedUrl = async (docustreamId: number, length: number) => {
     const url = `${API}/api/docustreams/${docustreamId}/presigned-url?length=${length}`; 
     return await makeRequest("GET", url);
@@ -73,7 +68,7 @@ function useAudio() {
     }
   };
 
-  return { deleteAudioForDocustream, uploadAudioForDocustream };
+  return { uploadAudioForDocustream };
 }
 
 export default useAudio;
