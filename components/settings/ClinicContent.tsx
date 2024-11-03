@@ -28,8 +28,6 @@ import { Lightbulb } from "@phosphor-icons/react/dist/ssr";
 import { z } from "zod";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
-import ClinicAutoDeleteForm from "./clinic/ClinicAutoDeleteForm";
-import { ChangeTitleSkeleton } from "@/components/settings/SettingsSkeleton";
 import { getReorderedCountriesList } from "@/lib/utils";
 import InviteSection from "./clinic/InviteSection";
 import useClinics from "@/hooks/useClinics";
@@ -392,39 +390,6 @@ export default function ClinicContent(props: ClinicContentProps) {
         isAdmin={props.isAdmin}
         isSubscribed={props.isSubscribed}
       />
-      <SectionDivider />
-      <div>
-        <div className="mb-4">
-          <span className="py-1 px-3 rounded-full border border-brand-forrest text-brand-forrest font-medium">
-            Clinic override
-          </span>
-        </div>
-        <h2 className="text-2xl font-bold tracking-tight pb-2">
-          Auto-delete your clinic&apos;s Docustream audio files
-        </h2>
-        <p className="text-md text-neutrals-10 mb-6">
-          You can enable auto-deletion of your clinic&apos;s Docustream audio
-          files after they have been processed from our servers.{" "}
-          <span className="font-bold text-brand-forrest tracking-tight">
-            This will override auto-delete schedules for any providers in your
-            clinic. Your clinic&apos;s audio files will instead use the settings
-            below.
-          </span>
-        </p>
-        <div className="w-full sm:w-1/2">
-          {isPending && <ChangeTitleSkeleton />}
-          {isSuccess && data && (
-            <ClinicAutoDeleteForm
-              ksn={account.ksn}
-              isAdmin={props.isAdmin}
-              currentTtl={data?.clinic.audio_file_ttl || 18250}
-              currentIsOverriding={
-                data?.clinic.is_overriding_audio_file_ttl || false
-              }
-            />
-          )}
-        </div>
-      </div>
     </Container>
   );
 }
