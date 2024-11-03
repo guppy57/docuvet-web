@@ -49,6 +49,8 @@ export default function AudioUploadButton({
       let totalDuration = await getTotalAudioDuration(files);
       if (!totalDuration || totalDuration === Infinity) totalDuration = 0;
 
+      // TODO switch to using one audio file here instead of multiple
+      // TODO or else the rest of the audio will be missed.
       await uploadAudioForDocustream(docustream.id, files, totalDuration);
 
       return response.docustream;

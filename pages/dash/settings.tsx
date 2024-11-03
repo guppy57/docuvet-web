@@ -51,7 +51,7 @@ export default function Settings() {
           <TabsContent value="profile" className="pb-16 pt-9">
             <YourProfileContent />
           </TabsContent>
-          <TabsContent value="clinic" className="pb-16 pt-9">
+          <TabsContent value="clinic" className="pb-36 pt-9">
             <ClinicContent
               isAdmin={userRoles.isAdmin}
               isSubscribed={userRoles.isSubscribed}

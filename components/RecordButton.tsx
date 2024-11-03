@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -31,9 +31,9 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { useQueryClient } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
+import { useToast } from "./ui/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { useCookies } from "react-cookie";
 import { isChrome, isFirefox } from "react-device-detect";
 import { Player } from "@lottiefiles/react-lottie-player";
 import { getTotalAudioDuration } from "@/lib/utils";
@@ -53,7 +53,6 @@ interface RecordButtonProps {
 
 export default function RecordButton(props: RecordButtonProps) {
   const queryClient = useQueryClient();
-  const [cookies] = useCookies(["kreative_id_key"]);
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [permission, setPermission] = useState(false);
@@ -75,6 +74,7 @@ export default function RecordButton(props: RecordButtonProps) {
   const playerRef = useRef<Player>(null);
   const { uploadAudioForDocustream } = useAudio();
   const { createDocustream } = useDocustreams();
+  const { toast } = useToast();
 
   const [stage, setStage] = useState<"recording" | "creating" | "done">(
     "recording"
@@ -309,6 +309,65 @@ export default function RecordButton(props: RecordButtonProps) {
     }
   }, [audioRef, audio]);
 
+  const handleAudioSubmit = useCallback(async () => {
+    setLoading((prevLoading) => !prevLoading);
+
+    try {
+      let docustream;
+      if (!props.givenDocustream) {
+        const response = await createDocustream(trueStartTime.toUTCString());
+        docustream = response.docustream;
+      } else {
+        docustream = props.givenDocustream;
+      }
+
+      let totalDuration = await getTotalAudioDuration([audioFile!]);
+      if (!totalDuration || totalDuration === Infinity)
+        totalDuration = duration;
+
+      try {
+        await uploadAudioForDocustream(
+          docustream!.id,
+          [audioFile!],
+          totalDuration
+        );
+      } catch (error: any) {
+        console.error("Error uploading audio:", error);
+
+        toast({
+          title: "Error uploading audio",
+          description: "Please try again later or contact support.",
+        });
+      }
+    } catch (error: any) {
+      console.error("Error creating docustream:", error);
+
+      toast({
+        title: "Error creating docustream",
+        description: "Please try again later or contact support.",
+      });
+    } finally {
+      setLoading((prevLoading) => !prevLoading);
+
+      queryClient.invalidateQueries({
+        queryKey: ["docustreams"],
+      });
+
+      setStage("done");
+
+      if (props.afterUpload) props.afterUpload();
+    }
+  }, [
+    audioFile,
+    createDocustream,
+    duration,
+    props,
+    queryClient,
+    toast,
+    trueStartTime,
+    uploadAudioForDocustream,
+  ]);
+
   return (
     <div>
       <div className="hidden sm:block">
@@ -447,33 +506,7 @@ export default function RecordButton(props: RecordButtonProps) {
                       animatedSize="grow"
                       className="w-full mt-3"
                       disabled={loading}
-                      onClick={async () => {
-                        let docustream;
-
-                        if (!props.givenDocustream) {
-                          const response = await createDocustream(trueStartTime.toUTCString());
-
-                          docustream = response.docustream;
-                        } else {
-                          docustream = props.givenDocustream;
-                        }
-
-                        let totalDuration = await getTotalAudioDuration([
-                          audioFile!,
-                        ]);
-                        if (!totalDuration || totalDuration === Infinity)
-                          totalDuration = duration;
-
-                        await uploadAudioForDocustream(docustream!.id, [audioFile!], totalDuration);
-
-                        queryClient.invalidateQueries({
-                          queryKey: ["docustreams"],
-                        });
-
-                        setStage("done");
-
-                        if (props.afterUpload) props.afterUpload();
-                      }}
+                      onClick={handleAudioSubmit}
                     >
                       {loading ? (
                         <div className="flex items-center justify-center">
@@ -672,12 +705,12 @@ export default function RecordButton(props: RecordButtonProps) {
                     </div>
                   )}
                 </DrawerHeader>
-                  <Player
-                    src="/waveform3.json"
-                    className="w-full"
-                    loop
-                    ref={playerRef}
-                  />
+                <Player
+                  src="/waveform3.json"
+                  className="w-full"
+                  loop
+                  ref={playerRef}
+                />
                 {audio ? (
                   <div className="audio-container px-4 pb-12">
                     <audio ref={audioRef} src={audio} controls={false}></audio>
@@ -691,32 +724,7 @@ export default function RecordButton(props: RecordButtonProps) {
                       animatedSize="grow"
                       className="w-full mt-3"
                       disabled={loading}
-                      onClick={async () => {
-                        let docustream;
-
-                        if (!props.givenDocustream) {
-                          const response = await createDocustream(trueStartTime.toUTCString());
-                          docustream = response.docustream;
-                        } else {
-                          docustream = props.givenDocustream;
-                        }
-
-                        let totalDuration = await getTotalAudioDuration([
-                          audioFile!,
-                        ]);
-                        if (!totalDuration || totalDuration === Infinity)
-                          totalDuration = duration;
-
-                        await uploadAudioForDocustream(docustream!.id, [audioFile!], totalDuration);
-
-                        queryClient.invalidateQueries({
-                          queryKey: ["docustreams"],
-                        });
-
-                        setStage("done");
-
-                        if (props.afterUpload) props.afterUpload();
-                      }}
+                      onClick={async () => {}}
                     >
                       {loading ? (
                         <div className="flex items-center justify-center">
