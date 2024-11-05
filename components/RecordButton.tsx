@@ -321,9 +321,14 @@ export default function RecordButton(props: RecordButtonProps) {
         docustream = props.givenDocustream;
       }
 
+      let durationToUse = 1;
       let totalDuration = await getTotalAudioDuration([audioFile!]);
-      if (!totalDuration || totalDuration === Infinity)
+
+      if (!totalDuration || totalDuration === Infinity) {
         totalDuration = duration;
+      }
+
+      durationToUse += totalDuration;
 
       try {
         await uploadAudioForDocustream(
