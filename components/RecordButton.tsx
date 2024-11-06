@@ -333,7 +333,7 @@ export default function RecordButton(props: RecordButtonProps) {
       try {
         await uploadAudioForDocustream(
           docustream!.id,
-          [audioFile!],
+          audioFile!,
           totalDuration
         );
       } catch (error: any) {
