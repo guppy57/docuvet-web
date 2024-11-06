@@ -50,11 +50,8 @@ function useAudio() {
     return await makeRequest("GET", url);
   };
 
-  const uploadAudioForDocustream = async (docustreamId: number, files: File[], length: number) => {
+  const uploadAudioForDocustream = async (docustreamId: number, file: File, length: number) => {
     const response = await getPresignedUrl(docustreamId, length);
-    const file = files[0];
-
-    console.log(response);
 
     if (response.url === undefined || response.docustream === undefined) {
       throw new Error("Failed to get presigned URL");
