@@ -51,7 +51,7 @@ export default function AudioUploadButton({
 
       // TODO switch to using one audio file here instead of multiple
       // TODO or else the rest of the audio will be missed.
-      await uploadAudioForDocustream(docustream.id, files, totalDuration);
+      await uploadAudioForDocustream(docustream.id, files[0], totalDuration);
 
       return response.docustream;
     },
@@ -62,18 +62,6 @@ export default function AudioUploadButton({
   });
 
   const createDocustreamFunc = async () => {
-    // check if all files have the same format
-    const formats = new Set();
-
-    for (const file of files) {
-      formats.add(file.type);
-    }
-
-    if (formats.size > 1) {
-      setErrorMessage("All files must have the same format. Please try again.");
-      return;
-    }
-
     setErrorMessage(null);
     const key = cookies.kreative_id_key;
     await createDocustreamMutation.mutateAsync(key);
@@ -103,10 +91,10 @@ export default function AudioUploadButton({
             {stage === "uploading" && (
               <div>
                 <DialogHeader className="pb-3">
-                  <DialogTitle>Add audio files</DialogTitle>
+                  <DialogTitle>Add your audio file</DialogTitle>
                   <DialogDescription className="font-medium">
-                    You can only upload files that have the same audio file
-                    format.{" "}
+                    You can only attach one audio file per Docustream for
+                    uploading.{" "}
                     {errorMessage && (
                       <span className="text-red-500 font-bold mt-2">
                         {errorMessage}
@@ -116,10 +104,8 @@ export default function AudioUploadButton({
                 </DialogHeader>
                 <FileUploader
                   value={files}
-                  maxFiles={24}
                   maxSize={10 * 1024 * 1024 * 1024}
                   onValueChange={setFiles}
-                  multiple={true}
                 />
                 {files.length > 0 && (
                   <Button

@@ -43,6 +43,7 @@ function useRequest() {
     const options: RequestInit = {
       method,
       headers,
+      mode: "cors",
     };
 
     // Include the body if provided

@@ -36,7 +36,6 @@ interface TranscriptProps {
   patientSpecies: string;
   patientIcon?: number;
   provider_id: number;
-  hasAudio: boolean;
   summary?: string;
 }
 
