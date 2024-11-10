@@ -1,77 +1,66 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "../../ui/skeleton";
-import { userStore } from "@/stores/user";
-import { useAtom } from "jotai";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import useDocumentTypes from "@/hooks/useDocumentTypes";
-import useUsers from "@/hooks/useUsers";
+import he from "he";
 
 export default function DefaultDocTypePicker() {
-  const [user] = useAtom(userStore);
-  const { getDocumentTypes } = useDocumentTypes();
-  const [selectedDocType, setSelectedDocType] = useState(
-    user?.default_doc_type || 0
-  );
+  const { getDocumentTypes, updateDocumentType } = useDocumentTypes();
   const queryClient = useQueryClient();
-  const timeoutIdRef = useRef<NodeJS.Timeout | null>(null);
-  const { updateUser } = useUsers();
+  const queryKey = ["documentTypes", "withoutInstructions"];
 
   const { data, isLoading, isSuccess } = useQuery({
-    queryKey: ["documentTypes", "withoutInstructions"],
+    queryKey,
     queryFn: async () => {
       return await getDocumentTypes(false);
     },
   });
 
-  const handleUpdate = async (data: any) => {
-    if (timeoutIdRef.current) {
-      clearTimeout(timeoutIdRef.current);
-    }
+  const DocTypeSwitch = ({ docType }: { docType: any }) => {
+    const [isDefault, setIsDefault] = useState(docType?.is_default || false);
 
-    timeoutIdRef.current = setTimeout(async () => {
-      await updateUser(user.ksn, data);
+    return (
+      <div className="flex items-center justify-start space-x-2">
+        <Switch
+          checked={isDefault}
+          onCheckedChange={(checked: boolean) => {
+            setIsDefault(checked);
 
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-    }, 1000);
+            try {
+              updateDocumentType(docType.id, { is_default: checked });
+            } catch (error) {
+              console.error(error);
+            }
+          }}
+        />
+        <p className="flex items-center justify-start">
+          <span className="-mt-0.5">
+            {he.decode(docType?.emoji_icon || "")}
+          </span>
+          <span className="ml-2 font-medium">{docType.name}</span>
+        </p>
+      </div>
+    );
   };
 
   return (
     <div>
       <h3 className="pb-2 text-xl font-bold tracking-tight">
-        Default Document Type
+        Default Document Types
       </h3>
-      <p className="text-neutrals-8 pb-4 text-md">
-        Our AI will create this document for each Docustream you record
-        automatically.
+      <p className="text-neutrals-8 pb-6 text-md">
+        Our AI will create the documents you select below for each Docustream
+        you record automatically.
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2">
+      <div className="w-full sm:w-[75%]">
         {isLoading && <Skeleton className="h-8 w-full" />}
         {isSuccess && data && (
-          <Select
-            onValueChange={(value: string) => {
-              setSelectedDocType(parseInt(value));
-              handleUpdate({ default_doc_type: parseInt(value) });
-            }}
-            value={selectedDocType.toString()}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select default document type..." />
-            </SelectTrigger>
-            <SelectContent>
-              {data.document_types.map((docType: any) => (
-                <SelectItem key={docType.id} value={docType.id.toString()}>
-                  {docType.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="space-y-3">
+            {data.document_types.map((docType: any) => (
+              <DocTypeSwitch key={docType.id} docType={docType} />
+            ))}
+          </div>
         )}
       </div>
     </div>

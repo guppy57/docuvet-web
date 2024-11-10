@@ -33,7 +33,6 @@ import {
 } from "@/components/ui/popover";
 import { X, Trash, Question } from "@phosphor-icons/react/dist/ssr";
 import Tiptap from "@/components/Tiptap";
-import { useCookies } from "react-cookie";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import IDocumentType from "@/types/IDocumentType";
 import { Input } from "@/components/ui/input";
@@ -54,7 +53,6 @@ export default function DocumentTypesTable({
   const [isDeleting, setIsDeleting] = useState(false);
   const [documentType, setDocumentType] = useState<IDocumentType | null>(null);
   const [original, setOriginal] = useState<IDocumentType | null>(null);
-  const [cookies] = useCookies(["kreative_id_key"]);
   const { toast } = useToast();
   const { deleteDocumentType, updateDocumentType } = useDocumentTypes();
 
