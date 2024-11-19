@@ -15,6 +15,7 @@ import BillingContent from "@/components/settings/BillingContent";
 import { useAtom } from "jotai";
 import { accountStore } from "@/stores/account";
 import { userRolesStore } from "@/stores/userRoles";
+import TemplatesContent from "@/components/settings/documents/TemplatesContent";
 
 export default function Settings() {
   const [account] = useAtom(accountStore);
@@ -42,7 +43,8 @@ export default function Settings() {
             <TabsList className="space-x-4 pt-6 px-4 min-[840px]:px-0">
               <TabsTrigger value="profile">Account</TabsTrigger>
               <TabsTrigger value="clinic">Clinic</TabsTrigger>
-              <TabsTrigger value="notes">Documents</TabsTrigger>
+              <TabsTrigger value="documents">Documents</TabsTrigger>
+              <TabsTrigger value="templates">Templates</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
             </TabsList>
           </Container>
@@ -57,8 +59,11 @@ export default function Settings() {
               isSubscribed={userRoles.isSubscribed}
             />
           </TabsContent>
-          <TabsContent value="notes" className="pb-16 pt-9">
+          <TabsContent value="documents" className="pb-16 pt-9">
             <DocumentsContent />
+          </TabsContent>
+          <TabsContent value="templates" className="pb-16 pt-9">
+            <TemplatesContent />
           </TabsContent>
           <TabsContent value="billing" className="pb-16 pt-9">
             <BillingContent

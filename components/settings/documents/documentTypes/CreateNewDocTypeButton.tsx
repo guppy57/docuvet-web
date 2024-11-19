@@ -82,7 +82,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
       queryClient.invalidateQueries({ queryKey: ["documentTypes"] });
       toast({
         title: `${documentType.name!} created 🎉`,
-        description: "The Document Type has been created successfully.",
+        description: "The Template has been created successfully.",
       });
       setOpen(false);
       setDocumentType({
@@ -94,7 +94,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
     } catch (error) {
       toast({
         title: "An error occurred",
-        description: "An error occurred while creating the Document Type.",
+        description: "An error occurred while creating the Template.",
       });
     } finally {
       setIsLoading(false);
@@ -190,7 +190,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
             <TooltipProvider>
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-xl font-bold text-neutrals-8">
-                  Create new Document Type
+                  Create new Template
                 </h3>
                 <div className="flex items-center justify-end">
                   <Tooltip>
@@ -329,7 +329,7 @@ export default function CreateNewDocTypeButton(props: NewDocTypeButtonProps) {
                   Creating...
                 </div>
               ) : (
-                "Create new Document Type"
+                "Create new Template"
               )}
             </Button>
           </ScrollArea>

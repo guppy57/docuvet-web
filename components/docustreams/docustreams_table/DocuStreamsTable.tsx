@@ -305,7 +305,7 @@ export default function DocuStreamsTable({
                 <div className="flex items-center justify-start space-x-3 pt-6">
                   <CalendarIcon
                     month={getMonth(
-                      new Date(docustream?.start_time).getMonth(),
+                      new Date(docustream?.start_time).getMonth()
                     ).slice(0, 3)}
                     day={new Date(docustream?.start_time).getDate()}
                   />
@@ -331,8 +331,8 @@ export default function DocuStreamsTable({
                           ·{" "}
                           <span className="text-neutrals-13">{`
                     ${Math.floor(docustream?.length / 60)}m ${
-                      docustream?.length % 60
-                    }s
+                            docustream?.length % 60
+                          }s
                   `}</span>
                         </span>
                       )}
@@ -363,7 +363,6 @@ export default function DocuStreamsTable({
                   </div>
                 </div>
               )}
-            <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {docustream &&
               docustream?.status !== "Generating" &&
               showingActive && (
@@ -380,7 +379,7 @@ export default function DocuStreamsTable({
                       transition: { duration: 0.1 },
                     }}
                     whileTap={{ scale: 0.92 }}
-                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mb-3"
+                    className="flex justify-between items-center px-1.5 py-1.5 rounded-xl border border-neutrals-5 bg-white hover:cursor-pointer mt-6"
                   >
                     <div className="flex justify-start items-center space-x-2.5">
                       <div className="p-2 rounded-lg bg-seafoam-50">
@@ -396,6 +395,7 @@ export default function DocuStreamsTable({
                   </motion.div>
                 </RecordButton>
               )}
+            <div className="border-t border-neutrals-5 pb-6 mt-6" />
             {(docustream?.status === "Completed" ||
               docustream?.status === "Ready") && (
               <div className="mb-3">
