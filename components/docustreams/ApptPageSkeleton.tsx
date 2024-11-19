@@ -3,9 +3,9 @@ import Container from "@/components/Container";
 
 export default function ApptPageSkeleton(): JSX.Element {
   return (
-    <div>
+    <div className="pt-20">
       <Container>
-        <Skeleton className="w-[25%] h-[12px] mb-4 mt-14" />
+        <Skeleton className="w-[25%] h-[12px] mb-4" />
         <Skeleton className="h-8 w-[65%] mb-6" />
         <div className="flex justify-start items-center space-x-3">
           <Skeleton className="w-[100px] h-[8px]" />

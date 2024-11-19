@@ -348,9 +348,7 @@ function Page(): JSX.Element | undefined {
                       {documentsQuery.isSuccess ? (
                         <span>
                           {documentsQuery.data.documents.length + 1 < 7 && (
-                            <span>
-                              Transcript
-                            </span>
+                            <span>Transcript</span>
                           )}
                         </span>
                       ) : (

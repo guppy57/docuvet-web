@@ -21,14 +21,6 @@ import {
   GearSix,
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import useLogout from "@/hooks/useLogout";
 import { DocuVetTypograhicLogo } from "@/components/svgs/logos/kdv-typographic";
@@ -52,7 +44,6 @@ interface NavbarProps {
 }
 
 export default function Navbar(props: NavbarProps): JSX.Element {
-  const [open, setOpen] = useState(false);
   const [colorChange, setColorchange] = useState(false);
   const [account, setAccount] = useAtom(accountStore);
   const [clinic, setClinic] = useAtom(clinicStore);
@@ -78,8 +69,8 @@ export default function Navbar(props: NavbarProps): JSX.Element {
   });
 
   const queryOptions = {
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    cacheTime: 1000 * 60 * 10, // 10 minutes
+    staleTime: 1000 * 60 * 5,
+    cacheTime: 1000 * 60 * 10,
   };
 
   const { data, isPending, isSuccess } = useQuery({
@@ -144,30 +135,6 @@ export default function Navbar(props: NavbarProps): JSX.Element {
 
   return (
     <div>
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Type a command or search..." />
-        <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Quick links">
-            <CommandItem
-              className={
-                props.activeLink === "docustreams" ? "hidden" : "block"
-              }
-            >
-              <Link href="/dash/docustreams">
-                <div className="flex items-center space-x-2">
-                  <Microphone
-                    weight="bold"
-                    size={18}
-                    className="text-brand-forrest"
-                  />
-                  <p className="text-sm font-medium">Docustreams</p>
-                </div>
-              </Link>
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
       {props.gradientType === "green" && (
         <div className="background-gradient-green" />
       )}
