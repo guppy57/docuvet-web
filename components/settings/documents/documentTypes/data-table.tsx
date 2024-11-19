@@ -117,7 +117,7 @@ export function DataTable<TData, TValue>({
                 >
                 <div className="flex items-center justify-center space-x-2 italic">
                     <Spinner className="w-6 h-6 mr-2" />
-                    <p>Fetching Document Types ...</p>
+                    <p>Fetching Templates ...</p>
                   </div>
                 </TableCell>
               </TableRow>

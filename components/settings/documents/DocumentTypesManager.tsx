@@ -25,7 +25,7 @@ export default function DocumentTypesManager() {
   return (
     <div>
       <div className="flex items-center justify-between pb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Document Types</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Templates</h2>
           <CreateNewDocTypeButton
             prebuiltDocumentTypes={
               PrebuiltDocumentTypesQuery?.data?.document_types || []
@@ -38,7 +38,7 @@ export default function DocumentTypesManager() {
               animated
             >
               <Plus weight="bold" className="mr-2" color="white" />
-              <p className="hidden sm:block">New Document Type</p>
+              <p className="hidden sm:block">New Template</p>
               <p className="block sm:hidden">Add new</p>
             </Button>
           </CreateNewDocTypeButton>

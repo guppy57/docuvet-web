@@ -47,10 +47,10 @@ export default function DefaultDocTypePicker() {
   return (
     <div>
       <h3 className="pb-2 text-xl font-bold tracking-tight">
-        Default Document Types
+        Default Templates
       </h3>
       <p className="text-neutrals-8 pb-6 text-md">
-        Our AI will create the documents you select below for each Docustream
+        Our AI will create documents with the templates you select below for each Docustream
         you record automatically.
       </p>
       <div className="w-full sm:w-[75%]">

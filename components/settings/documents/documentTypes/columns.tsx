@@ -36,7 +36,7 @@ export const columns: ColumnDef<IDocumentType>[] = [
         <h3 className="text-neutrals-13 font-bold text-[17px] tracking-tight pb-0.5 flex items-center justify-start">
           <span
             role="img"
-            aria-label="Document Type Emoji Icon"
+            aria-label="Template Emoji Icon"
             className="mr-2"
           >
             {he.decode(documentType.emoji_icon!)}

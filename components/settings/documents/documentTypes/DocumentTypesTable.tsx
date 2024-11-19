@@ -78,9 +78,9 @@ export default function DocumentTypesTable({
     setOpen(false);
 
     toast({
-      title: "Document Type updated successfully 🎉",
+      title: "Template updated successfully 🎉",
       description:
-        "This new Document Type can be used for all future Docustreams your record!",
+        "This new Template can be used for all future Docustreams your record!",
     });
   }
 
@@ -92,9 +92,9 @@ export default function DocumentTypesTable({
     setOpen(false);
 
     toast({
-      title: "Document Type deleted successfully 🎉",
+      title: "Template deleted successfully 🎉",
       description:
-        "This Document Type will no longer be available for future Docustreams",
+        "This Template will no longer be available for future Docustreams",
     });
   }
 
@@ -123,7 +123,7 @@ export default function DocumentTypesTable({
           <TooltipProvider>
             <div className="flex items-center justify-between mb-8">
               <h3 className="text-xl font-bold text-neutrals-8">
-                Manage Document Type
+                Manage Template
               </h3>
               <div className="flex items-center justify-end">
                 <Tooltip>
@@ -143,7 +143,7 @@ export default function DocumentTypesTable({
                   </TooltipTrigger>
                   <TooltipContent className="w-[200px] p-2 flex items-center justify-center">
                     <p className="text-[14px] text-red-600 font-medium text-center">
-                      Delete this Document Type. This is irreversible.
+                      Delete this Template. This is irreversible.
                     </p>
                   </TooltipContent>
                 </Tooltip>
