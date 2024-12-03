@@ -137,6 +137,13 @@
     );
   }
 
+  .background-gradient-3 {
+    background: linear-gradient(
+      rgba(1, 164, 115, 0.8) 0%,
+      rgb(0, 255, 0, 0.5) 100%
+    );
+  }
+
   .background-gradient-green {
     pointer-events: none;
     position: fixed;
@@ -145,7 +152,7 @@
     z-index: -10;
     background-size: cover;
     background-repeat: no-repeat;
-    background-image: url('/green-gradient.svg');
+    background-image: url("/green-gradient.svg");
   }
 
   .background-gradient-blue {
@@ -156,7 +163,7 @@
     z-index: -10;
     background-size: cover;
     background-repeat: no-repeat;
-    background-image: url('/blue-gradient.svg');
+    background-image: url("/blue-gradient.svg");
   }
 
   .nav-width {
@@ -212,7 +219,6 @@
 }
 
 @layer utilities {
-
   /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
