@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import { useCookies } from "react-cookie";
-import { SIGNIN_URL } from "@/lib/constants";
+import { SIGNIN_URL, UNAUTHORIZED_PAGE } from "@/lib/constants";
 
 function useRequest() {
   const AIDN = process.env.NEXT_PUBLIC_AIDN!;
@@ -82,7 +82,7 @@ function useRequest() {
           case 403:
             // this means that the user does not have the right roles
             // while the page is called unauthorized, it is actually a forbidden page
-            router.push("/unauthorized");
+            router.push(UNAUTHORIZED_PAGE);
             break;
           case 400:
             errorMessage = "Bad Request";
